@@ -1,0 +1,11 @@
+@media (prefers-reduced-motion: no-preference) {
+  .soundx-image-banner-track {
+    animation: soundx-image-banner-scroll 10s linear infinite;
+  }
+}
+
+@keyframes soundx-image-banner-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}

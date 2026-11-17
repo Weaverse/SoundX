@@ -1,10 +1,11 @@
+import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 type ButtonVariant = "primary" | "secondary" | "outlined";
 type ButtonSize = "default" | "sm" | "icon";
 
-export type ButtonProps = ComponentProps<"button"> & {
+type ButtonStyleProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
@@ -12,13 +13,16 @@ export type ButtonProps = ComponentProps<"button"> & {
   withBorder?: boolean;
 };
 
+export type ButtonProps = ButtonStyleProps &
+  ((ComponentProps<"button"> & { href?: never }) | ComponentProps<typeof Link>);
+
 const VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary-background text-primary-text enabled:hover:bg-primary-background-hover enabled:active:bg-primary-background-hover",
+    "bg-primary-background text-primary-text not-disabled:hover:bg-primary-background-hover not-disabled:active:bg-primary-background-hover",
   secondary:
-    "bg-secondary-background text-secondary-text enabled:hover:bg-secondary-background-hover enabled:hover:text-secondary-text-hover enabled:active:bg-secondary-background-hover enabled:active:text-secondary-text-hover",
+    "bg-secondary-background text-secondary-text not-disabled:hover:bg-secondary-background-hover not-disabled:hover:text-secondary-text-hover not-disabled:active:bg-secondary-background-hover not-disabled:active:text-secondary-text-hover",
   outlined:
-    "bg-transparent text-outlined-text inset-ring-2 inset-ring-outlined-border enabled:hover:inset-ring-outlined-border-hover enabled:hover:bg-outlined-background-hover enabled:hover:text-outlined-text-hover enabled:active:inset-ring-outlined-border-hover enabled:active:bg-outlined-background-hover enabled:active:text-outlined-text-hover",
+    "bg-transparent text-outlined-text inset-ring-2 inset-ring-outlined-border not-disabled:hover:inset-ring-outlined-border-hover not-disabled:hover:bg-outlined-background-hover not-disabled:hover:text-outlined-text-hover not-disabled:active:inset-ring-outlined-border-hover not-disabled:active:bg-outlined-background-hover not-disabled:active:text-outlined-text-hover",
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
@@ -32,30 +36,36 @@ export function Button({
   size = "default",
   fullWidth = false,
   withBorder = true,
-  type = "button",
   className = "",
   children,
   ...props
 }: ButtonProps) {
+  let buttonClassName = cn(
+    "inline-flex flex-none items-center justify-center gap-2 whitespace-nowrap rounded-button border-0",
+    fullWidth ? "w-full" : "w-fit",
+    "font-sans text-ui-base-medium tracking-normal",
+    "cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-background",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    VARIANT_STYLES[variant],
+    variant === "secondary" &&
+      withBorder &&
+      "inset-ring-2 inset-ring-secondary-border not-disabled:hover:inset-ring-secondary-border-hover not-disabled:active:inset-ring-secondary-border-hover",
+    SIZE_STYLES[size],
+    className,
+  );
+
+  if (props.href !== undefined) {
+    return (
+      <Link {...props} className={buttonClassName}>
+        {children}
+      </Link>
+    );
+  }
+
+  let { type = "button", ...buttonProps } = props;
   return (
-    <button
-      {...props}
-      type={type}
-      className={cn(
-        "inline-flex flex-none items-center justify-center gap-2 whitespace-nowrap rounded-button border-0",
-        fullWidth ? "w-full" : "w-fit",
-        "font-sans text-ui-base-medium tracking-normal",
-        "cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-background",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        VARIANT_STYLES[variant],
-        variant === "secondary" &&
-          withBorder &&
-          "inset-ring-2 inset-ring-secondary-border enabled:hover:inset-ring-secondary-border-hover enabled:active:inset-ring-secondary-border-hover",
-        SIZE_STYLES[size],
-        className,
-      )}
-    >
+    <button {...buttonProps} type={type} className={buttonClassName}>
       {children}
     </button>
   );

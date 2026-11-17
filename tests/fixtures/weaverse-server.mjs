@@ -59,7 +59,7 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
     );
     assert.deepEqual(
       options.components.map((entry) => entry.schema.type),
-      ["text-block"],
+      ["text-block", "image-banner"],
     );
     if (mode === "client-error") throw new Error("Synthetic client failure");
     return {
