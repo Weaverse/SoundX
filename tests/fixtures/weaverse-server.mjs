@@ -8,6 +8,7 @@ let mode = routeCase ? scenario.slice("route-".length) : scenario;
 let headerCalls = 0;
 let clientCalls = 0;
 let loadCalls = 0;
+let connected = false;
 let payload = { page: { id: "test-page", items: [] } };
 
 for (let key of [
@@ -29,6 +30,11 @@ mock.module("next/navigation", () => ({
   ...navigation,
   notFound: () => {
     throw new Error("TEST_NOT_FOUND");
+  },
+}));
+mock.module("next/server", () => ({
+  connection: async () => {
+    connected = true;
   },
 }));
 mock.module("next/headers", () => ({
@@ -59,11 +65,16 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
     );
     assert.deepEqual(
       options.components.map((entry) => entry.schema.type),
-      ["text-block", "image-banner"],
+      ["text-block", "image-banner", "collection-list", "collection-list-item"],
     );
     if (mode === "client-error") throw new Error("Synthetic client failure");
     return {
       loadPage: async (input) => {
+        if (routeCase)
+          assert.ok(
+            connected,
+            "Homepage must wait for a request before running loaders",
+          );
         loadCalls++;
         assert.deepEqual(input, {
           type: routeCase ? "INDEX" : "PRODUCT",

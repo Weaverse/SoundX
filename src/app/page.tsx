@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { WeaversePage } from "@/lib/weaverse/page";
@@ -15,6 +16,9 @@ async function HomeContent({ searchParams }: HomePageProps) {
   if (!projectId) {
     notFound();
   }
+
+  // Weaverse item loaders can create a Shopify request ID.
+  await connection();
 
   let data = await loadWeaversePage({
     type: "INDEX",

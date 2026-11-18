@@ -2,6 +2,8 @@
 
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
 
+import * as CollectionList from "@/sections/collection-list";
+import * as CollectionItem from "@/sections/collection-list/collection-item";
 import * as ImageBanner from "@/sections/image-banner";
 import * as TextBlock from "@/sections/text-block";
 
@@ -18,4 +20,6 @@ function entry(module: {
 export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(TextBlock),
   entry(ImageBanner),
+  entry(CollectionList),
+  entry(CollectionItem),
 ];

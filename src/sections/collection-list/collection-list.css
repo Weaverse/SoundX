@@ -1,0 +1,249 @@
+.soundx-collection-items {
+  position: relative;
+  display: grid;
+  gap: 16px;
+}
+
+.soundx-collection-link {
+  display: block;
+}
+
+.soundx-collection-image {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.soundx-collection-title {
+  position: relative;
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+[data-collection-layout="image-cards"] .soundx-collection-link {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  padding: 24px;
+  background: var(--color-text-main);
+  color: var(--color-text-inverse);
+  font-size: var(--text-heading-h4);
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+[data-collection-layout="image-cards"] .soundx-collection-image {
+  z-index: -1;
+}
+
+[data-collection-layout="image-cards"]
+  .soundx-collection-item:nth-child(n + 3 of [data-collection-ready]),
+[data-collection-layout="background-switch"]
+  .soundx-collection-item:nth-child(n + 4 of [data-collection-ready]) {
+  display: none;
+}
+
+[data-collection-layout="hover-preview"] .soundx-collection-items {
+  gap: 24px;
+}
+
+[data-collection-layout="hover-preview"]
+  .soundx-collection-items:has(img)::before {
+  content: "";
+  aspect-ratio: 640 / 405;
+}
+
+[data-collection-layout="hover-preview"] .soundx-collection-image {
+  bottom: auto;
+  aspect-ratio: 640 / 405;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+[data-collection-layout="hover-preview"] .soundx-collection-title {
+  overflow: hidden;
+}
+
+[data-collection-layout="hover-preview"] .soundx-collection-title > span {
+  display: block;
+}
+
+[data-collection-layout="hover-preview"] .soundx-collection-title-active {
+  position: absolute;
+  inset: 0;
+  color: var(--color-text-main);
+  transform: translateY(100%);
+}
+
+[data-collection-layout="background-switch"] .soundx-collection-items {
+  position: static;
+  align-content: center;
+  min-height: 480px;
+  padding-block: 40px;
+  text-align: center;
+}
+
+[data-collection-layout="background-switch"] .soundx-collection-image {
+  --collection-active-image-layer: -1;
+  z-index: -2;
+}
+
+[data-collection-layout="background-switch"] .soundx-collection-image::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 60%);
+  content: "";
+}
+
+[data-collection-layout="background-switch"]
+  .soundx-collection-title
+  > span
+  > span {
+  justify-content: center;
+}
+
+:is(
+    [data-collection-layout="hover-preview"],
+    [data-collection-layout="background-switch"]
+  )
+  .soundx-collection-link {
+  color: var(--color-text-subtle);
+  font-size: var(--text-heading-h3);
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+:is(
+    [data-collection-layout="hover-preview"],
+    [data-collection-layout="background-switch"]
+  )
+  .soundx-collection-image {
+  visibility: hidden;
+  opacity: 0;
+}
+
+:is(
+    [data-collection-layout="hover-preview"],
+    [data-collection-layout="background-switch"]
+  )
+  :is(
+    [data-collection-active],
+    .soundx-collection-items:not(:has([data-collection-active]))
+      > :nth-child(1 of [data-collection-ready])
+  )
+  .soundx-collection-image {
+  visibility: visible;
+  opacity: 1;
+}
+
+[data-collection-layout="background-switch"]
+  :is(
+    [data-collection-active],
+    .soundx-collection-items:not(:has([data-collection-active]))
+      > :nth-child(1 of [data-collection-ready])
+  )
+  .soundx-collection-link {
+  color: var(--color-text-inverse);
+}
+
+[data-collection-layout="hover-preview"]
+  :is(
+    [data-collection-active],
+    .soundx-collection-items:not(:has([data-collection-active]))
+      > :nth-child(1 of [data-collection-ready])
+  )
+  .soundx-collection-title
+  > :first-child {
+  transform: translateY(-100%);
+}
+
+[data-collection-layout="hover-preview"]
+  :is(
+    [data-collection-active],
+    .soundx-collection-items:not(:has([data-collection-active]))
+      > :nth-child(1 of [data-collection-ready])
+  )
+  .soundx-collection-title-active {
+  transform: translateY(0);
+}
+
+@media (width >= 768px) {
+  [data-collection-layout="image-cards"] .soundx-collection-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-collection-layout="image-cards"] .soundx-collection-link {
+    padding: 40px;
+  }
+}
+
+@media (width >= 1024px) {
+  [data-collection-layout="hover-preview"] .soundx-collection-items {
+    align-content: center;
+    min-height: 405px;
+    padding-inline-start: calc(50% + 84px);
+    gap: 40px;
+  }
+
+  [data-collection-layout="hover-preview"]
+    .soundx-collection-items:has(img)::before {
+    content: none;
+  }
+
+  [data-collection-layout="hover-preview"] .soundx-collection-image {
+    top: 50%;
+    bottom: auto;
+    width: calc(50% - 20px);
+    height: 405px;
+    transform: translateY(-50%);
+  }
+
+  [data-collection-layout="background-switch"] .soundx-collection-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 840px;
+  }
+}
+
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  :is(
+      [data-collection-layout="hover-preview"],
+      [data-collection-layout="background-switch"]
+    )
+    .soundx-collection-image {
+    /* Keep the outgoing image opaque until the incoming layer covers it. */
+    transition:
+      opacity 0s 300ms,
+      visibility 0s 300ms;
+  }
+
+  [data-collection-layout="hover-preview"] .soundx-collection-title > span,
+  [data-collection-zoom] .soundx-collection-image {
+    transition: transform 300ms ease;
+  }
+
+  [data-collection-zoom]
+    .soundx-collection-link:hover
+    .soundx-collection-image {
+    transform: scale(1.05);
+  }
+
+  :is(
+      [data-collection-layout="hover-preview"],
+      [data-collection-layout="background-switch"]
+    )
+    :is(
+      [data-collection-active],
+      .soundx-collection-items:not(:has([data-collection-active]))
+        > :nth-child(1 of [data-collection-ready])
+    )
+    .soundx-collection-image {
+    z-index: var(--collection-active-image-layer, 1);
+    transition: opacity 300ms ease;
+  }
+}
