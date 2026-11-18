@@ -6,9 +6,15 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 
 export type ProductCardProps = {
-  href: string;
+  href?: string;
   title: string;
-  image: { src: string; alt: string; sizes?: string } | null;
+  titleClassName?: string;
+  image: {
+    src: string;
+    alt: string;
+    sizes?: string;
+    unoptimized?: boolean;
+  } | null;
   price: string;
   brand?: string;
   compareAtPrice?: string;
@@ -17,23 +23,48 @@ export type ProductCardProps = {
       label: string;
     }
   >;
-  rating?: { value: number; count: number };
+  rating?: { value: number; count?: number; preview?: boolean };
   swatches?: Array<{
     label: string;
-    color: string;
+    color?: string;
+    image?: string;
     selected?: boolean;
   }>;
+  onSwatchSelect?: (label: string) => void;
   availabilityLabel?: string;
 
   hoverImage?: ProductCardProps["image"];
+  imageTransitionKey?: string;
+  zoomOnHover?: boolean;
   actions?: ReactNode;
 };
 
 const RATING_STARS = [1, 2, 3, 4, 5] as const;
 
+function ProductCardLink({
+  href,
+  className,
+  label,
+  children,
+}: {
+  href?: string;
+  className: string;
+  label?: string;
+  children: ReactNode;
+}) {
+  return href ? (
+    <Link href={href} aria-label={label} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+}
+
 function ProductRating({
   value,
   count,
+  preview,
 }: NonNullable<ProductCardProps["rating"]>) {
   let score = Number.isFinite(value) ? Math.min(5, Math.max(0, value)) : 0;
 
@@ -74,7 +105,11 @@ function ProductRating({
           );
         })}
       </span>
-      <span>({count})</span>
+      {count !== undefined && (
+        <span>
+          ({count}){preview && " · Demo"}
+        </span>
+      )}
     </div>
   );
 }
@@ -82,6 +117,7 @@ function ProductRating({
 export function ProductCard({
   href,
   title,
+  titleClassName,
   image,
   price,
   brand,
@@ -89,96 +125,164 @@ export function ProductCard({
   badges,
   rating,
   swatches,
+  onSwatchSelect,
   availabilityLabel,
   hoverImage,
+  imageTransitionKey,
+  zoomOnHover,
   actions,
 }: ProductCardProps) {
   return (
     <article className="group/card flex w-full min-w-0 flex-col gap-6 pb-1">
       <div className="group/image relative aspect-square w-full overflow-hidden rounded-md bg-background">
-        <Link
+        <ProductCardLink
           href={href}
-          aria-label={title}
+          label={title}
           className="absolute inset-0 rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-primary"
         >
-          {image && (
-            <Image
-              src={image.src}
-              alt={image.alt}
-              sizes={image.sizes}
-              fill
-              className="object-cover"
-            />
-          )}
+          <div
+            key={imageTransitionKey}
+            className={cn(
+              "absolute inset-0",
+              imageTransitionKey &&
+                "motion-safe:animate-[soundx-variant-image-in_240ms_ease-out]",
+            )}
+          >
+            {image && (
+              <Image
+                src={image.src}
+                alt={image.alt}
+                sizes={image.sizes}
+                unoptimized={image.unoptimized}
+                fill
+                className={cn(
+                  "object-cover",
+                  zoomOnHover &&
+                    "motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/image:scale-[1.035]",
+                )}
+              />
+            )}
 
-          {image && hoverImage && (
-            <Image
-              src={hoverImage.src}
-              alt=""
-              aria-hidden="true"
-              sizes={hoverImage.sizes ?? image.sizes}
-              fill
-              className="pointer-events-none object-cover opacity-0 transition-opacity duration-500 ease-out group-hover/image:opacity-100 group-focus-within/image:opacity-100 motion-reduce:transition-none"
-            />
-          )}
+            {image && hoverImage && (
+              <Image
+                src={hoverImage.src}
+                alt=""
+                aria-hidden="true"
+                sizes={hoverImage.sizes ?? image.sizes}
+                unoptimized={hoverImage.unoptimized}
+                fill
+                className="pointer-events-none object-cover opacity-0 transition-opacity duration-500 ease-out group-hover/image:opacity-100 group-focus-within/image:opacity-100 motion-reduce:transition-none"
+              />
+            )}
+          </div>
           {badges && badges.length > 0 && (
-            <div className="absolute top-2.5 left-0 flex flex-col items-start gap-1">
+            <div className="absolute top-2.5 left-0 flex max-w-full flex-col items-start gap-1">
               {badges.map(({ label, ...badge }) => (
-                <Badge key={label} {...badge}>
-                  {label}
+                <Badge
+                  key={label}
+                  {...badge}
+                  className="max-w-full"
+                  title={label}
+                >
+                  <span className="truncate">{label}</span>
                 </Badge>
               ))}
             </div>
           )}
-        </Link>
+        </ProductCardLink>
         {actions && (
-          <div className="absolute right-0 bottom-0 flex translate-x-[49px] flex-col gap-1 opacity-0 transition-[translate,opacity] duration-500 ease-out group-hover/image:translate-x-0 group-hover/image:opacity-100 group-focus-within/image:translate-x-0 group-focus-within/image:opacity-100 motion-reduce:transition-none [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100">
+          <div className="absolute right-0 bottom-0 flex pointer-events-none translate-x-[49px] flex-col gap-1 opacity-0 transition-[translate,opacity] duration-500 ease-out group-hover/card:pointer-events-auto group-hover/card:translate-x-0 group-hover/card:opacity-100 group-focus-within/card:pointer-events-auto group-focus-within/card:translate-x-0 group-focus-within/card:opacity-100 motion-reduce:transition-none [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100">
             {actions}
           </div>
         )}
       </div>
 
-      <Link
-        href={href}
-        className="flex min-w-0 flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-primary"
-      >
-        <div className="flex min-w-0 flex-col gap-1">
-          {brand && (
-            <p className="font-sans text-ui-sm break-words text-text-subtle">
-              {brand}
-            </p>
-          )}
-          <h3 className="font-body text-body-semibold break-words text-primary-background">
-            {title}
-          </h3>
-          {rating && <ProductRating {...rating} />}
-        </div>
+      <div className="flex min-w-0 flex-col gap-2">
+        <ProductCardLink
+          href={href}
+          className="flex min-w-0 flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-primary"
+        >
+          <div className="flex min-w-0 flex-col gap-1">
+            {brand && (
+              <p className="font-sans text-ui-sm break-words text-text-subtle">
+                {brand}
+              </p>
+            )}
+            <h3
+              className={cn(
+                "font-body text-body-semibold wrap-break-word text-primary-background",
+                titleClassName,
+              )}
+              title={titleClassName ? title : undefined}
+            >
+              {title}
+            </h3>
+            {rating && <ProductRating {...rating} />}
+          </div>
 
-        <div className="flex min-h-7 flex-wrap items-center gap-x-2 font-sans text-ui-base-medium text-text-main">
-          <span>{price}</span>
-          {compareAtPrice && (
-            <del className="font-normal text-text-subtle">{compareAtPrice}</del>
-          )}
-        </div>
+          <div className="flex min-h-7 flex-wrap items-center gap-x-2 font-sans text-ui-base-medium text-text-main">
+            <span>{price}</span>
+            {compareAtPrice && (
+              <del className="font-normal text-text-subtle">
+                {compareAtPrice}
+              </del>
+            )}
+          </div>
+        </ProductCardLink>
 
         {swatches && swatches.length > 0 && (
           <ul className="flex flex-wrap gap-2 px-0.5">
-            {swatches.map(({ label, color, selected }) => (
-              <li
-                key={label}
-                className={cn(
-                  "flex items-center justify-center rounded-sm px-[3px] py-1",
-                  selected && "border border-border-primary",
-                )}
-              >
-                <span className="sr-only">{label}</span>
-                <span
-                  className="h-2.5 w-7 rounded-sm"
-                  style={{ backgroundColor: color }}
-                  aria-hidden="true"
-                />
-              </li>
-            ))}
+            {swatches.map(({ label, color, image: swatchImage, selected }) => {
+              let className = cn(
+                "inline-flex min-h-6 items-center justify-center rounded-sm border px-[3px] py-1 transition-colors duration-200 motion-reduce:transition-none",
+                selected ? "border-border-primary" : "border-transparent",
+              );
+              let sample =
+                color || swatchImage ? (
+                  <span
+                    className={cn(
+                      "block w-7 rounded-sm bg-contain bg-center bg-no-repeat",
+                      swatchImage ? "h-7" : "h-2.5",
+                    )}
+                    style={{
+                      backgroundColor: color,
+                      backgroundImage: swatchImage
+                        ? `url("${swatchImage}")`
+                        : undefined,
+                    }}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span className="px-1 font-sans text-ui-sm">{label}</span>
+                );
+
+              return (
+                <li key={label}>
+                  {onSwatchSelect ? (
+                    <button
+                      type="button"
+                      className={cn(
+                        className,
+                        "cursor-pointer transition-[border-color,transform] duration-200 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100",
+                      )}
+                      aria-label={label}
+                      aria-pressed={Boolean(selected)}
+                      title={label}
+                      onClick={() => onSwatchSelect(label)}
+                    >
+                      {sample}
+                    </button>
+                  ) : (
+                    <span className={className}>
+                      {(color || swatchImage) && (
+                        <span className="sr-only">{label}</span>
+                      )}
+                      {sample}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
 
@@ -187,7 +291,7 @@ export function ProductCard({
             {availabilityLabel}
           </p>
         )}
-      </Link>
+      </div>
     </article>
   );
 }

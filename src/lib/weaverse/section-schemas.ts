@@ -1,6 +1,10 @@
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
 
 import {
+  schema as collectionSchema,
+  collectionTabSchema,
+} from "@/sections/collection/schema";
+import {
   collectionItemSchema,
   schema as collectionListSchema,
 } from "@/sections/collection-list/schema";
@@ -12,4 +16,6 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   imageBannerSchema,
   collectionListSchema,
   collectionItemSchema,
+  collectionSchema,
+  collectionTabSchema,
 ];

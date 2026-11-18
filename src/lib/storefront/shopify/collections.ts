@@ -17,6 +17,69 @@ const COLLECTION_QUERY = gql(`
   }
 `);
 
+const CARD_VARIANT = gql(`
+  fragment CollectionCardVariant on ProductVariant {
+    id
+    availableForSale
+    quantityAvailable
+    selectedOptions { name value }
+    image { url altText }
+    price { amount currencyCode }
+    compareAtPrice { amount currencyCode }
+  }
+`);
+
+const COLLECTION_PRODUCTS_QUERY = gql(
+  `
+  query CollectionProducts($handle: String!, $first: Int!) {
+    collection(handle: $handle) {
+      title
+      products(first: $first) {
+        nodes {
+          id
+          handle
+          title
+          vendor
+          onlineStoreUrl
+          availableForSale
+          totalInventory
+          featuredImage {
+            url
+            altText
+          }
+          images(first: 48) {
+            nodes { url altText }
+          }
+          options {
+            name
+            optionValues {
+              name
+              swatch {
+                color
+                image { __typename ... on MediaImage { image { url } } }
+              }
+              firstSelectableVariant { ...CollectionCardVariant }
+            }
+          }
+          variants(first: 30) {
+            nodes { ...CollectionCardVariant }
+          }
+          rating: metafield(namespace: "reviews", key: "rating") { value }
+          ratingCount: metafield(namespace: "reviews", key: "rating_count") { value }
+          priceRange {
+            minVariantPrice {
+              amount
+              currencyCode
+            }
+          }
+        }
+      }
+    }
+  }
+`,
+  [CARD_VARIANT],
+);
+
 export async function readCollectionListItem(handle: string) {
   let { data, errors } = await createShopifyReadClient().graphql(
     COLLECTION_QUERY,
@@ -33,5 +96,24 @@ export async function readCollectionListItem(handle: string) {
     productCount: collection.products.pageInfo.hasNextPage
       ? undefined
       : collection.products.nodes.length,
+  };
+}
+
+export async function readCollectionProducts(handle: string, first: number) {
+  let { data, errors } = await createShopifyReadClient().graphql(
+    COLLECTION_PRODUCTS_QUERY,
+    { variables: { handle, first } },
+  );
+  let collection = data?.collection;
+
+  let hasRequiredFieldError = errors?.some((error) => {
+    let field = error.path?.at(-1);
+    return field !== "quantityAvailable" && field !== "totalInventory";
+  });
+  if (hasRequiredFieldError || !collection) return null;
+
+  return {
+    title: collection.title,
+    products: collection.products.nodes,
   };
 }

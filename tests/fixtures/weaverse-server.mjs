@@ -65,8 +65,25 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
     );
     assert.deepEqual(
       options.components.map((entry) => entry.schema.type),
-      ["text-block", "image-banner", "collection-list", "collection-list-item"],
+      [
+        "text-block",
+        "image-banner",
+        "collection-list",
+        "collection-list-item",
+        "collection",
+        "collection-tab",
+      ],
     );
+    for (let [type, loader] of [
+      ["collection", loadCollection],
+      ["collection-tab", loadCollectionTab],
+    ]) {
+      let entry = options.components.find(
+        (component) => component.schema.type === type,
+      );
+      assert.equal(entry.loader, loader);
+      assert.equal(entry.default(), null);
+    }
     if (mode === "client-error") throw new Error("Synthetic client failure");
     return {
       loadPage: async (input) => {
@@ -96,6 +113,9 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
   },
 }));
 
+let { loadCollection, loadCollectionTab } = await import(
+  "../../src/sections/collection/loader.ts"
+);
 let { loadWeaversePage } = await import("../../src/lib/weaverse/server.ts");
 if (routeCase) {
   let { default: HomePage } = await import("../../src/app/page.tsx");
