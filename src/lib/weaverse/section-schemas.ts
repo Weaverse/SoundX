@@ -10,6 +10,7 @@ import {
 } from "@/sections/collection-list/schema";
 import { schema as imageBannerSchema } from "@/sections/image-banner/schema";
 import { schema as textBlockSchema } from "@/sections/text-block/schema";
+import { schema as videoSchema } from "@/sections/video/schema";
 
 export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   textBlockSchema,
@@ -18,4 +19,5 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   collectionItemSchema,
   collectionSchema,
   collectionTabSchema,
+  videoSchema,
 ];

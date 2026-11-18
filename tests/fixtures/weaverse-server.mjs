@@ -72,6 +72,7 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "collection-list-item",
         "collection",
         "collection-tab",
+        "video",
       ],
     );
     for (let [type, loader] of [

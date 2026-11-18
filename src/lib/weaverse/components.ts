@@ -8,6 +8,7 @@ import * as CollectionList from "@/sections/collection-list";
 import * as CollectionItem from "@/sections/collection-list/collection-item";
 import * as ImageBanner from "@/sections/image-banner";
 import * as TextBlock from "@/sections/text-block";
+import * as Video from "@/sections/video";
 
 function entry(module: {
   default: unknown;
@@ -26,4 +27,5 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(CollectionItem),
   entry(Collection),
   entry(CollectionTab),
+  entry(Video),
 ];

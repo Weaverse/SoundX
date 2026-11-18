@@ -1,0 +1,17 @@
+.soundx-video-frame {
+  min-height: 322.5px;
+}
+
+.soundx-video[data-video-layout="full-width"] .soundx-video-frame {
+  min-height: 469px;
+}
+
+@media (width >= 768px) {
+  .soundx-video-frame {
+    min-height: clamp(322.5px, calc((100vw - 64px) * 670 / 1416), 670px);
+  }
+
+  .soundx-video[data-video-layout="full-width"] .soundx-video-frame {
+    min-height: clamp(469px, 56.25vw, 972px);
+  }
+}
