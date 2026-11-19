@@ -11,6 +11,14 @@ import {
 } from "@/sections/collection/schema";
 import { loadCollectionListItem } from "@/sections/collection-list/loader";
 import { collectionItemSchema } from "@/sections/collection-list/schema";
+import {
+  loadComparison,
+  loadComparisonProduct,
+} from "@/sections/comparison/loader";
+import {
+  comparisonProductSchema,
+  schema as comparisonSchema,
+} from "@/sections/comparison/schema";
 
 import { SECTION_SCHEMAS } from "./section-schemas";
 
@@ -23,6 +31,8 @@ const SECTION_LOADERS = new Map<
   [collectionItemSchema, loadCollectionListItem],
   [collectionSchema, loadCollection],
   [collectionTabSchema, loadCollectionTab],
+  [comparisonSchema, loadComparison],
+  [comparisonProductSchema, loadComparisonProduct],
 ]);
 
 export const WEAVERSE_SERVER_COMPONENTS: WeaverseNextComponent[] =

@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
 import { mock } from "bun:test";
+import assert from "node:assert/strict";
 
 // Each case runs in its own process so SDK/Next mocks cannot leak into other tests.
 let scenario = process.argv[2];
@@ -73,11 +73,16 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "collection",
         "collection-tab",
         "video",
+        "comparison",
+        "comparison-product",
+        "comparison-row",
       ],
     );
     for (let [type, loader] of [
       ["collection", loadCollection],
       ["collection-tab", loadCollectionTab],
+      ["comparison", loadComparison],
+      ["comparison-product", loadComparisonProduct],
     ]) {
       let entry = options.components.find(
         (component) => component.schema.type === type,
@@ -116,6 +121,9 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
 
 let { loadCollection, loadCollectionTab } = await import(
   "../../src/sections/collection/loader.ts"
+);
+let { loadComparison, loadComparisonProduct } = await import(
+  "../../src/sections/comparison/loader.ts"
 );
 let { loadWeaversePage } = await import("../../src/lib/weaverse/server.ts");
 if (routeCase) {
