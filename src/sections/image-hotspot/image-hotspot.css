@@ -1,0 +1,191 @@
+.soundx-image-hotspot {
+  padding: 48px 24px;
+}
+.soundx-image-hotspot-heading {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto 64px;
+  color: #1e1c1a;
+  overflow-wrap: anywhere;
+}
+.soundx-image-hotspot-content {
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 0;
+}
+.soundx-image-hotspot[data-radius="true"] .soundx-image-hotspot-content {
+  border-radius: 8px;
+}
+.soundx-image-hotspot-container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+.soundx-image-hotspot-scene {
+  position: relative;
+  aspect-ratio: 1728 / 1080;
+  overflow: hidden;
+  background: #f3f3f3;
+}
+.soundx-image-hotspot-point {
+  position: absolute;
+  left: clamp(22px, var(--hotspot-mobile-x), calc(100% - 22px));
+  top: clamp(22px, var(--hotspot-mobile-y), calc(100% - 22px));
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 14px;
+  border: 0;
+  background: rgb(0 0 0 / 10%);
+  border-radius: 999px;
+  box-shadow: 0 0 2px rgb(0 0 0 / 10%);
+  cursor: pointer;
+  transition: box-shadow 450ms ease;
+}
+.soundx-image-hotspot-point::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: white;
+  transform: scale(0.818182);
+  transition:
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms ease;
+  pointer-events: none;
+}
+.soundx-image-hotspot-point > img {
+  position: relative;
+}
+.soundx-image-hotspot-point:enabled:focus-visible::before {
+  transform: scale(1);
+  box-shadow: 0 0 14px rgb(255 255 255 / 50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .soundx-image-hotspot-point:enabled:hover::before {
+    transform: scale(1);
+    box-shadow: 0 0 14px rgb(255 255 255 / 50%);
+  }
+}
+.soundx-image-hotspot-point[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 20%);
+}
+.soundx-image-hotspot-point:focus-visible,
+.soundx-image-hotspot-page:focus-visible {
+  outline: 2px solid #424242;
+  outline-offset: 3px;
+}
+.soundx-image-hotspot-point:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.soundx-image-hotspot[data-layout="product-slider"]
+  .soundx-image-hotspot-container {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+.soundx-image-hotspot[data-layout="product-slider"]
+  .soundx-image-hotspot-scene {
+  aspect-ratio: 1;
+}
+.soundx-image-hotspot-panel {
+  background: #f3f1f3;
+  padding: 40px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+.soundx-image-hotspot-product {
+  touch-action: pan-y;
+  width: 100%;
+  max-width: 339px;
+  min-width: 0;
+}
+.soundx-image-hotspot-pagination {
+  display: flex;
+  width: min(100%, 120px);
+  gap: 4px;
+}
+.soundx-image-hotspot-page {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 16px;
+}
+.soundx-image-hotspot-page span {
+  height: 6px;
+  border-radius: 2px;
+  background: #a5a2a7;
+  width: 100%;
+}
+.soundx-image-hotspot-page[aria-pressed="true"] span {
+  background: #424242;
+}
+.soundx-image-hotspot-slide {
+  animation: hotspot-product-in 350ms ease-out both;
+}
+@keyframes hotspot-product-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (width >= 1024px) {
+  .soundx-image-hotspot-point {
+    left: clamp(22px, var(--hotspot-x), calc(100% - 22px));
+    top: clamp(22px, var(--hotspot-y), calc(100% - 22px));
+  }
+  .soundx-image-hotspot {
+    padding: 80px 32px;
+  }
+  .soundx-image-hotspot-heading,
+  .soundx-image-hotspot-container {
+    padding-inline: 40px;
+  }
+  .soundx-image-hotspot-scene {
+    aspect-ratio: 1320 / 698;
+  }
+  .soundx-image-hotspot[data-layout="product-slider"] {
+    padding-block: 80px;
+  }
+  .soundx-image-hotspot[data-layout="product-slider"]
+    .soundx-image-hotspot-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .soundx-image-hotspot[data-layout="product-slider"]
+    .soundx-image-hotspot-heading {
+    max-width: 1480px;
+    padding-inline: 0;
+  }
+  .soundx-image-hotspot-panel {
+    padding: 40px;
+    gap: 40px;
+    background: #f3f3f3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundx-image-hotspot-slide {
+    animation: none;
+  }
+  .soundx-image-hotspot-point {
+    transition: none;
+  }
+  .soundx-image-hotspot-point::before {
+    transition: none;
+  }
+}

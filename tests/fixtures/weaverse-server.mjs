@@ -78,6 +78,8 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "comparison-row",
         "content-grid",
         "content-grid-item",
+        "image-hotspot",
+        "image-hotspot-item",
       ],
     );
     for (let [type, loader] of [
@@ -85,6 +87,7 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
       ["collection-tab", loadCollectionTab],
       ["comparison", loadComparison],
       ["comparison-product", loadComparisonProduct],
+      ["image-hotspot-item", loadImageHotspotItem],
     ]) {
       let entry = options.components.find(
         (component) => component.schema.type === type,
@@ -126,6 +129,9 @@ let { loadCollection, loadCollectionTab } = await import(
 );
 let { loadComparison, loadComparisonProduct } = await import(
   "../../src/sections/comparison/loader.ts"
+);
+let { loadImageHotspotItem } = await import(
+  "../../src/sections/image-hotspot/loader.ts"
 );
 let { loadWeaversePage } = await import("../../src/lib/weaverse/server.ts");
 if (routeCase) {

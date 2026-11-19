@@ -3,6 +3,15 @@ export const STATIC_CONTENT = {
     unexpected: "Something went wrong.",
     retry: "Try again",
   },
+  hotspot: {
+    products: "Featured products",
+    selectProduct: (title?: string, index?: number) =>
+      title
+        ? `Select ${title}`
+        : index
+          ? `Select product ${index}`
+          : "Select product",
+  },
   collection: {
     addToCart: "Add to cart",
     quickView: "Quick view",

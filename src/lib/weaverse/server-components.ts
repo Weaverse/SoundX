@@ -20,6 +20,9 @@ import {
   schema as comparisonSchema,
 } from "@/sections/comparison/schema";
 
+import { loadImageHotspotItem } from "@/sections/image-hotspot/loader";
+import { imageHotspotItemSchema } from "@/sections/image-hotspot/schema";
+
 import { SECTION_SCHEMAS } from "./section-schemas";
 
 const NO_RENDER: WeaverseNextComponent["default"] = () => null;
@@ -33,6 +36,7 @@ const SECTION_LOADERS = new Map<
   [collectionTabSchema, loadCollectionTab],
   [comparisonSchema, loadComparison],
   [comparisonProductSchema, loadComparisonProduct],
+  [imageHotspotItemSchema, loadImageHotspotItem],
 ]);
 
 export const WEAVERSE_SERVER_COMPONENTS: WeaverseNextComponent[] =

@@ -29,13 +29,8 @@ const CARD_VARIANT = gql(`
   }
 `);
 
-const COLLECTION_PRODUCTS_QUERY = gql(
-  `
-  query CollectionProducts($handle: String!, $first: Int!) {
-    collection(handle: $handle) {
-      title
-      products(first: $first) {
-        nodes {
+const CARD_PRODUCT = gql(
+  `fragment StorefrontCardProduct on Product {
           id
           handle
           title
@@ -72,13 +67,44 @@ const COLLECTION_PRODUCTS_QUERY = gql(
               currencyCode
             }
           }
+  }`,
+  [CARD_VARIANT],
+);
+
+const COLLECTION_PRODUCTS_QUERY = gql(
+  `
+  query CollectionProducts($handle: String!, $first: Int!) {
+    collection(handle: $handle) {
+      title
+      products(first: $first) {
+        nodes {
+          ...StorefrontCardProduct
         }
       }
     }
   }
 `,
-  [CARD_VARIANT],
+  [CARD_PRODUCT],
 );
+
+const HOTSPOT_PRODUCT_QUERY = gql(
+  `query ImageHotspotProduct($handle: String!) {
+    product(handle: $handle) { ...StorefrontCardProduct }
+  }`,
+  [CARD_PRODUCT],
+);
+
+export async function readHotspotProduct(handle: string) {
+  let { data, errors } = await createShopifyReadClient().graphql(
+    HOTSPOT_PRODUCT_QUERY,
+    { variables: { handle } },
+  );
+  let hasRequiredFieldError = errors?.some((error) => {
+    let field = error.path?.at(-1);
+    return field !== "quantityAvailable" && field !== "totalInventory";
+  });
+  return hasRequiredFieldError ? null : (data?.product ?? null);
+}
 
 export async function readCollectionListItem(handle: string) {
   let { data, errors } = await createShopifyReadClient().graphql(
