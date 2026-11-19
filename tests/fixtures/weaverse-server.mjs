@@ -76,6 +76,8 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "comparison",
         "comparison-product",
         "comparison-row",
+        "content-grid",
+        "content-grid-item",
       ],
     );
     for (let [type, loader] of [

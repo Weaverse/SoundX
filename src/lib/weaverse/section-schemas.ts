@@ -13,6 +13,10 @@ import {
   comparisonRowSchema,
   schema as comparisonSchema,
 } from "@/sections/comparison/schema";
+import {
+  schema as contentGridSchema,
+  contentGridItemSchema,
+} from "@/sections/content-grid/schema";
 import { schema as imageBannerSchema } from "@/sections/image-banner/schema";
 import { schema as textBlockSchema } from "@/sections/text-block/schema";
 import { schema as videoSchema } from "@/sections/video/schema";
@@ -28,4 +32,6 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   comparisonSchema,
   comparisonProductSchema,
   comparisonRowSchema,
+  contentGridSchema,
+  contentGridItemSchema,
 ];

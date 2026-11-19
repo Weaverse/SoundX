@@ -9,6 +9,8 @@ import * as CollectionItem from "@/sections/collection-list/collection-item";
 import * as Comparison from "@/sections/comparison";
 import * as ComparisonProduct from "@/sections/comparison/comparison-product";
 import * as ComparisonRow from "@/sections/comparison/comparison-row";
+import * as ContentGrid from "@/sections/content-grid";
+import * as ContentGridItem from "@/sections/content-grid/content-grid-item";
 import * as ImageBanner from "@/sections/image-banner";
 import * as TextBlock from "@/sections/text-block";
 import * as Video from "@/sections/video";
@@ -34,4 +36,6 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(Comparison),
   entry(ComparisonProduct),
   entry(ComparisonRow),
+  entry(ContentGrid),
+  entry(ContentGridItem),
 ];
