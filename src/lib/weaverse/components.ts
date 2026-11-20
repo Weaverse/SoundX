@@ -2,6 +2,8 @@
 
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
 
+import * as Articles from "@/sections/articles";
+import * as ArticleItem from "@/sections/articles/article-item";
 import * as Collection from "@/sections/collection";
 import * as CollectionTab from "@/sections/collection/collection-tab";
 import * as CollectionList from "@/sections/collection-list";
@@ -45,6 +47,8 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(ContentGridItem),
   entry(ImageHotspot),
   entry(ImageHotspotItem),
+  entry(Articles),
+  entry(ArticleItem),
   entry(Highlight),
   entry(HighlightTechnology),
   entry(HighlightBenefit),

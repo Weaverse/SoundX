@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
+import { loadArticleItem } from "@/sections/articles/loader";
+import { articleItemSchema } from "@/sections/articles/schema";
 import {
   loadCollection,
   loadCollectionTab,
@@ -37,6 +39,7 @@ const SECTION_LOADERS = new Map<
   [comparisonSchema, loadComparison],
   [comparisonProductSchema, loadComparisonProduct],
   [imageHotspotItemSchema, loadImageHotspotItem],
+  [articleItemSchema, loadArticleItem],
 ]);
 
 export const WEAVERSE_SERVER_COMPONENTS: WeaverseNextComponent[] =

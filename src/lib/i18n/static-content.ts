@@ -1,4 +1,9 @@
 export const STATIC_CONTENT = {
+  articles: {
+    previous: "Previous articles",
+    next: "Next articles",
+    readingTime: (minutes: number) => `${minutes} min read`,
+  },
   errors: {
     unexpected: "Something went wrong.",
     retry: "Try again",
