@@ -8,6 +8,10 @@ import {
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 import { COLLECTION_LIST_CONTEXT } from "./index";
+import {
+  CollectionMarqueeEntry,
+  COLLECTION_MARQUEE_CONTEXT,
+} from "./collection-marquee";
 
 type CollectionItemProps = WeaverseElementProps & {
   image?: WeaverseImage;
@@ -31,9 +35,20 @@ export default function CollectionItem({
   ...rest
 }: CollectionItemProps) {
   let context = useContext(COLLECTION_LIST_CONTEXT);
+  let marquee = useContext(COLLECTION_MARQUEE_CONTEXT);
   let id = useId();
   let attrs = elementAttributes(rest);
 
+  if (marquee) {
+    if (!loaderData) return <li {...attrs} hidden />;
+    return (
+      <CollectionMarqueeEntry
+        {...attrs}
+        className={className}
+        item={{ ...loaderData, imageUrl: image?.url || loaderData.imageUrl }}
+      />
+    );
+  }
   if (!context || !loaderData) return <li {...attrs} hidden />;
 
   let { layout, activeId, setActiveId, eyebrow } = context;

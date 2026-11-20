@@ -7,9 +7,14 @@ import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
+import { CollectionMarquee } from "./collection-marquee";
 import "./collection-list.css";
 
-type Layout = "hover-preview" | "image-cards" | "background-switch";
+type Layout =
+  | "hover-preview"
+  | "image-cards"
+  | "background-switch"
+  | "scrolling-collections";
 
 export const COLLECTION_LIST_CONTEXT = createContext<{
   layout: Layout;
@@ -42,6 +47,20 @@ export default function CollectionList({
   let [activeId, setActiveId] = useState<string>();
   let background = layout === "background-switch";
   let cards = layout === "image-cards";
+  if (layout === "scrolling-collections") {
+    return (
+      <section
+        {...elementAttributes(rest)}
+        data-collection-layout={layout}
+        className={cn(
+          "soundx-collection-list soundx-collection-marquee",
+          className,
+        )}
+      >
+        <CollectionMarquee>{children}</CollectionMarquee>
+      </section>
+    );
+  }
 
   return (
     <section

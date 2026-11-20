@@ -1,7 +1,11 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 
 type CollectionListSettings = {
-  layout?: "hover-preview" | "image-cards" | "background-switch";
+  layout?:
+    | "hover-preview"
+    | "image-cards"
+    | "background-switch"
+    | "scrolling-collections";
 };
 
 const DEFAULT_LAYOUT = "hover-preview";
@@ -27,6 +31,10 @@ export const schema = createSchema({
               { label: "Hover preview", value: "hover-preview" },
               { label: "Two image cards", value: "image-cards" },
               { label: "Background switch", value: "background-switch" },
+              {
+                label: "Scrolling collections (Scenario 4)",
+                value: "scrolling-collections",
+              },
             ],
           },
         },
@@ -49,7 +57,8 @@ export const schema = createSchema({
           label: "Heading",
           defaultValue: DEFAULT_HEADING,
           condition: (data: CollectionListSettings) =>
-            data.layout !== "background-switch",
+            data.layout !== "background-switch" &&
+            data.layout !== "scrolling-collections",
         },
         {
           type: "text",
@@ -57,14 +66,16 @@ export const schema = createSchema({
           label: "View all link label",
           defaultValue: DEFAULT_LINK_LABEL,
           condition: (data: CollectionListSettings) =>
-            data.layout !== "background-switch",
+            data.layout !== "background-switch" &&
+            data.layout !== "scrolling-collections",
         },
         {
           type: "url",
           name: "linkUrl",
           label: "View all link URL",
           condition: (data: CollectionListSettings) =>
-            data.layout !== "background-switch",
+            data.layout !== "background-switch" &&
+            data.layout !== "scrolling-collections",
         },
         {
           type: "text",

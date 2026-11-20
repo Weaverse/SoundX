@@ -55,3 +55,75 @@ test("Hover preview shows collections that have no Online Store URL", () => {
   assert.match(html, /\(8\)/);
   assert.doesNotMatch(html, /href=/);
 });
+
+test("Scrolling collections reuse loader data without duplicating Studio identities", async () => {
+  let { AppRouterContext } = await import(
+    "next/dist/shared/lib/app-router-context.shared-runtime"
+  );
+  let { WeaversePage } = await import("../src/lib/weaverse/page");
+  let html = renderToStaticMarkup(
+    createElement(
+      AppRouterContext.Provider,
+      {
+        value: {
+          back() {},
+          forward() {},
+          refresh() {},
+          push() {},
+          replace() {},
+          prefetch() {},
+          bfcacheId: "test",
+        },
+      },
+      createElement(WeaversePage, {
+        projectId: "marquee-test",
+        data: {
+          page: {
+            id: "marquee-page",
+            rootId: "collections",
+            items: [
+              {
+                id: "collections",
+                type: "collection-list",
+                children: [{ id: "speakers" }, { id: "empty" }],
+                data: {
+                  layout: "scrolling-collections",
+                  heading: "Hidden heading",
+                },
+              },
+              {
+                id: "speakers",
+                type: "collection-list-item",
+                data: { image: { url: "https://shop.example/custom.png" } },
+                loaderData: {
+                  title: "Speakers",
+                  href: "/collections/speakers",
+                  productCount: 43,
+                  imageUrl: "https://shop.example/collection.png",
+                },
+              },
+              {
+                id: "empty",
+                type: "collection-list-item",
+                data: {},
+                loaderData: null,
+              },
+            ],
+          },
+        },
+      }),
+    ),
+  );
+  assert.equal((html.match(/data-wv-id="speakers"/g) ?? []).length, 1);
+  assert.equal((html.match(/class="soundx-marquee-row"/g) ?? []).length, 4);
+  assert.equal(
+    (html.match(/href="\/collections\/speakers"/g) ?? []).length,
+    12,
+  );
+  assert.match(html, /\(43\)/);
+  assert.match(html, /aria-hidden="true".*tabindex="-1"/);
+  assert.doesNotMatch(
+    html,
+    /Hidden heading|soundx-collection-title-active|<img/,
+  );
+});
