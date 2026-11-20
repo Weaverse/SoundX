@@ -1,0 +1,206 @@
+.soundx-highlight {
+  padding-block: 48px;
+  background: var(--color-background);
+  color: var(--color-text-main);
+}
+.soundx-highlight-container {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+.soundx-highlight-header {
+  margin-block-end: 40px;
+  overflow-wrap: anywhere;
+}
+.soundx-highlight-heading {
+  font-size: var(--text-heading-h4);
+  line-height: 1.3;
+  font-weight: 500;
+}
+.soundx-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+[data-highlight-layout="technology"] [data-highlight-item="benefit"],
+[data-highlight-layout="benefits"] [data-highlight-item="technology"] {
+  display: none;
+}
+.soundx-highlight-technology {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #f4f4f6;
+  display: grid;
+  place-items: center;
+}
+.soundx-highlight-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 300ms ease;
+}
+.soundx-highlight-logo-custom {
+  padding: 16%;
+}
+.soundx-highlight-toggle {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  border-radius: inherit;
+}
+.soundx-highlight-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.soundx-highlight-toggle[data-revealed="true"] .soundx-highlight-logo {
+  opacity: 0;
+}
+.soundx-highlight-description {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(8px, 2vw, 32px);
+  text-align: center;
+  font-size: clamp(12px, 1.2vw, 16px);
+  line-height: 1.5;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    visibility 300ms;
+}
+.soundx-highlight-description > span {
+  margin-block: auto;
+}
+.soundx-highlight-description[data-revealed="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.soundx-highlight[data-highlight-layout="benefits"] {
+  background: #f4f4f6;
+}
+[data-highlight-layout="benefits"] .soundx-highlight-header {
+  display: grid;
+  gap: 16px;
+  text-align: center;
+  margin-block-end: 48px;
+}
+[data-highlight-layout="benefits"] .soundx-highlight-heading {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.soundx-highlight-eyebrow {
+  color: var(--color-text-subtle);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+[data-highlight-layout="benefits"] .soundx-highlight-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.soundx-highlight-benefit {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 32px;
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 3%),
+    0 4px 6px rgb(0 0 0 / 5%);
+  overflow-wrap: anywhere;
+}
+.soundx-highlight-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f4f4f6;
+}
+.soundx-highlight-icon img {
+  object-fit: contain;
+}
+.soundx-highlight-benefit-copy {
+  display: grid;
+  gap: 8px;
+  color: var(--color-text-subtle);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.soundx-highlight-benefit-copy h3 {
+  color: var(--color-text-main);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.soundx-highlight-subheading {
+  font-size: 15px;
+  font-weight: 500;
+}
+@media (width >= 768px) {
+  .soundx-highlight-container {
+    padding-inline: 24px;
+  }
+  .soundx-highlight-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-highlight-layout="benefits"] .soundx-highlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-highlight-layout="benefits"] .soundx-highlight-heading {
+    font-size: var(--text-heading-h4);
+    line-height: 1.3;
+  }
+}
+@media (width >= 1024px) {
+  .soundx-highlight {
+    padding-block: 80px;
+  }
+  .soundx-highlight-container {
+    padding-inline: 32px;
+  }
+  .soundx-highlight-header {
+    margin-block-end: 64px;
+  }
+  .soundx-highlight-heading {
+    font-size: var(--text-heading-h3);
+    line-height: 1.25;
+  }
+  [data-highlight-layout="benefits"] .soundx-highlight-container {
+    padding-inline: 40px;
+  }
+  [data-highlight-layout="benefits"] .soundx-highlight-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .soundx-highlight-benefit {
+    box-shadow: none;
+  }
+}
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .soundx-highlight-technology,
+  .soundx-highlight-benefit {
+    transition: transform 300ms ease-out;
+  }
+  .soundx-highlight-technology:hover,
+  .soundx-highlight-benefit:hover {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundx-highlight-logo,
+  .soundx-highlight-description {
+    transition: none;
+  }
+}

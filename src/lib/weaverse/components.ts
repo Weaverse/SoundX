@@ -11,6 +11,9 @@ import * as ComparisonProduct from "@/sections/comparison/comparison-product";
 import * as ComparisonRow from "@/sections/comparison/comparison-row";
 import * as ContentGrid from "@/sections/content-grid";
 import * as ContentGridItem from "@/sections/content-grid/content-grid-item";
+import * as Highlight from "@/sections/highlight";
+import * as HighlightBenefit from "@/sections/highlight/highlight-benefit";
+import * as HighlightTechnology from "@/sections/highlight/highlight-technology";
 import * as ImageBanner from "@/sections/image-banner";
 import * as ImageHotspot from "@/sections/image-hotspot";
 import * as ImageHotspotItem from "@/sections/image-hotspot/image-hotspot-item";
@@ -42,4 +45,7 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(ContentGridItem),
   entry(ImageHotspot),
   entry(ImageHotspotItem),
+  entry(Highlight),
+  entry(HighlightTechnology),
+  entry(HighlightBenefit),
 ];

@@ -80,6 +80,9 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "content-grid-item",
         "image-hotspot",
         "image-hotspot-item",
+        "highlight",
+        "highlight-technology",
+        "highlight-benefit",
       ],
     );
     for (let [type, loader] of [

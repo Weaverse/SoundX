@@ -17,6 +17,11 @@ import {
   schema as contentGridSchema,
   contentGridItemSchema,
 } from "@/sections/content-grid/schema";
+import {
+  schema as highlightSchema,
+  highlightTechnologySchema,
+  highlightBenefitSchema,
+} from "@/sections/highlight/schema";
 import { schema as imageBannerSchema } from "@/sections/image-banner/schema";
 import {
   schema as imageHotspotSchema,
@@ -40,4 +45,7 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   contentGridItemSchema,
   imageHotspotSchema,
   imageHotspotItemSchema,
+  highlightSchema,
+  highlightTechnologySchema,
+  highlightBenefitSchema,
 ];
