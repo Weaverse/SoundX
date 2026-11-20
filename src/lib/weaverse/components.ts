@@ -21,6 +21,8 @@ import * as ImageHotspot from "@/sections/image-hotspot";
 import * as ImageHotspotItem from "@/sections/image-hotspot/image-hotspot-item";
 import * as TextBlock from "@/sections/text-block";
 import * as Video from "@/sections/video";
+import * as Slideshow from "@/sections/slideshow";
+import * as SlideshowSlide from "@/sections/slideshow/slideshow-slide";
 
 function entry(module: {
   default: unknown;
@@ -53,3 +55,5 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(HighlightTechnology),
   entry(HighlightBenefit),
 ];
+  entry(Slideshow),
+  entry(SlideshowSlide),

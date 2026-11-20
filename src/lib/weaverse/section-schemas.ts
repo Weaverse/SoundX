@@ -36,6 +36,10 @@ import { schema as textBlockSchema } from "@/sections/text-block/schema";
 import { schema as videoSchema } from "@/sections/video/schema";
 
 export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
+import {
+  schema as slideshowSchema,
+  slideshowSlideSchema,
+} from "@/sections/slideshow/schema";
   textBlockSchema,
   imageBannerSchema,
   collectionListSchema,
@@ -56,3 +60,5 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   highlightTechnologySchema,
   highlightBenefitSchema,
 ];
+  slideshowSchema,
+  slideshowSlideSchema,

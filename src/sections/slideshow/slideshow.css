@@ -1,0 +1,178 @@
+.soundx-slideshow {
+  --slide-duration: 350ms;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-text-main);
+  color: white;
+}
+.soundx-slideshow-track {
+  display: grid;
+}
+.soundx-slideshow-slide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 720px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0s var(--slide-duration),
+    visibility 0s var(--slide-duration);
+}
+.soundx-slideshow-slide[hidden] {
+  display: none;
+}
+.soundx-slideshow-slide[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--slide-duration) ease-out;
+}
+.soundx-slideshow-copy {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  gap: 16px;
+  width: min(100%, 1496px);
+  margin-inline: auto;
+  padding: 32px 20px 32px 54px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.soundx-slideshow-eyebrow {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.soundx-slideshow-heading {
+  max-width: 720px;
+  font-size: var(--text-heading-h3);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.soundx-slideshow-description {
+  max-width: 480px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.soundx-slideshow-copy a {
+  max-width: 100%;
+  white-space: normal;
+}
+.soundx-slideshow-copy .soundx-slideshow-cta {
+  transition-duration: 300ms;
+  transition-timing-function: ease-out;
+}
+.soundx-slideshow-dots {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 50%;
+  inset-inline-start: 12px;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.soundx-slideshow-dots button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.soundx-slideshow-dots button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+  border-radius: 50%;
+}
+.soundx-slideshow-dots button > img:first-child {
+  clip-path: circle(8px);
+}
+.soundx-slideshow-ring {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.72);
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
+}
+.soundx-slideshow-dots button[aria-current="true"] .soundx-slideshow-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+.soundx-slideshow[data-layout="centered"] .soundx-slideshow-slide {
+  align-items: start;
+  min-height: 469px;
+}
+.soundx-slideshow[data-layout="centered"] .soundx-slideshow-slide::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 22%);
+  content: "";
+}
+.soundx-slideshow[data-layout="centered"] .soundx-slideshow-copy {
+  z-index: 1;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 24px 120px;
+  text-align: center;
+}
+.soundx-slideshow[data-layout="centered"] .soundx-slideshow-description {
+  margin-block: 12px 28px;
+}
+.soundx-slideshow[data-layout="centered"] .soundx-slideshow-dots {
+  inset: auto 12px 70px;
+  flex-direction: row;
+  justify-content: safe center;
+  translate: none;
+}
+@media (width >= 768px) {
+  .soundx-slideshow {
+    --slide-duration: 500ms;
+  }
+  .soundx-slideshow .soundx-slideshow-slide,
+  .soundx-slideshow[data-layout="centered"] .soundx-slideshow-slide {
+    align-items: center;
+    min-height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .soundx-slideshow .soundx-slideshow-copy {
+    padding-inline: 64px 32px;
+  }
+  .soundx-slideshow-heading {
+    font-size: var(--text-heading-h2);
+    line-height: 1.2;
+  }
+  .soundx-slideshow-dots {
+    inset-inline-start: max(24px, calc((100% - 1440px) / 2));
+  }
+  .soundx-slideshow[data-layout="centered"] .soundx-slideshow-copy {
+    padding: 32px 32px 112px;
+  }
+  .soundx-slideshow[data-layout="centered"] .soundx-slideshow-dots {
+    inset-block-end: 14%;
+  }
+}
+@media (width >= 768px) and (hover: hover) and (pointer: fine) {
+  .soundx-slideshow-dots button:hover .soundx-slideshow-ring {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundx-slideshow {
+    --slide-duration: 0ms;
+  }
+  .soundx-slideshow-ring,
+  .soundx-slideshow-copy .soundx-slideshow-cta {
+    transition: none;
+  }
+}

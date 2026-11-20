@@ -1,4 +1,8 @@
 export const STATIC_CONTENT = {
+  slideshow: {
+    goToSlide: (index: number, heading?: string) =>
+      heading ? `Slide ${index}: ${heading}` : `Slide ${index}`,
+  },
   articles: {
     previous: "Previous articles",
     next: "Next articles",

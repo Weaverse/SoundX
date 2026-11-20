@@ -88,6 +88,8 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
       ],
     );
     for (let [type, loader] of [
+        "slideshow",
+        "slideshow-slide",
       ["collection", loadCollection],
       ["collection-tab", loadCollectionTab],
       ["comparison", loadComparison],
