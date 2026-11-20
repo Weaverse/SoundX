@@ -31,7 +31,9 @@ function readFinishImages(
   });
 }
 
-function readRating(product: CollectionProduct) {
+export function readProductRating(
+  product: Pick<CollectionProduct, "rating" | "ratingCount">,
+) {
   let count = Number(product.ratingCount?.value);
   if (!Number.isSafeInteger(count) || count <= 0 || !product.rating?.value) {
     return undefined;
@@ -85,7 +87,7 @@ export function formatProductCard(product: CollectionProduct, locale?: string) {
     featuredImage: product.featuredImage,
     images: product.images.nodes.slice(0, 3),
     formattedPrice: formatPrice(product.priceRange.minVariantPrice),
-    rating: readRating(product),
+    rating: readProductRating(product),
     sizes: product.options
       .find(({ name }) => /^(size|kích cỡ|kích thước)$/iu.test(name.trim()))
       ?.optionValues.map(({ name }) => name),

@@ -1,0 +1,168 @@
+.soundx-accordion {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: 48px 20px;
+}
+
+.soundx-accordion-row {
+  display: grid;
+  max-width: 1400px;
+  align-items: center;
+  color: var(--color-text-main);
+}
+
+.soundx-accordion-media {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.soundx-accordion-media img {
+  object-fit: cover;
+}
+
+.soundx-accordion-items {
+  min-width: 0;
+}
+
+.soundx-accordion-item {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.soundx-accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding-block: 24px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.soundx-accordion-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.soundx-accordion-chevron {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  transition: rotate 350ms ease-out;
+}
+
+.soundx-accordion-chevron-original,
+.soundx-accordion-chevron-copy {
+  position: absolute;
+  inset: 0;
+}
+
+.soundx-accordion-chevron-copy {
+  translate: -100%;
+}
+
+.soundx-accordion-trigger[aria-expanded="true"] .soundx-accordion-chevron {
+  rotate: 90deg;
+}
+
+.soundx-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease-out,
+    visibility 0s linear 420ms;
+}
+
+.soundx-accordion-panel[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.soundx-accordion-panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.soundx-accordion-content {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  padding-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 1024px) {
+  .soundx-accordion {
+    padding: 80px 32px;
+  }
+
+  .soundx-accordion-row[data-has-image="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .soundx-accordion-media {
+    height: auto;
+    aspect-ratio: 680 / 692;
+  }
+}
+
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  .soundx-accordion-media img {
+    transition: scale 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .soundx-accordion-media:hover img {
+    scale: 1.05;
+  }
+
+  .soundx-accordion-chevron:hover .soundx-accordion-chevron-original {
+    animation: soundx-accordion-chevron-exit 800ms ease-in-out infinite;
+  }
+
+  .soundx-accordion-chevron:hover .soundx-accordion-chevron-copy {
+    animation: soundx-accordion-chevron-enter 800ms ease-in-out infinite;
+  }
+}
+
+@keyframes soundx-accordion-chevron-exit {
+  0%,
+  15% {
+    translate: 0;
+  }
+  65%,
+  100% {
+    translate: 100%;
+  }
+}
+
+@keyframes soundx-accordion-chevron-enter {
+  0%,
+  15% {
+    translate: -100%;
+  }
+  65%,
+  100% {
+    translate: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundx-accordion-chevron,
+  .soundx-accordion-panel {
+    transition: none;
+  }
+}

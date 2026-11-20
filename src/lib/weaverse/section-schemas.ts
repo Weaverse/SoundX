@@ -1,6 +1,10 @@
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
 
 import {
+  accordionItemSchema,
+  schema as accordionSchema,
+} from "@/sections/accordion/schema";
+import {
   schema as articlesSchema,
   articleItemSchema,
 } from "@/sections/articles/schema";
@@ -23,6 +27,16 @@ import {
   contentGridItemSchema,
 } from "@/sections/content-grid/schema";
 import {
+  brandLogoSchema,
+  schema as discoverBrandsSchema,
+} from "@/sections/discover-brands/schema";
+import {
+  schema as featuredProductSchema,
+  featuredProductImageSchema,
+  featuredProductSpecGroupSchema,
+  featuredProductSpecRowSchema,
+} from "@/sections/featured-product/schema";
+import {
   schema as highlightSchema,
   highlightTechnologySchema,
   highlightBenefitSchema,
@@ -32,16 +46,21 @@ import {
   schema as imageHotspotSchema,
   imageHotspotItemSchema,
 } from "@/sections/image-hotspot/schema";
-import { schema as textBlockSchema } from "@/sections/text-block/schema";
-import { schema as videoSchema } from "@/sections/video/schema";
-
-export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
+import { schema as imageWithTextSchema } from "@/sections/image-with-text/schema";
 import {
   schema as slideshowSchema,
   slideshowSlideSchema,
 } from "@/sections/slideshow/schema";
+import { schema as textBlockSchema } from "@/sections/text-block/schema";
+import { schema as videoSchema } from "@/sections/video/schema";
+import { schema as mainSchema } from "./main-schema";
+
+export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
+  mainSchema,
   textBlockSchema,
   imageBannerSchema,
+  discoverBrandsSchema,
+  brandLogoSchema,
   collectionListSchema,
   collectionItemSchema,
   collectionSchema,
@@ -54,11 +73,18 @@ import {
   contentGridItemSchema,
   imageHotspotSchema,
   imageHotspotItemSchema,
+  imageWithTextSchema,
+  accordionSchema,
+  accordionItemSchema,
   articlesSchema,
   articleItemSchema,
   highlightSchema,
   highlightTechnologySchema,
   highlightBenefitSchema,
-];
   slideshowSchema,
   slideshowSlideSchema,
+  featuredProductSchema,
+  featuredProductImageSchema,
+  featuredProductSpecGroupSchema,
+  featuredProductSpecRowSchema,
+];

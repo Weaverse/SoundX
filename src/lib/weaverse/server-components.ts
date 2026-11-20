@@ -22,6 +22,8 @@ import {
   schema as comparisonSchema,
 } from "@/sections/comparison/schema";
 
+import { loadFeaturedProduct } from "@/sections/featured-product/loader";
+import { schema as featuredProductSchema } from "@/sections/featured-product/schema";
 import { loadImageHotspotItem } from "@/sections/image-hotspot/loader";
 import { imageHotspotItemSchema } from "@/sections/image-hotspot/schema";
 
@@ -40,6 +42,7 @@ const SECTION_LOADERS = new Map<
   [comparisonProductSchema, loadComparisonProduct],
   [imageHotspotItemSchema, loadImageHotspotItem],
   [articleItemSchema, loadArticleItem],
+  [featuredProductSchema, loadFeaturedProduct],
 ]);
 
 export const WEAVERSE_SERVER_COMPONENTS: WeaverseNextComponent[] =

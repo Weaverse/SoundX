@@ -61,7 +61,7 @@ function ProductCardLink({
   );
 }
 
-function ProductRating({
+export function ProductRating({
   value,
   count,
   preview,

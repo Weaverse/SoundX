@@ -66,8 +66,11 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
     assert.deepEqual(
       options.components.map((entry) => entry.schema.type),
       [
+        "main",
         "text-block",
         "image-banner",
+        "discover-brands",
+        "brand-logo",
         "collection-list",
         "collection-list-item",
         "collection",
@@ -80,22 +83,30 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "content-grid-item",
         "image-hotspot",
         "image-hotspot-item",
+        "image-with-text",
+        "accordion",
+        "accordion-item",
         "articles",
         "article-item",
         "highlight",
         "highlight-technology",
         "highlight-benefit",
+        "slideshow",
+        "slideshow-slide",
+        "featured-product",
+        "featured-product-image",
+        "featured-product-spec-group",
+        "featured-product-spec-row",
       ],
     );
     for (let [type, loader] of [
-        "slideshow",
-        "slideshow-slide",
       ["collection", loadCollection],
       ["collection-tab", loadCollectionTab],
       ["comparison", loadComparison],
       ["comparison-product", loadComparisonProduct],
       ["image-hotspot-item", loadImageHotspotItem],
       ["article-item", loadArticleItem],
+      ["featured-product", loadFeaturedProduct],
     ]) {
       let entry = options.components.find(
         (component) => component.schema.type === type,
@@ -142,6 +153,9 @@ let { loadImageHotspotItem } = await import(
   "../../src/sections/image-hotspot/loader.ts"
 );
 let { loadArticleItem } = await import("../../src/sections/articles/loader.ts");
+let { loadFeaturedProduct } = await import(
+  "../../src/sections/featured-product/loader.ts"
+);
 let { loadWeaversePage } = await import("../../src/lib/weaverse/server.ts");
 if (routeCase) {
   let { default: HomePage } = await import("../../src/app/page.tsx");

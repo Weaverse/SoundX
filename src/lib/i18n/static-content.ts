@@ -1,4 +1,14 @@
 export const STATIC_CONTENT = {
+  featuredProduct: {
+    previous: "Previous image",
+    next: "Next image",
+    image: (index: number) => `Show image ${index}`,
+    quantity: "Quantity",
+    increase: "Increase quantity",
+    decrease: "Decrease quantity",
+    shopPay: "Shop Pay",
+    warranty: "Warranty Option:",
+  },
   slideshow: {
     goToSlide: (index: number, heading?: string) =>
       heading ? `Slide ${index}: ${heading}` : `Slide ${index}`,
