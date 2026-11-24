@@ -13,6 +13,24 @@ const DEFAULT_HEADING = "Collections";
 const DEFAULT_LINK_LABEL = "View all collections";
 const DEFAULT_EYEBROW = "MUSIC ON YOUR WAY";
 
+export const COLLECTION_LIST_EXAMPLES = [
+  {
+    title: "Speakers",
+    imageUrl: "/sections/image-with-text/speaker.png",
+    productCount: 24,
+  },
+  {
+    title: "Headphones",
+    imageUrl: "/sections/collection-list/headphones.png",
+    productCount: 29,
+  },
+  {
+    title: "Home Theater",
+    imageUrl: "/sections/content-grid/soundbar-light.png",
+    productCount: 12,
+  },
+];
+
 export const schema = createSchema({
   type: "collection-list",
   title: "Collection List",
@@ -41,7 +59,7 @@ export const schema = createSchema({
         {
           type: "switch",
           name: "enableDesktopZoom",
-          label: "Enable background zoom on desktop",
+          label: "Enable image zoom on tablet and desktop",
           defaultValue: true,
           condition: (data: CollectionListSettings) =>
             data.layout === "image-cards",
@@ -73,6 +91,7 @@ export const schema = createSchema({
           type: "url",
           name: "linkUrl",
           label: "View all link URL",
+          defaultValue: "",
           condition: (data: CollectionListSettings) =>
             data.layout !== "background-switch" &&
             data.layout !== "scrolling-collections",
@@ -94,6 +113,10 @@ export const schema = createSchema({
     linkLabel: DEFAULT_LINK_LABEL,
     eyebrow: DEFAULT_EYEBROW,
     enableDesktopZoom: true,
+    children: COLLECTION_LIST_EXAMPLES.map((_, previewIndex) => ({
+      type: "collection-list-item",
+      previewIndex,
+    })),
   },
 });
 
@@ -108,17 +131,20 @@ export const collectionItemSchema = createSchema({
           type: "collection",
           name: "collection",
           label: "Collection",
+          defaultValue: null,
           shouldRevalidate: true,
         },
         {
           type: "image",
           name: "image",
           label: "Custom image",
+          defaultValue: { url: "" },
         },
         {
           type: "text",
           name: "eyebrow",
           label: "Custom text above collection name (Background switch)",
+          defaultValue: "",
         },
       ],
     },

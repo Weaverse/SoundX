@@ -24,7 +24,7 @@
   /* Radius */
   --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
-  --radius-md: 1rem;
+  --radius-md: var(--soundx-card-radius, 1rem);
   --radius-button: var(--soundx-button-radius, 1rem);
 
   /* Text and surfaces */
@@ -35,6 +35,8 @@
   --color-text-inverse: var(--soundx-text-inverse, #fafafa);
   --color-surface-light: var(--soundx-surface-light, #f3f1f3);
   --color-surface-subtle: var(--soundx-surface-subtle, #f4f4f6);
+  --color-interaction-accent: var(--soundx-interaction-accent, #8051cb);
+  --color-media-overlay: var(--soundx-media-overlay, #000);
 
   /* Primary actions */
   --color-primary-background: var(--soundx-primary-background, #262627);

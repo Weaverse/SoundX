@@ -1,8 +1,9 @@
 "use client";
 
-import type { WeaverseImage } from "@weaverse/hydrogen/next";
+import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
 import { useContext, useId } from "react";
 import { cn } from "@/lib/cn";
+import { isSectionTablet, supportsSectionHover } from "@/sections/interaction";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -12,10 +13,12 @@ import {
   CollectionMarqueeEntry,
   COLLECTION_MARQUEE_CONTEXT,
 } from "./collection-marquee";
+import { COLLECTION_LIST_EXAMPLES } from "./schema";
 
 type CollectionItemProps = WeaverseElementProps & {
   image?: WeaverseImage;
   eyebrow?: string;
+  previewIndex?: number;
   loaderData?: {
     title: string;
     href?: string;
@@ -24,13 +27,11 @@ type CollectionItemProps = WeaverseElementProps & {
   } | null;
 };
 
-const DESKTOP_HOVER =
-  "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
-
 export default function CollectionItem({
   image,
   eyebrow: customEyebrow,
   loaderData,
+  previewIndex = 0,
   className,
   ...rest
 }: CollectionItemProps) {
@@ -38,21 +39,24 @@ export default function CollectionItem({
   let marquee = useContext(COLLECTION_MARQUEE_CONTEXT);
   let id = useId();
   let attrs = elementAttributes(rest);
+  let studio = useItemInstance()?.weaverse.isDesignMode;
+  let content: CollectionItemProps["loaderData"] =
+    loaderData ?? (studio ? COLLECTION_LIST_EXAMPLES[previewIndex] : null);
 
   if (marquee) {
-    if (!loaderData) return <li {...attrs} hidden />;
+    if (!content) return <li {...attrs} hidden />;
     return (
       <CollectionMarqueeEntry
         {...attrs}
         className={className}
-        item={{ ...loaderData, imageUrl: image?.url || loaderData.imageUrl }}
+        item={{ ...content, imageUrl: image?.url || content.imageUrl }}
       />
     );
   }
-  if (!context || !loaderData) return <li {...attrs} hidden />;
+  if (!context || !content) return <li {...attrs} hidden />;
 
   let { layout, activeId, setActiveId, eyebrow } = context;
-  let { title, href, imageUrl, productCount } = loaderData;
+  let { title, href, imageUrl, productCount } = content;
   let src = image?.url || imageUrl;
   let cards = layout === "image-cards";
   let background = layout === "background-switch";
@@ -78,29 +82,44 @@ export default function CollectionItem({
         tabIndex={!href && !cards ? 0 : undefined}
         className="soundx-collection-link font-heading"
         onPointerEnter={(event) => {
-          if (
-            !cards &&
-            event.pointerType !== "touch" &&
-            window.matchMedia(DESKTOP_HOVER).matches
-          ) {
+          if (!cards && supportsSectionHover(event.pointerType)) {
             setActiveId(id);
           }
         }}
         onPointerLeave={
           !cards
             ? (event) => {
-                if (
-                  event.pointerType !== "touch" &&
-                  window.matchMedia(DESKTOP_HOVER).matches
-                ) {
+                if (supportsSectionHover(event.pointerType)) {
                   setActiveId(undefined);
                 }
               }
             : undefined
         }
-        onFocus={cards ? undefined : () => setActiveId(id)}
-        onPointerDown={background ? () => setActiveId(id) : undefined}
-        onPointerCancel={background ? () => setActiveId(undefined) : undefined}
+        onFocus={
+          cards
+            ? undefined
+            : (event) => {
+                if (
+                  !isSectionTablet() ||
+                  event.currentTarget.matches(":focus-visible")
+                )
+                  setActiveId(id);
+              }
+        }
+        onPointerDown={
+          background
+            ? () => {
+                if (!isSectionTablet()) setActiveId(id);
+              }
+            : undefined
+        }
+        onPointerCancel={
+          background
+            ? () => {
+                if (!isSectionTablet()) setActiveId(undefined);
+              }
+            : undefined
+        }
       >
         {src && (
           <span aria-hidden="true" className="soundx-collection-image">

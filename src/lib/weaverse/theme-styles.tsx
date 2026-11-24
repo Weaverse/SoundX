@@ -5,6 +5,7 @@ import { useThemeSettings } from "@weaverse/hydrogen/next";
 type AppearanceSettings = {
   pageWidth?: number;
   buttonRadius?: number;
+  cardRadius?: number;
 
   colorBackground?: string;
   colorSurfaceLight?: string;
@@ -34,6 +35,8 @@ type AppearanceSettings = {
   colorTextareaNoteText?: string;
   colorLabelAccent?: string;
   colorLabelSale?: string;
+  colorInteractionAccent?: string;
+  colorMediaOverlay?: string;
   colorAnnouncementText?: string;
   colorAnnouncementBackground?: string;
   colorHeaderText?: string;
@@ -63,12 +66,13 @@ export default function ThemeStyles() {
     declarations.push(`--soundx-page-width: ${safePageWidth}px`);
   }
 
-  if (
-    typeof settings.buttonRadius === "number" &&
-    Number.isFinite(settings.buttonRadius)
-  ) {
-    let safeButtonRadius = Math.min(40, Math.max(0, settings.buttonRadius));
-    declarations.push(`--soundx-button-radius: ${safeButtonRadius}px`);
+  for (let [variable, value] of [
+    ["--soundx-button-radius", settings.buttonRadius],
+    ["--soundx-card-radius", settings.cardRadius],
+  ] as const) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      declarations.push(`${variable}: ${Math.min(40, Math.max(0, value))}px`);
+    }
   }
 
   let colors = [
@@ -104,6 +108,8 @@ export default function ThemeStyles() {
     ["--soundx-textarea-note-text", settings.colorTextareaNoteText],
     ["--soundx-label-accent", settings.colorLabelAccent],
     ["--soundx-label-sale", settings.colorLabelSale],
+    ["--soundx-interaction-accent", settings.colorInteractionAccent],
+    ["--soundx-media-overlay", settings.colorMediaOverlay],
     ["--soundx-announcement-text", settings.colorAnnouncementText],
     ["--soundx-announcement-background", settings.colorAnnouncementBackground],
     ["--soundx-header-text", settings.colorHeaderText],

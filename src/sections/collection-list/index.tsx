@@ -1,8 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { createContext, type ReactNode, useState } from "react";
 import { cn } from "@/lib/cn";
+import {
+  isSectionTablet,
+  trackSectionHoverInput,
+} from "@/sections/interaction";
+import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -52,6 +56,7 @@ export default function CollectionList({
       <section
         {...elementAttributes(rest)}
         data-collection-layout={layout}
+        onPointerOver={trackSectionHoverInput}
         className={cn(
           "soundx-collection-list soundx-collection-marquee",
           className,
@@ -67,38 +72,46 @@ export default function CollectionList({
       {...elementAttributes(rest)}
       data-collection-layout={layout}
       data-collection-zoom={cards && enableDesktopZoom ? "" : undefined}
+      onPointerOver={cards ? trackSectionHoverInput : undefined}
       className={cn(
         "soundx-collection-list",
         background
           ? "relative isolate overflow-hidden bg-text-main"
-          : "bg-background py-10 md:py-20",
+          : "bg-background py-12 md:max-[1024px]:py-14 min-[1024px]:py-section-wide",
         className,
       )}
     >
-      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-8 px-5 md:gap-16 md:px-8">
-        {!background && (heading || (linkLabel && linkUrl)) && (
+      <div
+        className={cn(
+          "mx-auto flex w-full flex-col px-page-mobile",
+          background
+            ? "max-w-[1480px] md:px-page-tablet"
+            : "max-w-page gap-10 md:max-[1024px]:px-page-tablet min-[1024px]:px-page-desktop",
+          !background && (cards ? "min-[1024px]:gap-16" : "md:gap-16"),
+        )}
+      >
+        {!background && (heading || linkLabel) && (
           <header
             className={cn(
               "flex gap-2",
               cards
                 ? "flex-col items-start"
-                : "flex-wrap items-center justify-between",
+                : "max-md:flex-col max-md:items-start md:flex-wrap md:items-center md:justify-between",
             )}
           >
             {heading && (
-              <h2
-                className={cn(
-                  "font-heading text-text-main",
-                  cards ? "text-heading-h3" : "text-heading-h4",
-                )}
-              >
+              <h2 className="font-heading text-heading-h4 text-text-main">
                 {heading}
               </h2>
             )}
-            {linkLabel && linkUrl && (
-              <Link href={linkUrl} className="font-sans text-ui-base-medium">
+            {linkLabel && (
+              <SectionAction
+                href={linkUrl}
+                textLink
+                className="font-sans text-ui-base-medium"
+              >
                 {linkLabel}
-              </Link>
+              </SectionAction>
             )}
           </header>
         )}
@@ -108,7 +121,12 @@ export default function CollectionList({
           <ul
             className="soundx-collection-items"
             onPointerLeave={
-              background ? () => setActiveId(undefined) : undefined
+              background
+                ? (event) => {
+                    if (event.pointerType !== "touch" || !isSectionTablet())
+                      setActiveId(undefined);
+                  }
+                : undefined
             }
             onBlur={(event) => {
               if (

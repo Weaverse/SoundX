@@ -10,7 +10,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/cn";
+import { isSectionTablet, supportsSectionHover } from "@/sections/interaction";
 import type { WeaverseElementProps } from "@/sections/weaverse-element";
+import { COLLECTION_LIST_EXAMPLES } from "./schema";
 
 type MarqueeCollection = {
   title: string;
@@ -42,16 +44,19 @@ export function CollectionMarqueeEntry({
         href={item.href}
         tabIndex={duplicate ? -1 : item.href ? undefined : 0}
         onPointerEnter={(event) => {
-          if (
-            event.pointerType !== "touch" &&
-            window.matchMedia(
-              "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
-            ).matches
-          )
+          if (supportsSectionHover(event.pointerType)) {
             context?.preview(item.imageUrl);
+          }
         }}
-        onPointerLeave={() => context?.preview(undefined)}
-        onFocus={() => context?.preview(item.imageUrl)}
+        onPointerLeave={() => context?.preview()}
+        onFocus={(event) => {
+          if (
+            !isSectionTablet() ||
+            event.currentTarget.matches(":focus-visible")
+          ) {
+            context?.preview(item.imageUrl);
+          }
+        }}
         onBlur={() => context?.preview(undefined)}
         className="soundx-marquee-link font-heading"
       >
@@ -91,19 +96,26 @@ export function CollectionMarquee({ children }: { children?: ReactNode }) {
       type: string;
       __hidden?: boolean;
       image?: { url?: string };
+      previewIndex?: number;
       loaderData?: MarqueeCollection | null;
     }[]
-  ).flatMap((item) =>
-    item.type === "collection-list-item" && !item.__hidden && item.loaderData
+  ).flatMap((item) => {
+    if (item.type !== "collection-list-item" || item.__hidden) return [];
+    let content =
+      item.loaderData ??
+      (instance?.weaverse.isDesignMode
+        ? COLLECTION_LIST_EXAMPLES[item.previewIndex ?? 0]
+        : undefined);
+    return content
       ? [
           {
             id: item.id,
-            ...item.loaderData,
-            imageUrl: item.image?.url || item.loaderData.imageUrl,
+            ...content,
+            imageUrl: item.image?.url || content.imageUrl,
           },
         ]
-      : [],
-  );
+      : [];
+  });
   let [preview, setPreview] = useState<{ image?: string; visible: boolean }>({
     visible: false,
   });

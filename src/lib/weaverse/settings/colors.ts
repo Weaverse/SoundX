@@ -176,6 +176,19 @@ export const colorSettings = {
       label: "Label sale",
       defaultValue: "#2DA948",
     },
+    { type: "heading", label: "Sections" },
+    {
+      type: "color",
+      name: "colorInteractionAccent",
+      label: "Interactive accent",
+      defaultValue: "#8051CB",
+    },
+    {
+      type: "color",
+      name: "colorMediaOverlay",
+      label: "Media overlay",
+      defaultValue: "#000000",
+    },
     { type: "heading", label: "Shared layout" },
     {
       type: "color",

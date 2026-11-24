@@ -17,5 +17,12 @@ export const layoutSettings = {
       helpText:
         "Maximum width of shared page containers. Full-width sections and the header/footer keep their own layout.",
     },
+    {
+      type: "range",
+      name: "cardRadius",
+      label: "Card and image corner radius",
+      defaultValue: 16,
+      configs: { min: 0, max: 40, step: 1, unit: "px" },
+    },
   ],
 } as const satisfies WeaverseNextThemeSchemaGroup;
