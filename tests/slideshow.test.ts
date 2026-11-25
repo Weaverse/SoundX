@@ -35,6 +35,14 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
               },
               { id: "empty", type: "slideshow-slide", data: {} },
               {
+                id: "second",
+                type: "slideshow-slide",
+                data: {
+                  heading: "Second",
+                  desktopImage: { url: "/second.jpg" },
+                },
+              },
+              {
                 id: "first",
                 type: "slideshow-slide",
                 data: {
@@ -43,14 +51,6 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
                   mobileImage: { url: "/first-mobile.jpg" },
                   buttonLabel: "Shop",
                   buttonUrl: "/shop",
-                },
-              },
-              {
-                id: "second",
-                type: "slideshow-slide",
-                data: {
-                  heading: "Second",
-                  desktopImage: { url: "/second.jpg" },
                 },
               },
             ],
@@ -65,4 +65,29 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
   assert.match(html, /href="\/shop"/);
   assert.equal((html.match(/<button/g) ?? []).length, 2);
   assert.match(html, /aria-label="Slide 1: First" aria-current="true"/);
+  assert.match(html, /aria-label="Slide 2: Second"/);
+});
+
+test("Slideshow layouts share the Scenario 1 preset with blank CTA URLs", async () => {
+  let { schema, slideshowSlideSchema } = await import(
+    "../src/sections/slideshow/schema"
+  );
+  let slides = schema.presets?.children;
+  assert.ok(slides);
+  assert.deepEqual(
+    slides.map((slide) => slide.desktopImage.url),
+    [
+      "/sections/image-banner/soundbar.png",
+      "/sections/image-banner/headphones.png",
+      "/sections/image-banner/speaker.png",
+    ],
+  );
+  for (let slide of slides) {
+    assert.equal("buttonUrl" in slide ? slide.buttonUrl : "", "");
+    assert.ok(slide.buttonLabel);
+  }
+  let buttonUrl = slideshowSlideSchema.settings
+    ?.flatMap((group) => group.inputs)
+    .find((input) => input.name === "buttonUrl");
+  assert.equal(buttonUrl?.defaultValue, "");
 });

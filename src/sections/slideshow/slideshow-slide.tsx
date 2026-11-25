@@ -3,13 +3,14 @@
 import type { WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
 import { useContext } from "react";
-import { Button } from "@/components/ui/button";
+import { SectionAction } from "@/sections/section-action";
 import { cn } from "@/lib/cn";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 import { SLIDESHOW_CONTEXT } from "./context";
+import { SLIDE_IMAGE } from "./schema";
 
 export default function SlideshowSlide({
   desktopImage,
@@ -34,7 +35,13 @@ export default function SlideshowSlide({
   let attrs = elementAttributes(rest);
   let id = attrs["data-wv-id"];
   let active = Boolean(id && context?.activeId === id);
-  let image = desktopImage?.url ? desktopImage : mobileImage;
+  let image = desktopImage?.url
+    ? desktopImage
+    : mobileImage?.url
+      ? mobileImage
+      : context?.studio
+        ? SLIDE_IMAGE
+        : undefined;
   return (
     <div
       {...attrs}
@@ -67,15 +74,15 @@ export default function SlideshowSlide({
         {description && (
           <p className="soundx-slideshow-description">{description}</p>
         )}
-        {buttonLabel && buttonUrl && (
-          <Button
+        {buttonLabel && (
+          <SectionAction
             href={buttonUrl}
             className="soundx-slideshow-cta"
             variant={context?.centered ? "secondary" : "primary"}
             withBorder={false}
           >
             {buttonLabel}
-          </Button>
+          </SectionAction>
         )}
       </div>
     </div>

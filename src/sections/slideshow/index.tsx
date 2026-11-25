@@ -31,6 +31,7 @@ export default function Slideshow({
   children?: ReactNode;
 }) {
   let instance = useItemInstance();
+  let studio = instance?.weaverse.isDesignMode ?? false;
   let data = instance?.data;
   let ids: string[] = data?.children?.length
     ? data.children.map((child: { id: string }) => child.id)
@@ -55,7 +56,7 @@ export default function Slideshow({
     (slide) =>
       slide.type === "slideshow-slide" &&
       !slide.__hidden &&
-      (slide.desktopImage?.url || slide.mobileImage?.url),
+      (studio || slide.desktopImage?.url || slide.mobileImage?.url),
   );
   let [selectedId, setSelectedId] = useState<string>();
   let activeId = (slides.find((slide) => slide.id === selectedId) ?? slides[0])
@@ -69,7 +70,7 @@ export default function Slideshow({
       className={cn("soundx-slideshow", className)}
       data-layout={centered ? "centered" : "side"}
     >
-      <SLIDESHOW_CONTEXT.Provider value={{ activeId, centered }}>
+      <SLIDESHOW_CONTEXT.Provider value={{ activeId, centered, studio }}>
         <div className="soundx-slideshow-track">{children}</div>
       </SLIDESHOW_CONTEXT.Provider>
       {slides.length > 1 && (
