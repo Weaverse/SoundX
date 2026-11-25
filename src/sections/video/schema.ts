@@ -12,6 +12,15 @@ const DEFAULT_BUTTON_LABEL = "Shop Now";
 const DEFAULT_EYEBROW = "New in";
 const DEFAULT_CORNER_RADIUS = 16;
 
+export const VIDEO_POSTERS = {
+  contained: { url: "/sections/video/contained.png", width: 1080, height: 720 },
+  "full-width": {
+    url: "/sections/video/full-width.png",
+    width: 1080,
+    height: 720,
+  },
+};
+
 export const schema = createSchema({
   type: "video",
   title: "Video",
@@ -50,9 +59,25 @@ export const schema = createSchema({
     {
       group: "Media",
       inputs: [
-        { type: "video", name: "video", label: "Background video" },
-        { type: "image", name: "poster", label: "Poster image" },
-        { type: "image", name: "mobilePoster", label: "Mobile poster image" },
+        {
+          type: "video",
+          name: "video",
+          label: "Background video",
+          defaultValue: { url: "" },
+        },
+        {
+          type: "image",
+          name: "poster",
+          label: "Poster image",
+          defaultValue: { url: "" },
+          helpText: "Uses the selected layout's poster when left empty.",
+        },
+        {
+          type: "image",
+          name: "mobilePoster",
+          label: "Mobile poster image",
+          defaultValue: { url: "" },
+        },
       ],
     },
     {
@@ -83,13 +108,18 @@ export const schema = createSchema({
           label: "Button label",
           defaultValue: DEFAULT_BUTTON_LABEL,
         },
-        { type: "url", name: "buttonUrl", label: "Button URL" },
+        {
+          type: "url",
+          name: "buttonUrl",
+          label: "Button URL",
+          defaultValue: "",
+        },
       ],
     },
   ],
   presets: {
     layout: DEFAULT_LAYOUT,
-    enableRadius: false,
+    enableRadius: true,
     cornerRadius: DEFAULT_CORNER_RADIUS,
     heading: DEFAULT_HEADING,
     description: DEFAULT_DESCRIPTION,

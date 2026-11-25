@@ -2,14 +2,14 @@
 
 import type { WeaverseImage } from "@weaverse/hydrogen/next";
 import { useEffect, useRef, useState } from "react";
-
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 
+import { VIDEO_POSTERS } from "./schema";
 import "./video.css";
 
 type VideoProps = WeaverseElementProps & {
@@ -86,103 +86,124 @@ export default function Video({
   ...rest
 }: VideoProps) {
   let fullWidth = layout === "full-width";
-  let image = poster?.url ? poster : mobilePoster;
+  let image = poster?.url
+    ? poster
+    : mobilePoster?.url
+      ? mobilePoster
+      : VIDEO_POSTERS[layout];
   let videoUrl = video?.url?.trim();
   let label = buttonLabel?.trim();
   let href = buttonUrl?.trim();
+  let radius =
+    enableRadius &&
+    typeof cornerRadius === "number" &&
+    Number.isFinite(cornerRadius)
+      ? Math.min(40, Math.max(0, cornerRadius))
+      : undefined;
+
+  let frame = (
+    <div
+      className={cn(
+        "soundx-video-frame relative isolate grid place-items-center overflow-hidden bg-text-main py-10 text-center text-text-inverse",
+        fullWidth ? "px-4" : "grid-cols-1 md:px-4",
+      )}
+      style={radius === undefined ? undefined : { borderRadius: radius }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        {image?.url && (
+          <picture>
+            {poster?.url && mobilePoster?.url && (
+              <source media="(width < 768px)" srcSet={mobilePoster.url} />
+            )}
+            <img
+              src={image.url}
+              alt=""
+              width={image.width}
+              height={image.height}
+              className="absolute inset-0 size-full object-cover"
+            />
+          </picture>
+        )}
+        {videoUrl && <BackgroundVideo key={videoUrl} src={videoUrl} />}
+        {(videoUrl || image?.url) && (
+          <div className="absolute inset-0 bg-media-overlay/25" />
+        )}
+      </div>
+      <div
+        className={cn(
+          "flex w-full flex-col items-center",
+          fullWidth ? "gap-10 px-1" : "max-w-[472px] gap-6",
+        )}
+      >
+        <div className="flex w-full flex-col items-center gap-6">
+          {(heading || (fullWidth && eyebrow)) && (
+            <div className="flex w-full flex-col items-center gap-2">
+              {fullWidth && eyebrow && (
+                <p className="font-heading text-heading-title">{eyebrow}</p>
+              )}
+              {heading && (
+                <h2
+                  className={cn(
+                    "wrap-break-word font-heading text-heading-h3",
+                    fullWidth ? "md:text-heading-h2" : "max-w-full",
+                  )}
+                >
+                  {heading}
+                </h2>
+              )}
+            </div>
+          )}
+          {description && (
+            <p
+              className={cn(
+                "wrap-break-word font-sans",
+                fullWidth
+                  ? "max-w-[480px] text-ui-base-medium"
+                  : "max-w-full text-ui-base",
+              )}
+            >
+              {description}
+            </p>
+          )}
+        </div>
+        {label && (
+          <SectionAction
+            href={href}
+            variant="secondary"
+            withBorder={false}
+            className={cn(
+              "duration-300",
+              !fullWidth &&
+                "max-md:max-w-full max-md:wrap-anywhere max-md:whitespace-normal",
+            )}
+          >
+            {label}
+          </SectionAction>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <section
       {...elementAttributes(rest)}
       data-video-layout={layout}
       className={cn(
-        "soundx-video py-12 min-[1024px]:py-20",
-        !fullWidth && "mx-auto w-full max-w-[1480px] md:px-8",
+        "soundx-video",
+        fullWidth ? "py-12 min-[1024px]:py-20" : "md:py-14 min-[64rem]:py-20",
         className,
       )}
     >
-      <div
-        className="soundx-video-frame relative isolate grid place-items-center overflow-hidden bg-text-main px-4 py-10 text-center text-white"
-        style={
-          enableRadius &&
-          typeof cornerRadius === "number" &&
-          Number.isFinite(cornerRadius)
-            ? { borderRadius: Math.min(40, Math.max(0, cornerRadius)) }
-            : undefined
-        }
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-        >
-          {image?.url && (
-            <picture>
-              {poster?.url && mobilePoster?.url && (
-                <source media="(width < 768px)" srcSet={mobilePoster.url} />
-              )}
-              <img
-                src={image.url}
-                alt=""
-                width={image.width}
-                height={image.height}
-                className="absolute inset-0 size-full object-cover"
-              />
-            </picture>
-          )}
-          {videoUrl && <BackgroundVideo key={videoUrl} src={videoUrl} />}
-          {(videoUrl || image?.url) && (
-            <div className="absolute inset-0 bg-black/25" />
-          )}
+      {fullWidth ? (
+        frame
+      ) : (
+        <div className="soundx-video-container mx-auto w-full min-[64rem]:max-w-page min-[64rem]:px-8">
+          {frame}
         </div>
-        <div
-          className={cn(
-            "flex w-full flex-col items-center",
-            fullWidth ? "gap-10 px-1" : "max-w-[472px] gap-6",
-          )}
-        >
-          <div className="flex w-full flex-col items-center gap-6">
-            {(heading || (fullWidth && eyebrow)) && (
-              <div className="flex w-full flex-col items-center gap-2">
-                {fullWidth && eyebrow && (
-                  <p className="font-heading text-heading-title">{eyebrow}</p>
-                )}
-                {heading && (
-                  <h2
-                    className={cn(
-                      "wrap-break-word font-heading text-heading-h3",
-                      fullWidth && "md:text-heading-h2",
-                    )}
-                  >
-                    {heading}
-                  </h2>
-                )}
-              </div>
-            )}
-            {description && (
-              <p
-                className={cn(
-                  "wrap-break-word font-sans",
-                  fullWidth
-                    ? "max-w-[480px] text-ui-base-medium"
-                    : "text-ui-base",
-                )}
-              >
-                {description}
-              </p>
-            )}
-          </div>
-          {label && href && (
-            <Button
-              href={href}
-              variant="secondary"
-              withBorder={false}
-              className="duration-300"
-            >
-              {label}
-            </Button>
-          )}
-        </div>
-      </div>
+      )}
     </section>
   );
 }

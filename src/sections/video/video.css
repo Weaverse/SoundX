@@ -1,5 +1,9 @@
-.soundx-video-frame {
-  min-height: 322.5px;
+.soundx-video-container {
+  container-type: inline-size;
+}
+
+.soundx-video[data-video-layout="contained"] .soundx-video-frame {
+  min-height: 75cqi;
 }
 
 .soundx-video[data-video-layout="full-width"] .soundx-video-frame {
@@ -7,11 +11,24 @@
 }
 
 @media (width >= 768px) {
-  .soundx-video-frame {
-    min-height: clamp(322.5px, calc((100vw - 64px) * 670 / 1416), 670px);
+  .soundx-video[data-video-layout="contained"] .soundx-video-frame {
+    min-height: 56.25cqi;
   }
 
   .soundx-video[data-video-layout="full-width"] .soundx-video-frame {
     min-height: clamp(469px, 56.25vw, 972px);
+  }
+}
+
+@media (width < 1024px) {
+  .soundx-video[data-video-layout="contained"] .soundx-video-frame {
+    /* biome-ignore lint/complexity/noImportantStyles: The merchant's inline radius applies on desktop only for Contained. */
+    border-radius: 0 !important;
+  }
+}
+
+@media (width >= 1024px) {
+  .soundx-video[data-video-layout="contained"] .soundx-video-frame {
+    min-height: calc(100cqi * 670 / 1336);
   }
 }
