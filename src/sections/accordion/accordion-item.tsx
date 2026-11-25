@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useContext, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -30,15 +29,6 @@ export default function AccordionItem({
   let expanded = Boolean(itemId && accordion?.activeId === itemId);
   let label = buttonLabel?.trim();
   let href = buttonUrl?.trim();
-  let chevron = (
-    <Image
-      src="/sections/accordion/chevron-right.svg"
-      width={24}
-      height={24}
-      alt=""
-    />
-  );
-
   return (
     <div
       {...elementAttributes(rest)}
@@ -54,8 +44,8 @@ export default function AccordionItem({
         >
           <span>{heading}</span>
           <span className="soundx-accordion-chevron" aria-hidden="true">
-            <span className="soundx-accordion-chevron-original">{chevron}</span>
-            <span className="soundx-accordion-chevron-copy">{chevron}</span>
+            <span className="soundx-accordion-chevron-original" />
+            <span className="soundx-accordion-chevron-copy" />
           </span>
         </button>
       </h3>

@@ -9,7 +9,7 @@ import {
   schema,
 } from "../src/sections/accordion/schema";
 
-test("Accordion renders the first Studio row open and preserves authored row identities and links", () => {
+test("Accordion renders the first Studio row open and preserves authored images, row identities, and links", () => {
   let page = createElement(WeaversePage, {
     projectId: "accordion-test",
     data: {
@@ -20,7 +20,12 @@ test("Accordion renders the first Studio row open and preserves authored row ide
           {
             id: "features",
             type: "accordion",
-            data: {},
+            data: {
+              image: {
+                url: "/sections/accordion/headphones.png",
+                altText: "Merchant headphones",
+              },
+            },
             children: [{ id: "durable" }, { id: "controls" }],
           },
           {
@@ -59,6 +64,7 @@ test("Accordion renders the first Studio row open and preserves authored row ide
   );
 
   assert.equal(schema.presets?.children?.length, 4);
+  assert.match(html, /alt="Merchant headphones"[^>]*headphones\.png/);
   assert.match(html, /<section[^>]*data-wv-id="features"/);
   assert.match(html, /data-wv-id="durable"[^>]*>.*?aria-expanded="true"/);
   assert.match(html, /data-wv-id="controls"[^>]*>.*?aria-expanded="false"/);

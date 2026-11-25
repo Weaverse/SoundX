@@ -1,10 +1,10 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 
 export const ACCORDION_IMAGE = {
-  url: "/sections/accordion/headphones.png",
-  altText: "Woman wearing black over-ear headphones",
-  width: 1254,
-  height: 1254,
+  url: "/sections/accordion/soundbar.png",
+  altText: "Light gray soundbar on a wooden media console",
+  width: 1448,
+  height: 1086,
 };
 
 export const ACCORDION_ITEM_DEFAULTS = {

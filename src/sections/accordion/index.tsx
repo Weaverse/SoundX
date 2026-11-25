@@ -35,7 +35,10 @@ export default function Accordion({
   return (
     <section
       {...elementAttributes(rest)}
-      className={cn("soundx-accordion", className)}
+      className={cn(
+        "soundx-accordion max-w-page px-page-mobile md:max-[1024px]:px-page-tablet min-[1024px]:px-page-desktop",
+        className,
+      )}
     >
       <div
         className="soundx-accordion-row"
@@ -47,7 +50,7 @@ export default function Accordion({
               src={image.url}
               alt={image.altText || ""}
               fill
-              sizes="(min-width: 1480px) 680px, (min-width: 1024px) 46vw, 100vw"
+              sizes="auto, (min-width: 1400px) 628px, (min-width: 1024px) calc(50vw - 72px), (min-width: 768px) calc(50vw - 36px), calc(100vw - 40px)"
               unoptimized={!image.url.startsWith("/sections/accordion/")}
             />
           </div>
