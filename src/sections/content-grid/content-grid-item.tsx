@@ -28,7 +28,7 @@ export default function ContentGridItem({
   let content = (
     <>
       {fallbackImage?.url && (
-        <picture>
+        <picture style={{ position: "absolute", inset: 0, display: "block" }}>
           {mobileImage?.url && (
             <source media="(width < 1024px)" srcSet={mobileImage.url} />
           )}

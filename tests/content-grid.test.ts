@@ -21,6 +21,8 @@ test("Content Grid preserves Studio roots, authored links and mobile image fallb
       {
         "data-wv-id": "grid",
         heading: "Explore",
+        linkLabel: "View all",
+        linkUrl: "/collections/all",
         enableZoom: true,
         animationDuration: 650,
         showBanner: true,
@@ -41,11 +43,16 @@ test("Content Grid preserves Studio roots, authored links and mobile image fallb
   assert.match(html, /<section[^>]*data-wv-id="grid"/);
   assert.match(html, /data-zoom="true"/);
   assert.match(html, /--content-grid-duration:650ms/);
+  assert.match(html, /<a[^>]*href="\/collections\/all"[^>]*>View all<\/a>/);
   assert.match(
     html,
     /<a[^>]*data-wv-id="tile"[^>]*href="\/collections\/audio"/,
   );
   assert.match(html, /src="\/desktop.png"/);
+  assert.match(
+    html,
+    /<picture style="position:absolute;inset:0;display:block"/,
+  );
   assert.match(html, /alt="Audio collection"/);
   assert.doesNotMatch(html, /<source|loaderData=|previewSrc=|filtered/);
   assert.match(html, /rounded-button[^>]*>Shop<\/a>/);
@@ -70,4 +77,19 @@ test("Content Grid allows missing links and hides the authored banner when disab
   assert.match(html, /<div[^>]*data-wv-id="tile"/);
   assert.match(html, /<source[^>]*srcSet="\/mobile.png"/);
   assert.doesNotMatch(html, /Hidden promotion|<a /);
+});
+
+test("Content Grid preserves the storefront state for blank preset CTA URLs", () => {
+  let html = renderToStaticMarkup(
+    createElement(ContentGrid, {
+      showBanner: true,
+      linkLabel: "View all products",
+      linkUrl: "",
+      bannerButtonLabel: "Shop Collection",
+      bannerButtonUrl: "",
+    }),
+  );
+
+  assert.doesNotMatch(html, /View all products|<a /);
+  assert.match(html, /<button[^>]*disabled=""[^>]*>Shop Collection<\/button>/);
 });

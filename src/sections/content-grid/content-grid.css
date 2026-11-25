@@ -1,17 +1,15 @@
 .soundx-content-grid {
-  padding-block: 48px;
-  color: var(--color-text-main, #424242);
+  padding-block: 3rem;
+  color: var(--color-text-main);
 }
 .soundx-content-grid-container {
   width: 100%;
-  max-width: 1480px;
   margin-inline: auto;
-  padding-inline: 20px;
+  padding-inline: var(--spacing-page-mobile);
 }
 .soundx-content-grid-layout {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  gap: var(--spacing-gutter);
 }
 .soundx-content-grid-heading {
   display: flex;
@@ -29,7 +27,7 @@
   height: 152px;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background: #f1eff5;
+  background: var(--color-surface-light);
 }
 .soundx-content-grid-item-image {
   transition: transform var(--content-grid-duration, 500ms)
@@ -39,7 +37,7 @@
   position: absolute;
   inset-inline: 40px 20px;
   bottom: 24px;
-  color: #fff;
+  color: var(--color-text-inverse);
   overflow-wrap: anywhere;
 }
 .soundx-content-grid-item:focus-visible {
@@ -49,15 +47,35 @@
 .soundx-content-grid-banner {
   display: none;
 }
-@media (width >= 1024px) {
+@media (768px <= width < 1024px) {
   .soundx-content-grid {
-    padding-block: 80px;
+    padding-block: 3.5rem;
   }
   .soundx-content-grid-container {
-    padding-inline: 32px;
+    padding-inline: var(--spacing-page-tablet);
   }
   .soundx-content-grid-layout {
-    --content-grid-small: calc((100% - 32px) * 59 / 171);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .soundx-content-grid-heading,
+  .soundx-content-grid-item {
+    min-height: 320px;
+  }
+}
+@media (width >= 1024px) {
+  .soundx-content-grid {
+    padding-block: var(--spacing-section-wide);
+  }
+  .soundx-content-grid-container {
+    container-type: inline-size;
+    padding-inline: var(--spacing-page-desktop);
+  }
+  .soundx-content-grid-layout {
+    --content-grid-gap: var(--spacing-gutter-desktop);
+    /* Preserve the 472:824 split as the theme page width changes. */
+    --content-grid-small: calc((100% - var(--content-grid-gap)) * 59 / 162);
+    display: flex;
+    gap: var(--content-grid-gap);
     flex-flow: row wrap;
     align-items: stretch;
   }
@@ -69,7 +87,11 @@
   }
   .soundx-content-grid-item:nth-child(2),
   .soundx-content-grid-item:nth-child(3) {
-    flex-basis: calc(100% - var(--content-grid-small) - 16px);
+    flex-basis: calc(
+      100% -
+      var(--content-grid-small) -
+      var(--content-grid-gap)
+    );
   }
   .soundx-content-grid-banner {
     position: relative;
@@ -77,44 +99,60 @@
     flex: 1 0 0;
     min-width: 0;
     flex-direction: column;
-    justify-content: flex-end;
     overflow: hidden;
     border-radius: var(--radius-md);
-    background: #f2f2f2;
+    background: var(--color-surface-subtle);
     padding: 36px;
   }
   .soundx-content-grid-banner-image {
     position: absolute;
-    right: 4%;
-    bottom: -12%;
-    width: 50%;
-    height: 87%;
-    object-fit: contain;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .soundx-content-grid-banner-content {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 24px;
+    gap: var(--content-grid-gap);
     width: 100%;
     max-width: 400px;
-    color: var(--color-text-inverse, #fafafa);
+    margin-block-start: auto;
+    overflow: auto;
+    color: var(--color-text-inverse);
     overflow-wrap: anywhere;
+  }
+  .soundx-content-grid-banner-action {
+    max-width: 100%;
+    white-space: normal;
   }
   .soundx-content-grid[data-banner="false"]
     .soundx-content-grid-item:nth-child(n + 5) {
     flex-grow: 1;
   }
 }
-@media (width >= 1024px) and (hover: hover) and (pointer: fine) and (
+@container (width <= 65rem) {
+  .soundx-content-grid-banner {
+    padding: 0.75rem;
+  }
+  .soundx-content-grid-banner-content {
+    gap: 0.75rem;
+  }
+}
+@media (width >= 768px) and (prefers-reduced-motion: no-preference) {
+  .soundx-content-grid[data-zoom="true"]
+    .soundx-content-grid-item:is(:focus-visible, :active)
+    .soundx-content-grid-item-image {
+    transform: scale(1.04);
+  }
+}
+@media (width >= 768px) and (any-hover: hover) and (any-pointer: fine) and (
     prefers-reduced-motion: no-preference
   ) {
   .soundx-content-grid[data-zoom="true"]
     .soundx-content-grid-item:hover
-    .soundx-content-grid-item-image,
-  .soundx-content-grid[data-zoom="true"]
-    .soundx-content-grid-item:focus-visible
     .soundx-content-grid-item-image {
     transform: scale(1.04);
   }

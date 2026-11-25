@@ -1,5 +1,27 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 
+const GRID_IMAGES = [
+  { url: "/sections/content-grid/speaker-light.png", width: 1672, height: 941 },
+  { url: "/sections/accordion/headphones.png", width: 1254, height: 1254 },
+  { url: "/sections/content-grid/speaker-dark.png", width: 1254, height: 1254 },
+  {
+    url: "/sections/content-grid/soundbar-light.png",
+    width: 1254,
+    height: 1254,
+  },
+  {
+    url: "/sections/content-grid/soundbar-dark.png",
+    width: 1254,
+    height: 1254,
+  },
+];
+
+export const PROMOTION_IMAGE = {
+  url: "/sections/content-grid/promotion.png",
+  width: 1254,
+  height: 1254,
+};
+
 type ContentGridSettings = {
   enableZoom?: boolean;
   showBanner?: boolean;
@@ -25,7 +47,7 @@ export const schema = createSchema({
           label: "Link label",
           defaultValue: "View all products",
         },
-        { type: "url", name: "linkUrl", label: "Link URL" },
+        { type: "url", name: "linkUrl", label: "Link URL", defaultValue: "" },
       ],
     },
     {
@@ -34,7 +56,7 @@ export const schema = createSchema({
         {
           type: "switch",
           name: "enableZoom",
-          label: "Zoom images on desktop hover",
+          label: "Zoom images on tablet and desktop",
           defaultValue: true,
         },
         {
@@ -60,12 +82,14 @@ export const schema = createSchema({
           type: "image",
           name: "bannerImage",
           label: "Banner image",
+          defaultValue: PROMOTION_IMAGE,
           condition: (data: ContentGridSettings) => data.showBanner !== false,
         },
         {
           type: "text",
           name: "bannerAltText",
           label: "Banner image alternative text",
+          defaultValue: "",
           condition: (data: ContentGridSettings) => data.showBanner !== false,
         },
         {
@@ -93,6 +117,7 @@ export const schema = createSchema({
           type: "url",
           name: "bannerButtonUrl",
           label: "Banner button URL",
+          defaultValue: "",
           condition: (data: ContentGridSettings) => data.showBanner !== false,
         },
       ],
@@ -104,6 +129,12 @@ export const schema = createSchema({
     enableZoom: true,
     animationDuration: 500,
     showBanner: true,
+    bannerImage: PROMOTION_IMAGE,
+    children: GRID_IMAGES.map((image) => ({
+      type: "content-grid-item",
+      image,
+      heading: "Speakers",
+    })),
     bannerHeading: "Save up to 30% on your favorite supplies.",
     bannerDescription: "The latest styles at the best prices.",
     bannerButtonLabel: "Shop Collection",
@@ -117,13 +148,24 @@ export const contentGridItemSchema = createSchema({
     {
       group: "Images",
       inputs: [
-        { type: "image", name: "image", label: "Desktop image" },
+        {
+          type: "image",
+          name: "image",
+          label: "Desktop image",
+          defaultValue: GRID_IMAGES[0],
+        },
         {
           type: "image",
           name: "mobileImage",
           label: "Mobile image (optional)",
+          defaultValue: { url: "" },
         },
-        { type: "text", name: "altText", label: "Image alternative text" },
+        {
+          type: "text",
+          name: "altText",
+          label: "Image alternative text",
+          defaultValue: "",
+        },
       ],
     },
     {
@@ -135,9 +177,9 @@ export const contentGridItemSchema = createSchema({
           label: "Heading",
           defaultValue: "Speakers",
         },
-        { type: "url", name: "linkUrl", label: "Link URL" },
+        { type: "url", name: "linkUrl", label: "Link URL", defaultValue: "" },
       ],
     },
   ],
-  presets: { heading: "Speakers" },
+  presets: { heading: "Speakers", image: GRID_IMAGES[0] },
 });

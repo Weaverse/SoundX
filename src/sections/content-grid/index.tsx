@@ -1,9 +1,9 @@
 import type { WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+
 import { cn } from "@/lib/cn";
+import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -61,21 +61,20 @@ export default function ContentGrid({
         } as CSSProperties
       }
     >
-      <div className="soundx-content-grid-container">
+      <div className="soundx-content-grid-container max-w-page">
         <div className="soundx-content-grid-layout">
           <header className="soundx-content-grid-heading">
             {heading && (
-              <h2 className="font-heading text-heading-h4 lg:text-heading-h2">
-                {heading}
-              </h2>
+              <h2 className="font-heading text-heading-h4">{heading}</h2>
             )}
-            {linkLabel && linkUrl && (
-              <Link
+            {linkLabel && (
+              <SectionAction
                 href={linkUrl}
+                textLink
                 className="font-sans text-ui-base-medium underline-offset-4 hover:underline"
               >
                 {linkLabel}
-              </Link>
+              </SectionAction>
             )}
           </header>
           {children}
@@ -100,12 +99,15 @@ export default function ContentGrid({
                 {bannerDescription && (
                   <p className="font-sans text-ui-base">{bannerDescription}</p>
                 )}
-                {bannerButtonLabel &&
-                  (bannerButtonUrl ? (
-                    <Button href={bannerButtonUrl}>{bannerButtonLabel}</Button>
-                  ) : (
-                    <Button disabled>{bannerButtonLabel}</Button>
-                  ))}
+                {bannerButtonLabel && (
+                  <SectionAction
+                    href={bannerButtonUrl}
+                    className="soundx-content-grid-banner-action"
+                    showInactive
+                  >
+                    {bannerButtonLabel}
+                  </SectionAction>
+                )}
               </div>
             </aside>
           )}
