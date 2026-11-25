@@ -1,12 +1,21 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 
+export const COLLECTION_BANNER_IMAGE = {
+  url: "/sections/content-grid/promotion.png",
+  width: 1254,
+  height: 1254,
+};
+
 type CollectionSettings = {
   layout?: "banner-grid" | "tabs" | "split-banner";
   showProductBadge?: boolean;
 };
 
 const DEFAULT_LAYOUT = "banner-grid";
-const DEFAULT_HEADING = "Best sellers of the week";
+export const COLLECTION_DEFAULT_HEADINGS = {
+  banner: "Best sellers of the week",
+  tabs: "New arrivals",
+};
 const DEFAULT_VIEW_ALL_LABEL = "View all products";
 const DEFAULT_BANNER_HEADING = "Autumn season sale upto 50%";
 const DEFAULT_BANNER_DESCRIPTION = "The latest styles at the best prices.";
@@ -26,6 +35,7 @@ export const schema = createSchema({
           name: "layout",
           label: "Layout",
           defaultValue: DEFAULT_LAYOUT,
+          shouldRevalidate: true,
           configs: {
             options: [
               { label: "Banner in grid", value: "banner-grid" },
@@ -43,7 +53,8 @@ export const schema = createSchema({
           type: "text",
           name: "heading",
           label: "Heading",
-          defaultValue: DEFAULT_HEADING,
+          defaultValue: COLLECTION_DEFAULT_HEADINGS.banner,
+          helpText: "The preset uses the layout’s heading until you edit it.",
         },
         {
           type: "text",
@@ -55,11 +66,13 @@ export const schema = createSchema({
           type: "url",
           name: "viewAllUrl",
           label: "View all link URL",
+          defaultValue: "",
         },
         {
           type: "collection",
           name: "collection",
           label: "Collection",
+          defaultValue: null,
           shouldRevalidate: true,
           condition: (data: CollectionSettings) => data.layout !== "tabs",
         },
@@ -91,12 +104,14 @@ export const schema = createSchema({
           type: "image",
           name: "bannerImage",
           label: "Desktop image",
+          defaultValue: COLLECTION_BANNER_IMAGE,
           condition: (data: CollectionSettings) => data.layout !== "tabs",
         },
         {
           type: "image",
           name: "bannerMobileImage",
           label: "Mobile image",
+          defaultValue: { url: "" },
           condition: (data: CollectionSettings) => data.layout !== "tabs",
         },
         {
@@ -124,6 +139,7 @@ export const schema = createSchema({
           type: "url",
           name: "bannerButtonUrl",
           label: "Button URL",
+          defaultValue: "",
           condition: (data: CollectionSettings) => data.layout !== "tabs",
         },
       ],
@@ -131,9 +147,17 @@ export const schema = createSchema({
   ],
   presets: {
     layout: DEFAULT_LAYOUT,
-    heading: DEFAULT_HEADING,
+    // Only new instances start with an untouched, layout-specific heading.
+    heading: null,
     viewAllLabel: DEFAULT_VIEW_ALL_LABEL,
     showProductBadge: false,
+    bannerImage: COLLECTION_BANNER_IMAGE,
+    children: [
+      { type: "collection-tab", label: "Featured Products", collection: null },
+      { type: "collection-tab", label: "Headphones", collection: null },
+      { type: "collection-tab", label: "Cell Phones", collection: null },
+      { type: "collection-tab", label: "Tablets", collection: null },
+    ],
     productBadgeLabel: DEFAULT_PRODUCT_BADGE_LABEL,
     bannerHeading: DEFAULT_BANNER_HEADING,
     bannerDescription: DEFAULT_BANNER_DESCRIPTION,
@@ -152,12 +176,14 @@ export const collectionTabSchema = createSchema({
           type: "collection",
           name: "collection",
           label: "Collection",
+          defaultValue: null,
           shouldRevalidate: true,
         },
         {
           type: "text",
           name: "label",
           label: "Custom tab label",
+          defaultValue: "",
         },
       ],
     },

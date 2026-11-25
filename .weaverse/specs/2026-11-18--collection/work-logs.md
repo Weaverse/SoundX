@@ -42,3 +42,16 @@
 
 - Rechecked six Figma frames. Matched mobile spacing and the first banner's height to the frames, and aligned section headers and grid to the same 1024 px breakpoint. The split banner remains in the mobile page flow pending design feedback.
 - Chrome verified column counts, independent desktop scrolling, mobile flow, centered split banner text, badge and review count, and tab selection at 320, 375, 834, 1024, 1440, and 1728 px. Deferred tab transition styling at the user's request after verifying the prototype.
+
+## 2026-11-25 — Collection responsive layout
+
+- Aligned all three layouts to the supplied desktop, tablet, and mobile frames. Collection uses the theme Page width, tablet headers sit in one row, banner-grid shows the first four cards on mobile without changing the loader, and split-banner scrolls its product pane from 768 px. Collection reserves two title lines on tablet using the shared card's `titleClassName`.
+- Measured all nine combinations in a Chrome fixture using the actual Collection renderer, local styles, and synthetic catalog items. The fixture used the four authored preset tabs with Headphones selected. Checked 767/768 and 1023/1024 px, Page widths 1200/1400/1600, and zero/one product in each layout. No hosted Studio or Shopify data was changed.
+- Verified wheel scrolling in the split pane at 1728/834 px and page scrolling at 430 px. Chrome touch gestures scrolled the tablet pane and the mobile page; taps opened and closed Quick View. Mouse and keyboard tab selection, card hover, and swatch image/price updates passed. Computed timings remained 500 ms for hover, 240 ms for variant image transitions, and 200 ms for swatches.
+- Format check, lint, typecheck with GraphQL validation, six Collection and Collection List tests, and `git diff --check` passed. Hosted Studio review remains pending.
+
+## 2026-11-25 — Final Collection review
+
+- The shared preset starts in Banner in grid and seeds four editable tabs with empty Shopify selections. Its default heading is layout-specific. Authored headings, tab order and resource selections are preserved across layout changes.
+- Independently verified all nine layout and viewport combinations in Chrome using a temporary Next.js route with the Weaverse renderer and fixture data. At 430 px, the default Banner in grid heading wraps naturally to two lines and the banner starts at y=209.19 px with a 40 px header gap. At 1728 px, its View all link ends at x=1520 px. Verified desktop banner headings, the split banner's 8 px tablet radius, pane scrolling, and CTA fit at 767/768 and 1023/1024 px with longer fixture copy.
+- The isolated snapshot passed format, lint, typecheck with GraphQL validation, all 78 tests, production build and diff checks. The first banner's artwork and desktop crop, Studio editing with the Shopify catalog, and published rendering remain pending. The desktop fixture banner is taller than the Figma frame because its grid row follows the adjacent product cards.

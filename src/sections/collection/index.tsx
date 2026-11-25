@@ -1,10 +1,10 @@
 "use client";
 
-import type { WeaverseImage } from "@weaverse/hydrogen/next";
-import Link from "next/link";
+import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
+
 import type { ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
+import { SectionAction } from "@/sections/section-action";
 import { cn } from "@/lib/cn";
 import {
   elementAttributes,
@@ -12,12 +12,13 @@ import {
 } from "@/sections/weaverse-element";
 import { CollectionTabs } from "./collection-tab";
 import { type CollectionData, CollectionProducts } from "./products";
+import { COLLECTION_BANNER_IMAGE, COLLECTION_DEFAULT_HEADINGS } from "./schema";
 
 import "./collection.css";
 
 type CollectionProps = WeaverseElementProps & {
   layout?: "banner-grid" | "tabs" | "split-banner";
-  heading?: string;
+  heading?: string | null;
   viewAllLabel?: string;
   viewAllUrl?: string;
   showProductBadge?: boolean;
@@ -50,22 +51,30 @@ export default function Collection({
   className,
   ...rest
 }: CollectionProps) {
+  let studio = useItemInstance()?.weaverse.isDesignMode;
+  let bannerGrid = layout === "banner-grid";
   let tabs = layout === "tabs";
+  let title =
+    heading === null
+      ? COLLECTION_DEFAULT_HEADINGS[tabs ? "tabs" : "banner"]
+      : heading;
   let split = layout === "split-banner";
   let badgeLabel = showProductBadge ? productBadgeLabel?.trim() : undefined;
-  let image = bannerImage?.url ? bannerImage : bannerMobileImage;
+  let image = bannerImage?.url
+    ? bannerImage
+    : bannerMobileImage?.url
+      ? bannerMobileImage
+      : COLLECTION_BANNER_IMAGE;
   let hasBanner = Boolean(
-    image?.url ||
-      bannerHeading ||
-      bannerDescription ||
-      (bannerButtonLabel && bannerButtonUrl),
+    image?.url || bannerHeading || bannerDescription || bannerButtonLabel,
   );
 
   return (
     <section
       {...elementAttributes(rest)}
       className={cn(
-        "soundx-collection py-12 min-[1024px]:py-20",
+        "soundx-collection py-12 min-[1024px]:py-section-wide",
+        split ? "md:max-[1024px]:py-section-mobile" : "md:max-[1024px]:py-14",
         tabs ? "bg-background" : "bg-surface-subtle",
         className,
       )}
@@ -73,29 +82,41 @@ export default function Collection({
     >
       <div
         className={cn(
-          "soundx-collection-inner mx-auto flex w-full max-w-[1480px] flex-col px-5 min-[1024px]:px-8",
-          split ? "gap-16" : "gap-10 min-[1024px]:gap-16",
+          "mx-auto flex w-full max-w-page flex-col px-page-mobile min-[1024px]:px-page-desktop",
+          split
+            ? "gap-16 md:max-[1024px]:px-8"
+            : "gap-10 md:gap-16 md:max-[1024px]:px-page-tablet",
         )}
       >
-        {(heading || (viewAllLabel && viewAllUrl)) && (
+        {(title || viewAllLabel) && (
           <header
             className={cn(
-              "flex flex-col items-start gap-2 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between",
-              split && "max-[1024px]:px-3",
+              "flex flex-col items-start gap-2 md:flex-row md:items-center md:justify-between",
+              split && "max-md:px-3",
             )}
           >
-            {heading && (
-              <h2 className="font-heading text-heading-h4 text-text-main">
-                {heading}
+            {title && (
+              <h2
+                className={cn(
+                  "font-heading text-heading-h4 text-text-main",
+                  bannerGrid && "wrap-break-word max-md:me-8 min-[1024px]:ms-1",
+                  split && "min-[1024px]:-ms-2",
+                )}
+              >
+                {title}
               </h2>
             )}
-            {viewAllLabel && viewAllUrl && (
-              <Link
+            {viewAllLabel && (
+              <SectionAction
                 href={viewAllUrl}
-                className="font-sans text-ui-base-medium hover:underline"
+                textLink
+                className={cn(
+                  "font-sans text-ui-base-medium hover:underline",
+                  bannerGrid && "min-[1024px]:me-1",
+                )}
               >
                 {viewAllLabel}
-              </Link>
+              </SectionAction>
             )}
           </header>
         )}
@@ -112,8 +133,8 @@ export default function Collection({
                 className={cn(
                   "soundx-collection-banner relative isolate flex flex-col overflow-hidden rounded-md bg-text-main p-9 text-text-inverse",
                   split
-                    ? "items-center justify-center text-center"
-                    : "items-start justify-end",
+                    ? "items-center justify-center text-center md:max-[1024px]:rounded-sm"
+                    : "items-start justify-end max-md:py-8",
                 )}
               >
                 {image?.url && (
@@ -141,7 +162,14 @@ export default function Collection({
                   )}
                 >
                   {bannerHeading && (
-                    <h3 className="wrap-break-word font-heading text-heading-h5">
+                    <h3
+                      className={cn(
+                        "wrap-break-word font-heading text-heading-h5",
+                        split
+                          ? "min-[1024px]:text-heading-h4"
+                          : "min-[1024px]:text-heading-h3",
+                      )}
+                    >
                       {bannerHeading}
                     </h3>
                   )}
@@ -150,20 +178,21 @@ export default function Collection({
                       {bannerDescription}
                     </p>
                   )}
-                  {bannerButtonLabel && bannerButtonUrl && (
-                    <Button
+                  {bannerButtonLabel && (
+                    <SectionAction
                       href={bannerButtonUrl}
                       variant={split ? "secondary" : "primary"}
                       withBorder={false}
                       className="duration-300"
                     >
                       {bannerButtonLabel}
-                    </Button>
+                    </SectionAction>
                   )}
                 </div>
               </div>
             )}
-            {Boolean(loaderData?.products.length) && (
+            {(Boolean(loaderData?.products.length) ||
+              (studio && !loaderData)) && (
               <section
                 className="soundx-collection-products"
                 aria-label={split && hasBanner ? loaderData?.title : undefined}

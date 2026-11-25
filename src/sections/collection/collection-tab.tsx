@@ -133,7 +133,7 @@ export function CollectionTabs({
 
   return (
     <COLLECTION_TABS_CONTEXT.Provider value={{ prefix, activeId, badgeLabel }}>
-      <div className="flex flex-col gap-10 min-[1024px]:gap-16">
+      <div className="flex flex-col gap-10 md:gap-16">
         <div
           role="tablist"
           aria-label={STATIC_CONTENT.collection.tabs}

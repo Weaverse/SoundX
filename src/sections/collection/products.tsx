@@ -1,5 +1,6 @@
 "use client";
 
+import { useItemInstance } from "@weaverse/hydrogen/next";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icon";
@@ -16,6 +17,11 @@ type CollectionProduct = CollectionData["products"][number];
 const PREVIEW_SWATCHES = [
   { label: "Light grey sample", color: "#D9D9D9", selected: true },
   { label: "Dark grey sample", color: "#A5A2A7" },
+];
+
+const PRODUCT_EXAMPLE_IMAGES = [
+  "/sections/collection/product-1.png",
+  "/sections/collection/product-2.png",
 ];
 
 const ACTIONS = [
@@ -91,7 +97,7 @@ function CollectionProductCard({
       <ProductCard
         href={product.onlineStoreUrl ?? undefined}
         title={product.title}
-        titleClassName="max-md:line-clamp-2 max-md:min-h-[2lh]"
+        titleClassName="max-[1024px]:line-clamp-2 max-[1024px]:min-h-[2lh]"
         brand={product.vendor}
         badges={
           badgeLabel
@@ -139,7 +145,7 @@ function CollectionProductCard({
       <dialog
         ref={dialog}
         aria-label={product.title}
-        className="m-auto max-h-[90dvh] w-[min(90vw,38rem)] overflow-y-auto rounded-md bg-background p-6 text-text-main backdrop:bg-black/40"
+        className="m-auto max-h-[90dvh] w-[min(90vw,38rem)] overflow-y-auto rounded-md bg-background p-6 text-text-main backdrop:bg-media-overlay/40"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
@@ -192,6 +198,18 @@ export function CollectionProducts({
   data?: CollectionData | null;
   badgeLabel?: string;
 }) {
+  let studio = useItemInstance()?.weaverse.isDesignMode;
+  if (!data && studio) {
+    return PRODUCT_EXAMPLE_IMAGES.map((src) => (
+      <ProductCard
+        key={src}
+        title="Apple Lightning Earpods"
+        brand="Apple"
+        price="$60.00"
+        image={{ src, alt: "" }}
+      />
+    ));
+  }
   return data?.products.map((product) => (
     <CollectionProductCard
       key={product.id}
