@@ -23,11 +23,13 @@ type SlideEntry = {
 
 export default function Slideshow({
   layout,
+  height = "design-default",
   children,
   className,
   ...rest
 }: WeaverseElementProps & {
   layout?: "side-dots" | "centered-dots";
+  height?: "design-default" | "small" | "medium" | "large";
   children?: ReactNode;
 }) {
   let instance = useItemInstance();
@@ -62,6 +64,7 @@ export default function Slideshow({
   let activeId = (slides.find((slide) => slide.id === selectedId) ?? slides[0])
     ?.id;
   let centered = layout === "centered-dots";
+  let hasDots = slides.length > 1;
 
   return (
     <section
@@ -69,11 +72,13 @@ export default function Slideshow({
       hidden={!activeId}
       className={cn("soundx-slideshow", className)}
       data-layout={centered ? "centered" : "side"}
+      data-height={height}
+      data-has-dots={hasDots}
     >
       <SLIDESHOW_CONTEXT.Provider value={{ activeId, centered, studio }}>
         <div className="soundx-slideshow-track">{children}</div>
       </SLIDESHOW_CONTEXT.Provider>
-      {slides.length > 1 && (
+      {hasDots && (
         <div className="soundx-slideshow-dots">
           {slides.map((slide, index) => (
             <button

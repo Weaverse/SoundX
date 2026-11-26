@@ -2,19 +2,25 @@
 
 import type { WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
-import { useContext } from "react";
-import { SectionAction } from "@/sections/section-action";
+import { type CSSProperties, useContext } from "react";
 import { cn } from "@/lib/cn";
+import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 import { SLIDESHOW_CONTEXT } from "./context";
-import { SLIDE_IMAGE } from "./schema";
+import { SLIDE_DEFAULTS, SLIDE_IMAGE, type SlidePosition } from "./schema";
 
 export default function SlideshowSlide({
   desktopImage,
   mobileImage,
+  contentWidth = "design-default",
+  verticalPadding = "design-default",
+  contentPosition = "design-default",
+  imagePosition = SLIDE_DEFAULTS.imagePosition,
+  useDesignOverlay = SLIDE_DEFAULTS.useDesignOverlay,
+  overlayOpacity = SLIDE_DEFAULTS.overlayOpacity,
   eyebrow,
   heading,
   description,
@@ -25,6 +31,12 @@ export default function SlideshowSlide({
 }: WeaverseElementProps & {
   desktopImage?: WeaverseImage;
   mobileImage?: WeaverseImage;
+  contentWidth?: "design-default" | "full" | "stretch" | "fixed";
+  verticalPadding?: "design-default" | "none" | "small" | "medium" | "large";
+  contentPosition?: "design-default" | SlidePosition;
+  imagePosition?: SlidePosition;
+  useDesignOverlay?: boolean;
+  overlayOpacity?: number;
   eyebrow?: string;
   heading?: string;
   description?: string;
@@ -42,11 +54,24 @@ export default function SlideshowSlide({
       : context?.studio
         ? SLIDE_IMAGE
         : undefined;
+  let customLayout =
+    contentWidth !== "design-default" ||
+    verticalPadding !== "design-default" ||
+    contentPosition !== "design-default";
   return (
     <div
       {...attrs}
       className={cn("soundx-slideshow-slide", className)}
       data-active={active}
+      data-custom-layout={customLayout || undefined}
+      data-content-width={contentWidth}
+      data-vertical-padding={verticalPadding}
+      data-content-position={contentPosition}
+      style={
+        useDesignOverlay === false
+          ? ({ "--slide-overlay": `${overlayOpacity}%` } as CSSProperties)
+          : undefined
+      }
       aria-hidden={!active}
       inert={!active}
       hidden={!image?.url}
@@ -63,6 +88,7 @@ export default function SlideshowSlide({
             unoptimized
             sizes="100vw"
             className="object-cover"
+            style={{ objectPosition: imagePosition }}
           />
         </picture>
       )}

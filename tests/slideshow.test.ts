@@ -31,7 +31,7 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
                 id: "hero",
                 type: "slideshow",
                 children: [{ id: "empty" }, { id: "first" }, { id: "second" }],
-                data: { layout: "centered-dots" },
+                data: { layout: "centered-dots", height: "medium" },
               },
               { id: "empty", type: "slideshow-slide", data: {} },
               {
@@ -40,6 +40,7 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
                 data: {
                   heading: "Second",
                   desktopImage: { url: "/second.jpg" },
+                  overlayOpacity: 100,
                 },
               },
               {
@@ -49,6 +50,12 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
                   heading: "First",
                   desktopImage: { url: "/first.jpg" },
                   mobileImage: { url: "/first-mobile.jpg" },
+                  contentWidth: "fixed",
+                  verticalPadding: "large",
+                  contentPosition: "bottom right",
+                  imagePosition: "top left",
+                  useDesignOverlay: false,
+                  overlayOpacity: 0,
                   buttonLabel: "Shop",
                   buttonUrl: "/shop",
                 },
@@ -66,6 +73,13 @@ test("Slideshow renders the first valid authored slide and excludes empty slides
   assert.equal((html.match(/<button/g) ?? []).length, 2);
   assert.match(html, /aria-label="Slide 1: First" aria-current="true"/);
   assert.match(html, /aria-label="Slide 2: Second"/);
+
+  let first = html.match(/<div[^>]*data-wv-id="first"[^>]*>/)?.[0];
+  let second = html.match(/<div[^>]*data-wv-id="second"[^>]*>/)?.[0];
+  assert.ok(first && second);
+  assert.match(first, /--slide-overlay:0%/);
+  assert.doesNotMatch(second, /--slide-overlay/);
+  assert.match(html, /<img[^>]*object-position:top left[^>]*src="\/first.jpg"/);
 });
 
 test("Slideshow layouts share the Scenario 1 preset with blank CTA URLs", async () => {
