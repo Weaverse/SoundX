@@ -3,7 +3,18 @@ import { createSchema } from "@weaverse/hydrogen/next";
 type VideoSettings = {
   layout?: "contained" | "full-width";
   enableRadius?: boolean;
+  height?: string;
 };
+
+export const VIDEO_DEFAULTS = {
+  contentWidth: "design-default",
+  verticalPadding: "design-default",
+  height: "design-default",
+  heightOnDesktop: 650,
+  contentPosition: "center center",
+  overlayOpacity: 25,
+  autoplay: true,
+} as const;
 
 const DEFAULT_LAYOUT = "contained";
 const DEFAULT_HEADING = "Music on the Go";
@@ -39,6 +50,64 @@ export const schema = createSchema({
               { label: "Full width", value: "full-width" },
             ],
           },
+        },
+        {
+          type: "select",
+          name: "contentWidth",
+          label: "Content width",
+          defaultValue: VIDEO_DEFAULTS.contentWidth,
+          configs: {
+            options: [
+              { label: "Design default", value: "design-default" },
+              { label: "Full page", value: "full" },
+              { label: "Stretch", value: "stretch" },
+              { label: "Fixed", value: "fixed" },
+            ],
+          },
+        },
+        {
+          type: "select",
+          name: "verticalPadding",
+          label: "Vertical padding",
+          defaultValue: VIDEO_DEFAULTS.verticalPadding,
+          configs: {
+            options: [
+              { label: "Design default", value: "design-default" },
+              { label: "None", value: "none" },
+              { label: "Small", value: "small" },
+              { label: "Medium", value: "medium" },
+              { label: "Large", value: "large" },
+            ],
+          },
+        },
+        {
+          type: "select",
+          name: "height",
+          label: "Section height",
+          defaultValue: VIDEO_DEFAULTS.height,
+          configs: {
+            options: [
+              { label: "Design default", value: "design-default" },
+              { label: "Small", value: "small" },
+              { label: "Medium", value: "medium" },
+              { label: "Large", value: "large" },
+              { label: "Custom", value: "custom" },
+            ],
+          },
+        },
+        {
+          type: "range",
+          name: "heightOnDesktop",
+          label: "Height on desktop",
+          defaultValue: VIDEO_DEFAULTS.heightOnDesktop,
+          configs: { min: 400, max: 800, step: 10, unit: "px" },
+          condition: (data: VideoSettings) => data.height === "custom",
+        },
+        {
+          type: "position",
+          name: "contentPosition",
+          label: "Content position",
+          defaultValue: VIDEO_DEFAULTS.contentPosition,
         },
         {
           type: "switch",
@@ -77,6 +146,19 @@ export const schema = createSchema({
           name: "mobilePoster",
           label: "Mobile poster image",
           defaultValue: { url: "" },
+        },
+        {
+          type: "range",
+          name: "overlayOpacity",
+          label: "Overlay opacity",
+          defaultValue: VIDEO_DEFAULTS.overlayOpacity,
+          configs: { min: 0, max: 100, step: 1, unit: "%" },
+        },
+        {
+          type: "switch",
+          name: "autoplay",
+          label: "Autoplay",
+          defaultValue: VIDEO_DEFAULTS.autoplay,
         },
       ],
     },

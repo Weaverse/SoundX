@@ -2,21 +2,41 @@
   container-type: inline-size;
 }
 
+.soundx-video-frame {
+  min-height: var(--soundx-video-height, var(--soundx-video-design-height));
+}
+
+.soundx-video-action {
+  white-space: normal;
+}
+
+.soundx-video-frame[data-video-height="small"] {
+  --soundx-video-height: 40vh;
+}
+
+.soundx-video-frame[data-video-height="medium"] {
+  --soundx-video-height: 50vh;
+}
+
+.soundx-video-frame[data-video-height="large"] {
+  --soundx-video-height: 70vh;
+}
+
 .soundx-video[data-video-layout="contained"] .soundx-video-frame {
-  min-height: 75cqi;
+  --soundx-video-design-height: 75cqi;
 }
 
 .soundx-video[data-video-layout="full-width"] .soundx-video-frame {
-  min-height: 469px;
+  --soundx-video-design-height: 469px;
 }
 
 @media (width >= 768px) {
   .soundx-video[data-video-layout="contained"] .soundx-video-frame {
-    min-height: 56.25cqi;
+    --soundx-video-design-height: 56.25cqi;
   }
 
   .soundx-video[data-video-layout="full-width"] .soundx-video-frame {
-    min-height: clamp(469px, 56.25vw, 972px);
+    --soundx-video-design-height: clamp(469px, 56.25vw, 972px);
   }
 }
 
@@ -29,6 +49,10 @@
 
 @media (width >= 1024px) {
   .soundx-video[data-video-layout="contained"] .soundx-video-frame {
-    min-height: calc(100cqi * 670 / 1336);
+    --soundx-video-design-height: calc(100cqi * 670 / 1336);
+  }
+
+  .soundx-video-frame[data-video-height="custom"] {
+    --soundx-video-height: var(--soundx-video-custom-height);
   }
 }

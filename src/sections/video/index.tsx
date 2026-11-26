@@ -1,7 +1,14 @@
 "use client";
 
-import type { WeaverseImage } from "@weaverse/hydrogen/next";
-import { useEffect, useRef, useState } from "react";
+import { useTranslation, type WeaverseImage } from "@weaverse/hydrogen/next";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { SectionAction } from "@/sections/section-action";
 import {
@@ -9,16 +16,66 @@ import {
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 
-import { VIDEO_POSTERS } from "./schema";
+import { VIDEO_DEFAULTS, VIDEO_POSTERS } from "./schema";
 import "./video.css";
+
+const PAGE_GUTTERS =
+  "px-page-mobile md:max-[1024px]:px-page-tablet min-[1024px]:px-page-desktop";
+
+const CONTENT_WIDTH_CLASSES = {
+  full: "",
+  stretch: PAGE_GUTTERS,
+  fixed: `max-w-page ${PAGE_GUTTERS}`,
+};
+
+const VERTICAL_PADDING_CLASSES = {
+  none: "py-0",
+  small: "py-4 md:max-[1024px]:py-6 min-[1024px]:py-8",
+  medium: "py-8 md:max-[1024px]:py-12 min-[1024px]:py-16",
+  large: "py-12 md:max-[1024px]:py-24 min-[1024px]:py-32",
+};
+
+const VERTICAL_ALIGNMENT = {
+  top: "items-start",
+  center: "items-center",
+  bottom: "items-end",
+};
+
+const HORIZONTAL_ALIGNMENT = {
+  left: {
+    frame: "justify-items-start",
+    items: "items-start",
+    text: "text-left",
+  },
+  center: {
+    frame: "justify-items-center",
+    items: "items-center",
+    text: "text-center",
+  },
+  right: {
+    frame: "justify-items-end",
+    items: "items-end",
+    text: "text-right",
+  },
+};
+
+type VerticalPosition = keyof typeof VERTICAL_ALIGNMENT;
+type HorizontalPosition = keyof typeof HORIZONTAL_ALIGNMENT;
 
 type VideoProps = WeaverseElementProps & {
   layout?: "contained" | "full-width";
+  contentWidth?: "design-default" | keyof typeof CONTENT_WIDTH_CLASSES;
+  verticalPadding?: "design-default" | keyof typeof VERTICAL_PADDING_CLASSES;
+  height?: "design-default" | "small" | "medium" | "large" | "custom";
+  heightOnDesktop?: number;
+  contentPosition?: `${VerticalPosition} ${HorizontalPosition}`;
   enableRadius?: boolean;
   cornerRadius?: number;
   video?: { url: string };
   poster?: WeaverseImage;
   mobilePoster?: WeaverseImage;
+  overlayOpacity?: number;
+  autoplay?: boolean;
   eyebrow?: string;
   heading?: string;
   description?: string;
@@ -26,9 +83,50 @@ type VideoProps = WeaverseElementProps & {
   buttonUrl?: string;
 };
 
-function BackgroundVideo({ src }: { src: string }) {
+function PlayButton({ onClick }: { onClick: () => void }) {
+  let { t } = useTranslation();
+  let key = "video.play";
+  let label = t(key);
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="soundx-video-action max-w-full wrap-anywhere"
+      onClick={onClick}
+    >
+      {label.trim() && label !== key ? label : "Play video"}
+    </Button>
+  );
+}
+
+function VideoFrame({
+  layout = "contained",
+  contentWidth = VIDEO_DEFAULTS.contentWidth,
+  height = VIDEO_DEFAULTS.height,
+  heightOnDesktop = VIDEO_DEFAULTS.heightOnDesktop,
+  contentPosition = VIDEO_DEFAULTS.contentPosition,
+  enableRadius,
+  cornerRadius,
+  videoUrl,
+  poster,
+  mobilePoster,
+  overlayOpacity = VIDEO_DEFAULTS.overlayOpacity,
+  autoplay = VIDEO_DEFAULTS.autoplay,
+  eyebrow,
+  heading,
+  description,
+  buttonLabel,
+  buttonUrl,
+}: VideoProps & { videoUrl?: string }) {
   let videoRef = useRef<HTMLVideoElement>(null);
   let [playing, setPlaying] = useState(false);
+
+  let play = useCallback((video: HTMLVideoElement) => {
+    if (video.error) video.load();
+    void video.play().catch(() => {
+      if (video.paused || video.error) setPlaying(false);
+    });
+  }, []);
 
   useEffect(() => {
     let video = videoRef.current;
@@ -37,61 +135,35 @@ function BackgroundVideo({ src }: { src: string }) {
     let preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     function syncPlayback() {
       if (!video) return;
-      if (preference.matches) {
-        video.pause();
+      if (autoplay && !preference.matches) {
+        play(video);
       } else {
-        void video.play().catch(() => {
-          // The poster remains visible if autoplay is blocked.
-        });
+        video.pause();
+        setPlaying(false);
       }
     }
 
     syncPlayback();
     preference.addEventListener("change", syncPlayback);
-    return () => preference.removeEventListener("change", syncPlayback);
-  }, []);
+    return () => {
+      preference.removeEventListener("change", syncPlayback);
+      video.pause();
+    };
+  }, [autoplay, play]);
 
-  return (
-    <video
-      ref={videoRef}
-      src={src}
-      muted
-      loop
-      playsInline
-      preload="none"
-      onPlaying={() => setPlaying(true)}
-      onPause={() => setPlaying(false)}
-      onError={() => setPlaying(false)}
-      className={cn(
-        "absolute inset-0 size-full object-cover motion-reduce:hidden",
-        !playing && "invisible",
-      )}
-    />
-  );
-}
-
-export default function Video({
-  layout = "contained",
-  enableRadius,
-  cornerRadius,
-  video,
-  poster,
-  mobilePoster,
-  eyebrow,
-  heading,
-  description,
-  buttonLabel,
-  buttonUrl,
-  className,
-  ...rest
-}: VideoProps) {
   let fullWidth = layout === "full-width";
+  let designWidth = contentWidth === "design-default";
+  let [vertical, horizontal] = contentPosition.split(" ") as [
+    VerticalPosition,
+    HorizontalPosition,
+  ];
+  let alignment =
+    HORIZONTAL_ALIGNMENT[horizontal] ?? HORIZONTAL_ALIGNMENT.center;
   let image = poster?.url
     ? poster
     : mobilePoster?.url
       ? mobilePoster
       : VIDEO_POSTERS[layout];
-  let videoUrl = video?.url?.trim();
   let label = buttonLabel?.trim();
   let href = buttonUrl?.trim();
   let radius =
@@ -101,13 +173,23 @@ export default function Video({
       ? Math.min(40, Math.max(0, cornerRadius))
       : undefined;
 
-  let frame = (
+  let frameStyle = {
+    borderRadius: radius,
+    ...(height === "custom" && {
+      "--soundx-video-custom-height": `${Number.isFinite(heightOnDesktop) ? Math.min(800, Math.max(400, heightOnDesktop)) : VIDEO_DEFAULTS.heightOnDesktop}px`,
+    }),
+  } as CSSProperties;
+
+  return (
     <div
       className={cn(
-        "soundx-video-frame relative isolate grid place-items-center overflow-hidden bg-text-main py-10 text-center text-text-inverse",
-        fullWidth ? "px-4" : "grid-cols-1 md:px-4",
+        "soundx-video-frame relative isolate grid grid-cols-1 overflow-hidden bg-text-main py-10 text-text-inverse",
+        VERTICAL_ALIGNMENT[vertical] ?? VERTICAL_ALIGNMENT.center,
+        alignment.frame,
+        designWidth && (fullWidth ? "px-4" : "md:px-4"),
       )}
-      style={radius === undefined ? undefined : { borderRadius: radius }}
+      data-video-height={height === "design-default" ? undefined : height}
+      style={frameStyle}
     >
       <div
         aria-hidden="true"
@@ -127,28 +209,66 @@ export default function Video({
             />
           </picture>
         )}
-        {videoUrl && <BackgroundVideo key={videoUrl} src={videoUrl} />}
+        {videoUrl && (
+          <video
+            ref={videoRef}
+            src={videoUrl}
+            muted
+            loop
+            playsInline
+            preload="none"
+            onPlaying={(event) => {
+              let video = event.currentTarget;
+              setPlaying(!video.paused && !video.error);
+            }}
+            onPause={() => setPlaying(false)}
+            onError={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            className={cn(
+              "absolute inset-0 size-full object-cover",
+              autoplay && "motion-reduce:hidden",
+              !playing && "invisible",
+            )}
+          />
+        )}
         {(videoUrl || image?.url) && (
-          <div className="absolute inset-0 bg-media-overlay/25" />
+          <div
+            className="absolute inset-0 bg-media-overlay"
+            style={{
+              opacity: Number.isFinite(overlayOpacity)
+                ? Math.min(100, Math.max(0, overlayOpacity)) / 100
+                : VIDEO_DEFAULTS.overlayOpacity / 100,
+            }}
+          />
         )}
       </div>
       <div
         className={cn(
-          "flex w-full flex-col items-center",
-          fullWidth ? "gap-10 px-1" : "max-w-[472px] gap-6",
+          "box-border flex w-full min-w-0 flex-col",
+          alignment.items,
+          alignment.text,
+          fullWidth ? "gap-10" : "gap-6",
+          contentWidth === "design-default"
+            ? fullWidth
+              ? "px-1"
+              : "max-w-[472px]"
+            : CONTENT_WIDTH_CLASSES[contentWidth],
+          contentWidth === "fixed" && "justify-self-center",
         )}
       >
-        <div className="flex w-full flex-col items-center gap-6">
+        <div className={cn("flex w-full flex-col gap-6", alignment.items)}>
           {(heading || (fullWidth && eyebrow)) && (
-            <div className="flex w-full flex-col items-center gap-2">
+            <div className={cn("flex w-full flex-col gap-2", alignment.items)}>
               {fullWidth && eyebrow && (
-                <p className="font-heading text-heading-title">{eyebrow}</p>
+                <p className="max-w-full wrap-break-word font-heading text-heading-title">
+                  {eyebrow}
+                </p>
               )}
               {heading && (
                 <h2
                   className={cn(
-                    "wrap-break-word font-heading text-heading-h3",
-                    fullWidth ? "md:text-heading-h2" : "max-w-full",
+                    "max-w-full wrap-break-word font-heading text-heading-h3",
+                    fullWidth && "md:text-heading-h2",
                   )}
                 >
                   {heading}
@@ -161,7 +281,7 @@ export default function Video({
               className={cn(
                 "wrap-break-word font-sans",
                 fullWidth
-                  ? "max-w-[480px] text-ui-base-medium"
+                  ? "max-w-[min(100%,480px)] text-ui-base-medium"
                   : "max-w-full text-ui-base",
               )}
             >
@@ -174,17 +294,34 @@ export default function Video({
             href={href}
             variant="secondary"
             withBorder={false}
-            className={cn(
-              "duration-300",
-              !fullWidth &&
-                "max-md:max-w-full max-md:wrap-anywhere max-md:whitespace-normal",
-            )}
+            className="soundx-video-action max-w-full wrap-anywhere duration-300"
           >
             {label}
           </SectionAction>
         )}
+        {videoUrl && !autoplay && !playing && (
+          <PlayButton
+            onClick={() => {
+              if (videoRef.current) play(videoRef.current);
+            }}
+          />
+        )}
       </div>
     </div>
+  );
+}
+
+export default function Video({
+  layout = "contained",
+  verticalPadding = VIDEO_DEFAULTS.verticalPadding,
+  video,
+  className,
+  ...rest
+}: VideoProps) {
+  let fullWidth = layout === "full-width";
+  let videoUrl = video?.url?.trim();
+  let frame = (
+    <VideoFrame key={videoUrl} {...rest} layout={layout} videoUrl={videoUrl} />
   );
 
   return (
@@ -193,7 +330,11 @@ export default function Video({
       data-video-layout={layout}
       className={cn(
         "soundx-video",
-        fullWidth ? "py-12 min-[1024px]:py-20" : "md:py-14 min-[64rem]:py-20",
+        verticalPadding === "design-default"
+          ? fullWidth
+            ? "py-12 min-[1024px]:py-20"
+            : "md:py-14 min-[64rem]:py-20"
+          : VERTICAL_PADDING_CLASSES[verticalPadding],
         className,
       )}
     >
