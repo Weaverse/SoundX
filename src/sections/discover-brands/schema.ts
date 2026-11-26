@@ -29,6 +29,40 @@ export const schema = createSchema({
   childTypes: ["brand-logo"],
   settings: [
     {
+      group: "Layout",
+      inputs: [
+        {
+          type: "select",
+          name: "contentWidth",
+          label: "Content width",
+          defaultValue: "design-default",
+          configs: {
+            options: [
+              { label: "Design default", value: "design-default" },
+              { label: "Full page", value: "full" },
+              { label: "Stretch", value: "stretch" },
+              { label: "Fixed", value: "fixed" },
+            ],
+          },
+        },
+        {
+          type: "select",
+          name: "verticalPadding",
+          label: "Vertical padding",
+          defaultValue: "design-default",
+          configs: {
+            options: [
+              { label: "Design default", value: "design-default" },
+              { label: "None", value: "none" },
+              { label: "Small", value: "small" },
+              { label: "Medium", value: "medium" },
+              { label: "Large", value: "large" },
+            ],
+          },
+        },
+      ],
+    },
+    {
       group: "Content",
       inputs: [
         {
@@ -51,6 +85,17 @@ export const brandLogoSchema = createSchema({
   title: "Brand logo",
   presets: BRAND_PRESETS[0],
   settings: [
+    {
+      group: "Layout",
+      inputs: [
+        {
+          type: "switch",
+          name: "hideOnMobile",
+          label: "Hide on mobile",
+          defaultValue: false,
+        },
+      ],
+    },
     {
       group: "Content",
       inputs: [

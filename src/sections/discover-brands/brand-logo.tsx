@@ -11,11 +11,13 @@ import { presetLogoUrls } from "./schema";
 type BrandLogoProps = WeaverseElementProps & {
   logo?: WeaverseImage;
   altText?: string;
+  hideOnMobile?: boolean;
 };
 
 export default function BrandLogo({
   logo,
   altText,
+  hideOnMobile,
   className,
   ...rest
 }: BrandLogoProps) {
@@ -28,6 +30,7 @@ export default function BrandLogo({
       className={cn(
         "flex h-16 min-w-0 flex-none basis-[min(var(--brand-logo-width),calc((100%-3.5rem)/2))] items-center justify-center md:basis-[min(var(--brand-logo-width),calc((100%-10.5rem)/4))] min-[80rem]:basis-[min(var(--brand-logo-width),calc((100%-17.5rem)/6))] [&[hidden]]:hidden",
         isQuanta ? "[--brand-logo-width:126px]" : "[--brand-logo-width:144px]",
+        hideOnMobile && "max-md:hidden",
         className,
       )}
       hidden={!logo?.url}
