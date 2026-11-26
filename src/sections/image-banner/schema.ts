@@ -1,6 +1,12 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 
 const DEFAULT_SCROLLING_TEXT = "SOUND BEYOND SURROUND";
+export const IMAGE_BANNER_DEFAULTS = {
+  imagePosition: "center center",
+  useDesignOverlay: true,
+  overlayOpacity: 20,
+} as const;
+
 const DEFAULT_DESCRIPTION =
   "The everyday, made epic. New Bose QuietComfort Earbuds offer iconic audio, renowned noise cancellation, and a relentless, long-lasting battery — all in a compact, durable package that’s powerful, not precious.";
 export const IMAGE_BANNER_MEDIA = {
@@ -28,6 +34,10 @@ export const IMAGE_BANNER_MEDIA = {
 
 type LayoutSettings = {
   layout?: "bottom-split" | "centered";
+};
+
+type OverlaySettings = {
+  useDesignOverlay?: boolean;
 };
 
 export const schema = createSchema({
@@ -95,6 +105,31 @@ export const schema = createSchema({
           name: "mobileImage",
           label: "Mobile image",
           defaultValue: { url: "" },
+        },
+        {
+          type: "position",
+          name: "imagePosition",
+          label: "Image position",
+          defaultValue: IMAGE_BANNER_DEFAULTS.imagePosition,
+        },
+      ],
+    },
+    {
+      group: "Overlay",
+      inputs: [
+        {
+          type: "switch",
+          name: "useDesignOverlay",
+          label: "Use design overlay",
+          defaultValue: IMAGE_BANNER_DEFAULTS.useDesignOverlay,
+        },
+        {
+          type: "range",
+          name: "overlayOpacity",
+          label: "Overlay opacity",
+          defaultValue: IMAGE_BANNER_DEFAULTS.overlayOpacity,
+          configs: { min: 0, max: 100, step: 1, unit: "%" },
+          condition: (data: OverlaySettings) => data.useDesignOverlay === false,
         },
       ],
     },

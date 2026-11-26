@@ -5,7 +5,7 @@ import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
-import { IMAGE_BANNER_MEDIA } from "./schema";
+import { IMAGE_BANNER_DEFAULTS, IMAGE_BANNER_MEDIA } from "./schema";
 import "./image-banner.css";
 
 const PAGE_GUTTERS =
@@ -30,6 +30,9 @@ type ImageBannerProps = WeaverseElementProps & {
   verticalPadding?: "design-default" | keyof typeof VERTICAL_PADDING_CLASSES;
   image?: WeaverseImage;
   mobileImage?: WeaverseImage;
+  imagePosition?: `${"top" | "center" | "bottom"} ${"left" | "center" | "right"}`;
+  useDesignOverlay?: boolean;
+  overlayOpacity?: number;
   heading?: string;
   buttonLabel?: string;
   buttonLink?: string;
@@ -50,6 +53,9 @@ export default function ImageBanner({
   verticalPadding = "design-default",
   image,
   mobileImage,
+  imagePosition = IMAGE_BANNER_DEFAULTS.imagePosition,
+  useDesignOverlay = IMAGE_BANNER_DEFAULTS.useDesignOverlay,
+  overlayOpacity = IMAGE_BANNER_DEFAULTS.overlayOpacity,
   heading,
   description,
   buttonLabel,
@@ -62,6 +68,7 @@ export default function ImageBanner({
   ...rest
 }: ImageBannerProps) {
   let centered = layout === "centered";
+  let manualOverlay = useDesignOverlay === false;
   let contentWidthClass =
     contentWidth === "design-default"
       ? centered
@@ -123,15 +130,24 @@ export default function ImageBanner({
               width={backgroundImage.width}
               height={backgroundImage.height}
               className="absolute inset-0 size-full object-cover"
+              style={{ objectPosition: imagePosition }}
             />
           </picture>
           <div
             className={cn(
               "absolute inset-0",
-              centered
-                ? "bg-media-overlay/19"
-                : "bg-media-overlay/20 min-[1024px]:hidden",
+              !manualOverlay &&
+                (centered
+                  ? "bg-media-overlay/19"
+                  : "bg-media-overlay/20 min-[1024px]:hidden"),
             )}
+            style={
+              manualOverlay
+                ? {
+                    backgroundColor: `color-mix(in srgb, var(--color-media-overlay) ${overlayOpacity}%, transparent)`,
+                  }
+                : undefined
+            }
           />
         </div>
       )}
