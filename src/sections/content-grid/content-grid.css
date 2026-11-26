@@ -1,6 +1,26 @@
 .soundx-content-grid {
-  padding-block: 3rem;
+  padding-block: var(--content-grid-padding-mobile, 3rem);
   color: var(--color-text-main);
+}
+.soundx-content-grid[data-vertical-padding="none"] {
+  --content-grid-padding-mobile: 0px;
+  --content-grid-padding-tablet: 0px;
+  --content-grid-padding-desktop: 0px;
+}
+.soundx-content-grid[data-vertical-padding="small"] {
+  --content-grid-padding-mobile: 1rem;
+  --content-grid-padding-tablet: 1.5rem;
+  --content-grid-padding-desktop: 2rem;
+}
+.soundx-content-grid[data-vertical-padding="medium"] {
+  --content-grid-padding-mobile: 2rem;
+  --content-grid-padding-tablet: 3rem;
+  --content-grid-padding-desktop: 4rem;
+}
+.soundx-content-grid[data-vertical-padding="large"] {
+  --content-grid-padding-mobile: 3rem;
+  --content-grid-padding-tablet: 6rem;
+  --content-grid-padding-desktop: 8rem;
 }
 .soundx-content-grid-container {
   width: 100%;
@@ -10,6 +30,9 @@
 .soundx-content-grid-layout {
   display: grid;
   gap: var(--spacing-gutter);
+}
+.soundx-content-grid-container[data-content-width="full"] {
+  padding-inline: 0;
 }
 .soundx-content-grid-heading {
   display: flex;
@@ -33,8 +56,16 @@
   transition: transform var(--content-grid-duration, 500ms)
     cubic-bezier(0.22, 1, 0.36, 1);
 }
+.soundx-content-grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--color-media-overlay);
+}
 .soundx-content-grid-item-heading {
   position: absolute;
+  z-index: 2;
   inset-inline: 40px 20px;
   bottom: 24px;
   color: var(--color-text-inverse);
@@ -49,7 +80,7 @@
 }
 @media (768px <= width < 1024px) {
   .soundx-content-grid {
-    padding-block: 3.5rem;
+    padding-block: var(--content-grid-padding-tablet, 3.5rem);
   }
   .soundx-content-grid-container {
     padding-inline: var(--spacing-page-tablet);
@@ -64,7 +95,10 @@
 }
 @media (width >= 1024px) {
   .soundx-content-grid {
-    padding-block: var(--spacing-section-wide);
+    padding-block: var(
+      --content-grid-padding-desktop,
+      var(--spacing-section-wide)
+    );
   }
   .soundx-content-grid-container {
     container-type: inline-size;
@@ -113,6 +147,7 @@
   }
   .soundx-content-grid-banner-content {
     position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: flex-start;

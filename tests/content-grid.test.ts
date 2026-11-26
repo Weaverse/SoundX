@@ -93,3 +93,74 @@ test("Content Grid preserves the storefront state for blank preset CTA URLs", ()
   assert.doesNotMatch(html, /View all products|<a /);
   assert.match(html, /<button[^>]*disabled=""[^>]*>Shop Collection<\/button>/);
 });
+
+test("Content Grid renders independent crops and overlays for the banner and responsive cards", () => {
+  let html = renderToStaticMarkup(
+    createElement(
+      ContentGrid,
+      {
+        showBanner: true,
+        bannerImage: { ...GRID_IMAGE, url: "/promotion.png" },
+        bannerImagePosition: "top left",
+        bannerOverlayOpacity: 37,
+        bannerButtonLabel: "Shop",
+        bannerButtonUrl: "/collections/promotion",
+      },
+      createElement(ContentGridItem, {
+        image: GRID_IMAGE,
+        mobileImage: { ...GRID_IMAGE, url: "/mobile.png" },
+        imagePosition: "bottom right",
+        overlayOpacity: 23,
+        heading: "Audio",
+        linkUrl: "/collections/audio",
+      }),
+      createElement(ContentGridItem, {
+        mobileImage: { ...GRID_IMAGE, url: "/mobile-only.png" },
+        imagePosition: "center left",
+        overlayOpacity: 61,
+        heading: "Speakers",
+        linkUrl: "/collections/speakers",
+      }),
+      createElement(ContentGridItem, {
+        heading: "No image",
+        overlayOpacity: 80,
+      }),
+    ),
+  );
+
+  let audio = html.match(
+    /<a(?=[^>]*href="\/collections\/audio")[^>]*>.*?<\/a>/,
+  )?.[0];
+  let speakers = html.match(
+    /<a(?=[^>]*href="\/collections\/speakers")[^>]*>.*?<\/a>/,
+  )?.[0];
+  let banner = html.match(/<aside\b[^>]*>.*?<\/aside>/)?.[0];
+  assert.ok(audio && speakers && banner);
+
+  assert.match(audio, /aria-label="Audio"/);
+  assert.match(
+    audio,
+    /<source[^>]*media="\(width &lt; 1024px\)"[^>]*srcSet="\/mobile.png"/,
+  );
+  assert.match(
+    audio,
+    /<img(?=[^>]*src="\/desktop.png")[^>]*object-position:bottom right/,
+  );
+  assert.match(audio, /aria-hidden="true"[^>]*opacity:0\.23/);
+
+  assert.match(speakers, /aria-label="Speakers"/);
+  assert.match(speakers, /<source[^>]*srcSet="\/mobile-only.png"/);
+  assert.match(
+    speakers,
+    /<img(?=[^>]*src="\/mobile-only.png")[^>]*object-position:center left/,
+  );
+  assert.match(speakers, /aria-hidden="true"[^>]*opacity:0\.61/);
+
+  assert.match(
+    banner,
+    /<img(?=[^>]*src="\/promotion.png")[^>]*object-position:top left/,
+  );
+  assert.match(banner, /aria-hidden="true"[^>]*opacity:0\.37/);
+  assert.match(banner, /<a[^>]*href="\/collections\/promotion"[^>]*>Shop<\/a>/);
+  assert.doesNotMatch(html, /opacity:0\.8/);
+});

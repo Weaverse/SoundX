@@ -11,6 +11,8 @@ import {
 import "./content-grid.css";
 
 type ContentGridProps = WeaverseElementProps & {
+  contentWidth?: "design-default" | "full" | "stretch" | "fixed";
+  verticalPadding?: "design-default" | "none" | "small" | "medium" | "large";
   heading?: string;
   linkLabel?: string;
   linkUrl?: string;
@@ -19,6 +21,8 @@ type ContentGridProps = WeaverseElementProps & {
   showBanner?: boolean;
   bannerImage?: WeaverseImage;
   bannerAltText?: string;
+  bannerImagePosition?: CSSProperties["objectPosition"];
+  bannerOverlayOpacity?: number;
   bannerHeading?: string;
   bannerDescription?: string;
   bannerButtonLabel?: string;
@@ -27,6 +31,8 @@ type ContentGridProps = WeaverseElementProps & {
 };
 
 export default function ContentGrid({
+  contentWidth = "design-default",
+  verticalPadding = "design-default",
   heading,
   linkLabel,
   linkUrl,
@@ -35,6 +41,8 @@ export default function ContentGrid({
   showBanner,
   bannerImage,
   bannerAltText,
+  bannerImagePosition = "center center",
+  bannerOverlayOpacity = 0,
   bannerHeading,
   bannerDescription,
   bannerButtonLabel,
@@ -54,6 +62,7 @@ export default function ContentGrid({
       className={cn("soundx-content-grid", className)}
       data-zoom={enableZoom === true}
       data-banner={showBanner === true}
+      data-vertical-padding={verticalPadding}
       style={
         {
           "--content-grid-duration":
@@ -61,7 +70,14 @@ export default function ContentGrid({
         } as CSSProperties
       }
     >
-      <div className="soundx-content-grid-container max-w-page">
+      <div
+        className={cn(
+          "soundx-content-grid-container",
+          (contentWidth === "design-default" || contentWidth === "fixed") &&
+            "max-w-page",
+        )}
+        data-content-width={contentWidth}
+      >
         <div className="soundx-content-grid-layout">
           <header className="soundx-content-grid-heading">
             {heading && (
@@ -88,6 +104,14 @@ export default function ContentGrid({
                   height={bannerImage.height}
                   unoptimized
                   className="soundx-content-grid-banner-image"
+                  style={{ objectPosition: bannerImagePosition }}
+                />
+              )}
+              {bannerImage?.url && bannerOverlayOpacity > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="soundx-content-grid-overlay"
+                  style={{ opacity: bannerOverlayOpacity / 100 }}
                 />
               )}
               <div className="soundx-content-grid-banner-content">

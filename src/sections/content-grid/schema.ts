@@ -33,6 +33,40 @@ export const schema = createSchema({
   childTypes: ["content-grid-item"],
   settings: [
     {
+      group: "Layout",
+      inputs: [
+        {
+          type: "select",
+          name: "contentWidth",
+          label: "Content width",
+          defaultValue: "design-default",
+          configs: {
+            options: [
+              { value: "design-default", label: "Design default" },
+              { value: "full", label: "Full page" },
+              { value: "stretch", label: "Stretch" },
+              { value: "fixed", label: "Fixed" },
+            ],
+          },
+        },
+        {
+          type: "select",
+          name: "verticalPadding",
+          label: "Vertical padding",
+          defaultValue: "design-default",
+          configs: {
+            options: [
+              { value: "design-default", label: "Design default" },
+              { value: "none", label: "None" },
+              { value: "small", label: "Small" },
+              { value: "medium", label: "Medium" },
+              { value: "large", label: "Large" },
+            ],
+          },
+        },
+      ],
+    },
+    {
       group: "Heading",
       inputs: [
         {
@@ -90,6 +124,21 @@ export const schema = createSchema({
           name: "bannerAltText",
           label: "Banner image alternative text",
           defaultValue: "",
+          condition: (data: ContentGridSettings) => data.showBanner !== false,
+        },
+        {
+          type: "position",
+          name: "bannerImagePosition",
+          label: "Banner image position",
+          defaultValue: "center center",
+          condition: (data: ContentGridSettings) => data.showBanner !== false,
+        },
+        {
+          type: "range",
+          name: "bannerOverlayOpacity",
+          label: "Banner overlay opacity",
+          defaultValue: 0,
+          configs: { min: 0, max: 100, step: 1, unit: "%" },
           condition: (data: ContentGridSettings) => data.showBanner !== false,
         },
         {
@@ -165,6 +214,19 @@ export const contentGridItemSchema = createSchema({
           name: "altText",
           label: "Image alternative text",
           defaultValue: "",
+        },
+        {
+          type: "position",
+          name: "imagePosition",
+          label: "Image position",
+          defaultValue: "center center",
+        },
+        {
+          type: "range",
+          name: "overlayOpacity",
+          label: "Overlay opacity",
+          defaultValue: 0,
+          configs: { min: 0, max: 100, step: 1, unit: "%" },
         },
       ],
     },
