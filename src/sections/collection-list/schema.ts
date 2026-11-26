@@ -1,5 +1,7 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 
+export const DEFAULT_COLLECTION_OVERLAY_OPACITY = 60;
+
 type CollectionListSettings = {
   layout?:
     | "hover-preview"
@@ -7,6 +9,9 @@ type CollectionListSettings = {
     | "background-switch"
     | "scrolling-collections";
 };
+
+export type CollectionImagePosition =
+  `${"top" | "center" | "bottom"} ${"left" | "center" | "right"}`;
 
 const DEFAULT_LAYOUT = "hover-preview";
 const DEFAULT_HEADING = "Collections";
@@ -57,12 +62,55 @@ export const schema = createSchema({
           },
         },
         {
+          type: "select",
+          name: "contentWidth",
+          label: "Content width",
+          defaultValue: "design-default",
+          configs: {
+            options: [
+              { value: "design-default", label: "Design default" },
+              { value: "full", label: "Full page" },
+              { value: "stretch", label: "Stretch" },
+              { value: "fixed", label: "Fixed" },
+            ],
+          },
+        },
+        {
+          type: "select",
+          name: "verticalPadding",
+          label: "Vertical padding",
+          defaultValue: "design-default",
+          configs: {
+            options: [
+              { value: "design-default", label: "Design default" },
+              { value: "none", label: "None" },
+              { value: "small", label: "Small" },
+              { value: "medium", label: "Medium" },
+              { value: "large", label: "Large" },
+            ],
+          },
+        },
+        {
           type: "switch",
           name: "enableDesktopZoom",
           label: "Enable image zoom on tablet and desktop",
           defaultValue: true,
           condition: (data: CollectionListSettings) =>
             data.layout === "image-cards",
+        },
+      ],
+    },
+    {
+      group: "Overlay",
+      inputs: [
+        {
+          type: "range",
+          name: "overlayOpacity",
+          label: "Overlay opacity",
+          defaultValue: DEFAULT_COLLECTION_OVERLAY_OPACITY,
+          configs: { min: 0, max: 100, step: 1, unit: "%" },
+          condition: (data: CollectionListSettings) =>
+            data.layout === "background-switch",
         },
       ],
     },
@@ -145,6 +193,35 @@ export const collectionItemSchema = createSchema({
           name: "eyebrow",
           label: "Custom text above collection name (Background switch)",
           defaultValue: "",
+        },
+      ],
+    },
+    {
+      group: "Layout",
+      inputs: [
+        {
+          type: "position",
+          name: "imagePosition",
+          label: "Image position",
+          defaultValue: "center center",
+        },
+        {
+          type: "switch",
+          name: "showProductCount",
+          label: "Show product count",
+          defaultValue: true,
+        },
+        {
+          type: "select",
+          name: "titlePlacement",
+          label: "Title placement",
+          defaultValue: "on-image",
+          configs: {
+            options: [
+              { value: "on-image", label: "On image" },
+              { value: "below-image", label: "Below image" },
+            ],
+          },
         },
       ],
     },

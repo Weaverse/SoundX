@@ -36,7 +36,40 @@ test("Collection List renders authored blocks in order and keeps their Studio id
   );
   assert.match(html, /href="https:\/\/shop.example\/collections\/speakers"/);
   assert.match(html, /src="https:\/\/shop.example\/collection.png"/);
+  assert.match(html, /<img[^>]*object-position:center center/);
+  assert.match(
+    html,
+    /<a [^>]*><span[^>]*><img[^>]*\/><\/span><span[^>]*>.*Speakers.*<\/a>/,
+  );
   assert.doesNotMatch(html, /data-collection-zoom|\(24\)/);
+});
+
+test("Image cards keep the crop and below-image title in a single link", () => {
+  let html = renderToStaticMarkup(
+    createElement(
+      CollectionList,
+      { layout: "image-cards" },
+      createElement(CollectionItem, {
+        titlePlacement: "below-image",
+        imagePosition: "top right",
+        showProductCount: true,
+        loaderData: {
+          title: "Headphones",
+          href: "/collections/headphones",
+          imageUrl: "/headphones.png",
+          productCount: 8,
+        },
+      }),
+    ),
+  );
+  let links = html.match(/<a\b[^>]*>.*?<\/a>/g) ?? [];
+  assert.equal(links.length, 1);
+  assert.match(links[0], /href="\/collections\/headphones"/);
+  assert.match(
+    links[0],
+    /<img[^>]*object-position:top right[^>]*\/><\/span><\/span>.*Headphones/,
+  );
+  assert.doesNotMatch(html, /\(8\)/);
 });
 
 test("Hover preview shows collections that have no Online Store URL", () => {
@@ -85,7 +118,11 @@ test("Scrolling collections reuse loader data without duplicating Studio identit
               {
                 id: "collections",
                 type: "collection-list",
-                children: [{ id: "speakers" }, { id: "empty" }],
+                children: [
+                  { id: "speakers" },
+                  { id: "headphones" },
+                  { id: "empty" },
+                ],
                 data: {
                   layout: "scrolling-collections",
                   heading: "Hidden heading",
@@ -94,12 +131,26 @@ test("Scrolling collections reuse loader data without duplicating Studio identit
               {
                 id: "speakers",
                 type: "collection-list-item",
-                data: { image: { url: "https://shop.example/custom.png" } },
+                data: {
+                  image: { url: "https://shop.example/custom.png" },
+                  imagePosition: "bottom left",
+                  showProductCount: false,
+                },
                 loaderData: {
                   title: "Speakers",
                   href: "/collections/speakers",
                   productCount: 43,
                   imageUrl: "https://shop.example/collection.png",
+                },
+              },
+              {
+                id: "headphones",
+                type: "collection-list-item",
+                data: { imagePosition: "top right" },
+                loaderData: {
+                  title: "Headphones",
+                  href: "/collections/headphones",
+                  productCount: 0,
                 },
               },
               {
@@ -114,13 +165,30 @@ test("Scrolling collections reuse loader data without duplicating Studio identit
       }),
     ),
   );
-  assert.equal((html.match(/data-wv-id="speakers"/g) ?? []).length, 1);
+  for (let [id, title, count] of [
+    ["speakers", "Speakers", false],
+    ["headphones", "Headphones", true],
+  ] as const) {
+    assert.equal(
+      (html.match(new RegExp(`data-wv-id="${id}"`, "g")) ?? []).length,
+      1,
+    );
+    let links =
+      html.match(
+        new RegExp(`<a [^>]*href="/collections/${id}"[^>]*>.*?</a>`, "g"),
+      ) ?? [];
+    assert.equal(links.length, 12);
+    assert.equal(
+      links.filter((link) => link.includes('tabindex="-1"')).length,
+      11,
+    );
+    for (let link of links) {
+      assert.ok(link.includes(title));
+      assert.equal(link.includes("(0)"), count);
+      assert.doesNotMatch(link, /\(43\)/);
+    }
+  }
   assert.equal((html.match(/class="soundx-marquee-row"/g) ?? []).length, 4);
-  assert.equal(
-    (html.match(/href="\/collections\/speakers"/g) ?? []).length,
-    12,
-  );
-  assert.match(html, /\(43\)/);
   assert.match(html, /aria-hidden="true".*tabindex="-1"/);
   assert.doesNotMatch(
     html,

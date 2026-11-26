@@ -10,25 +10,28 @@ import {
 } from "@/sections/weaverse-element";
 import { COLLECTION_LIST_CONTEXT } from "./index";
 import {
+  type CollectionContent,
+  type CollectionItemSettings,
   CollectionMarqueeEntry,
   COLLECTION_MARQUEE_CONTEXT,
+  resolveCollectionContent,
 } from "./collection-marquee";
 import { COLLECTION_LIST_EXAMPLES } from "./schema";
 
-type CollectionItemProps = WeaverseElementProps & {
-  image?: WeaverseImage;
-  eyebrow?: string;
-  previewIndex?: number;
-  loaderData?: {
-    title: string;
-    href?: string;
-    imageUrl?: string;
-    productCount?: number;
-  } | null;
-};
+type CollectionItemProps = WeaverseElementProps &
+  CollectionItemSettings & {
+    image?: WeaverseImage;
+    titlePlacement?: "on-image" | "below-image";
+    eyebrow?: string;
+    previewIndex?: number;
+    loaderData?: CollectionContent | null;
+  };
 
 export default function CollectionItem({
   image,
+  imagePosition,
+  showProductCount,
+  titlePlacement,
   eyebrow: customEyebrow,
   loaderData,
   previewIndex = 0,
@@ -40,25 +43,30 @@ export default function CollectionItem({
   let id = useId();
   let attrs = elementAttributes(rest);
   let studio = useItemInstance()?.weaverse.isDesignMode;
-  let content: CollectionItemProps["loaderData"] =
+  let content =
     loaderData ?? (studio ? COLLECTION_LIST_EXAMPLES[previewIndex] : null);
 
+  if (!content) return <li {...attrs} hidden />;
+  let item = resolveCollectionContent(content, {
+    image,
+    imagePosition,
+    showProductCount,
+  });
   if (marquee) {
-    if (!content) return <li {...attrs} hidden />;
     return (
       <CollectionMarqueeEntry
         {...attrs}
         className={className}
-        item={{ ...content, imageUrl: image?.url || content.imageUrl }}
+        item={{ id: attrs["data-wv-id"] ?? id, ...item }}
       />
     );
   }
-  if (!context || !content) return <li {...attrs} hidden />;
+  if (!context) return <li {...attrs} hidden />;
 
   let { layout, activeId, setActiveId, eyebrow } = context;
-  let { title, href, imageUrl, productCount } = content;
-  let src = image?.url || imageUrl;
+  let { title, href, imageUrl, productCount } = item;
   let cards = layout === "image-cards";
+  let titleBelow = cards && titlePlacement === "below-image";
   let background = layout === "background-switch";
   let itemEyebrow = customEyebrow?.trim() || eyebrow;
   let name = (
@@ -67,6 +75,17 @@ export default function CollectionItem({
       {!cards && productCount !== undefined && (
         <span className="font-sans text-ui-base">({productCount})</span>
       )}
+    </span>
+  );
+  let media = imageUrl && (
+    <span aria-hidden="true" className="soundx-collection-image">
+      {/* biome-ignore lint/performance/noImgElement: Studio and Shopify can supply merchant-owned image hosts. */}
+      <img
+        src={imageUrl}
+        alt=""
+        className="size-full object-cover"
+        style={{ objectPosition: item.imagePosition }}
+      />
     </span>
   );
 
@@ -81,6 +100,7 @@ export default function CollectionItem({
         href={href}
         tabIndex={!href && !cards ? 0 : undefined}
         className="soundx-collection-link font-heading"
+        data-collection-title-below={titleBelow ? "" : undefined}
         onPointerEnter={(event) => {
           if (!cards && supportsSectionHover(event.pointerType)) {
             setActiveId(id);
@@ -121,11 +141,10 @@ export default function CollectionItem({
             : undefined
         }
       >
-        {src && (
-          <span aria-hidden="true" className="soundx-collection-image">
-            {/* biome-ignore lint/performance/noImgElement: Studio and Shopify can supply merchant-owned image hosts. */}
-            <img src={src} alt="" className="size-full object-cover" />
-          </span>
+        {titleBelow ? (
+          <span className="soundx-collection-card-media">{media}</span>
+        ) : (
+          media
         )}
         {background && itemEyebrow && (
           <span className="font-sans text-ui-base">{itemEyebrow}</span>

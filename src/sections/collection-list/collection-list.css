@@ -21,6 +21,16 @@
 }
 
 [data-collection-layout="image-cards"] .soundx-collection-link {
+  font-size: var(--text-heading-h4);
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+[data-collection-layout="image-cards"]
+  :is(
+    .soundx-collection-link:not([data-collection-title-below]),
+    .soundx-collection-card-media
+  ) {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -28,12 +38,21 @@
   aspect-ratio: 390 / 366;
   overflow: hidden;
   border-radius: var(--radius-md);
-  padding: 24px 40px;
   background: var(--color-text-main);
+}
+
+[data-collection-layout="image-cards"]
+  .soundx-collection-link:not([data-collection-title-below]) {
+  padding: 24px 40px;
   color: var(--color-text-inverse);
-  font-size: var(--text-heading-h4);
-  line-height: 1.3;
-  font-weight: 500;
+}
+
+[data-collection-layout="image-cards"] [data-collection-title-below] {
+  color: var(--color-text-main);
+}
+
+.soundx-collection-card-media + .soundx-collection-title {
+  margin-block-start: var(--spacing-gutter);
 }
 
 [data-collection-layout="image-cards"] .soundx-collection-image {
@@ -83,7 +102,11 @@
 [data-collection-layout="background-switch"] .soundx-collection-image::after {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--color-media-overlay) 60%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-media-overlay) var(--collection-overlay-opacity),
+    transparent
+  );
   content: "";
 }
 
@@ -228,7 +251,11 @@
     line-height: var(--text-heading-h4--line-height);
   }
 
-  [data-collection-layout="image-cards"] .soundx-collection-link {
+  [data-collection-layout="image-cards"]
+    :is(
+      .soundx-collection-link:not([data-collection-title-below]),
+      .soundx-collection-card-media
+    ) {
     aspect-ratio: 385 / 377;
   }
 
@@ -281,7 +308,11 @@
     gap: 24px;
   }
 
-  [data-collection-layout="image-cards"] .soundx-collection-link {
+  [data-collection-layout="image-cards"]
+    :is(
+      .soundx-collection-link:not([data-collection-title-below]),
+      .soundx-collection-card-media
+    ) {
     aspect-ratio: 648 / 636;
   }
 }
@@ -501,5 +532,45 @@
   .soundx-marquee-link,
   .soundx-marquee-preview {
     transition: none;
+  }
+}
+
+[data-collection-padding="none"] {
+  --collection-padding-mobile: 0px;
+  --collection-padding-tablet: 0px;
+  --collection-padding-desktop: 0px;
+}
+
+[data-collection-padding="small"] {
+  --collection-padding-mobile: 16px;
+  --collection-padding-tablet: 24px;
+  --collection-padding-desktop: 32px;
+}
+
+[data-collection-padding="medium"] {
+  --collection-padding-mobile: 32px;
+  --collection-padding-tablet: 48px;
+  --collection-padding-desktop: 64px;
+}
+
+[data-collection-padding="large"] {
+  --collection-padding-mobile: 48px;
+  --collection-padding-tablet: 96px;
+  --collection-padding-desktop: 128px;
+}
+
+.soundx-collection-list[data-collection-padding]:not(
+  [data-collection-layout="background-switch"]
+),
+[data-collection-layout="background-switch"][data-collection-padding]
+  .soundx-collection-items {
+  padding-block: var(--collection-padding-mobile);
+
+  @media (768px <= width < 1024px) {
+    padding-block: var(--collection-padding-tablet);
+  }
+
+  @media (width >= 1024px) {
+    padding-block: var(--collection-padding-desktop);
   }
 }

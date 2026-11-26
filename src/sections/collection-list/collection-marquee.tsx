@@ -12,16 +12,46 @@ import {
 import { cn } from "@/lib/cn";
 import { isSectionTablet, supportsSectionHover } from "@/sections/interaction";
 import type { WeaverseElementProps } from "@/sections/weaverse-element";
-import { COLLECTION_LIST_EXAMPLES } from "./schema";
+import {
+  COLLECTION_LIST_EXAMPLES,
+  type CollectionImagePosition,
+} from "./schema";
 
-type MarqueeCollection = {
+export type CollectionContent = {
   title: string;
   href?: string;
   imageUrl?: string;
   productCount?: number;
 };
+
+export type CollectionItemSettings = {
+  image?: { url?: string };
+  imagePosition?: CollectionImagePosition;
+  showProductCount?: boolean;
+};
+
+export function resolveCollectionContent(
+  content: CollectionContent,
+  {
+    image,
+    imagePosition = "center center",
+    showProductCount,
+  }: CollectionItemSettings,
+) {
+  return {
+    ...content,
+    imageUrl: image?.url || content.imageUrl,
+    imagePosition,
+    productCount: showProductCount === false ? undefined : content.productCount,
+  };
+}
+
+type MarqueeCollection = ReturnType<typeof resolveCollectionContent> & {
+  id: string;
+};
+
 export const COLLECTION_MARQUEE_CONTEXT = createContext<{
-  preview: (image?: string) => void;
+  preview: (item?: MarqueeCollection) => void;
 } | null>(null);
 
 export function CollectionMarqueeEntry({
@@ -45,7 +75,7 @@ export function CollectionMarqueeEntry({
         tabIndex={duplicate ? -1 : item.href ? undefined : 0}
         onPointerEnter={(event) => {
           if (supportsSectionHover(event.pointerType)) {
-            context?.preview(item.imageUrl);
+            context?.preview(item);
           }
         }}
         onPointerLeave={() => context?.preview()}
@@ -54,7 +84,7 @@ export function CollectionMarqueeEntry({
             !isSectionTablet() ||
             event.currentTarget.matches(":focus-visible")
           ) {
-            context?.preview(item.imageUrl);
+            context?.preview(item);
           }
         }}
         onBlur={() => context?.preview(undefined)}
@@ -69,7 +99,13 @@ export function CollectionMarqueeEntry({
   );
 }
 
-export function CollectionMarquee({ children }: { children?: ReactNode }) {
+export function CollectionMarquee({
+  children,
+  clip,
+}: {
+  children?: ReactNode;
+  clip: boolean;
+}) {
   let instance = useItemInstance();
   let data = instance?.data;
   let ids: string[] = data?.children?.length
@@ -91,14 +127,13 @@ export function CollectionMarquee({ children }: { children?: ReactNode }) {
     snapshot,
   );
   let items = (
-    JSON.parse(serialized) as {
+    JSON.parse(serialized) as (CollectionItemSettings & {
       id: string;
       type: string;
       __hidden?: boolean;
-      image?: { url?: string };
       previewIndex?: number;
-      loaderData?: MarqueeCollection | null;
-    }[]
+      loaderData?: CollectionContent | null;
+    })[]
   ).flatMap((item) => {
     if (item.type !== "collection-list-item" || item.__hidden) return [];
     let content =
@@ -107,33 +142,41 @@ export function CollectionMarquee({ children }: { children?: ReactNode }) {
         ? COLLECTION_LIST_EXAMPLES[item.previewIndex ?? 0]
         : undefined);
     return content
-      ? [
-          {
-            id: item.id,
-            ...content,
-            imageUrl: item.image?.url || content.imageUrl,
-          },
-        ]
+      ? [{ id: item.id, ...resolveCollectionContent(content, item) }]
       : [];
   });
-  let [preview, setPreview] = useState<{ image?: string; visible: boolean }>({
+  let [preview, setPreview] = useState<{
+    item?: MarqueeCollection;
+    visible: boolean;
+  }>({
     visible: false,
   });
-  let showPreview = (image?: string) =>
+  let showPreview = (item?: MarqueeCollection) =>
     setPreview((previous) =>
-      image ? { image, visible: true } : { ...previous, visible: false },
+      item?.imageUrl
+        ? { item, visible: true }
+        : { ...previous, visible: false },
     );
+  // Keep the image mounted during fade-out and resolve crop edits by item ID.
+  let previewPosition =
+    items.find((item) => item.id === preview.item?.id)?.imagePosition ??
+    preview.item?.imagePosition;
   return (
     <COLLECTION_MARQUEE_CONTEXT.Provider value={{ preview: showPreview }}>
-      <div className="soundx-marquee-viewport">
+      <div className={cn("soundx-marquee-viewport", clip && "overflow-clip")}>
         <div
           className="soundx-marquee-preview"
           data-visible={preview.visible}
           aria-hidden="true"
         >
-          {preview.image && (
+          {preview.item?.imageUrl && (
             // biome-ignore lint/performance/noImgElement: Collection images can be merchant-owned external URLs.
-            <img key={preview.image} src={preview.image} alt="" />
+            <img
+              key={preview.item.imageUrl}
+              src={preview.item.imageUrl}
+              style={{ objectPosition: previewPosition }}
+              alt=""
+            />
           )}
         </div>
         {[0, 1, 2, 3].map((row) => {

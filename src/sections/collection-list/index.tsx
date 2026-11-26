@@ -1,6 +1,11 @@
 "use client";
 
-import { createContext, type ReactNode, useState } from "react";
+import {
+  createContext,
+  type CSSProperties,
+  type ReactNode,
+  useState,
+} from "react";
 import { cn } from "@/lib/cn";
 import {
   isSectionTablet,
@@ -12,6 +17,7 @@ import {
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 import { CollectionMarquee } from "./collection-marquee";
+import { DEFAULT_COLLECTION_OVERLAY_OPACITY } from "./schema";
 import "./collection-list.css";
 
 type Layout =
@@ -19,6 +25,15 @@ type Layout =
   | "image-cards"
   | "background-switch"
   | "scrolling-collections";
+
+const PAGE_GUTTERS =
+  "px-page-mobile md:max-[1024px]:px-page-tablet min-[1024px]:px-page-desktop";
+
+const CONTENT_WIDTH_CLASSES = {
+  full: "",
+  stretch: PAGE_GUTTERS,
+  fixed: `mx-auto max-w-page ${PAGE_GUTTERS}`,
+};
 
 export const COLLECTION_LIST_CONTEXT = createContext<{
   layout: Layout;
@@ -29,40 +44,63 @@ export const COLLECTION_LIST_CONTEXT = createContext<{
 
 type CollectionListProps = WeaverseElementProps & {
   layout?: Layout;
+  contentWidth?: "design-default" | keyof typeof CONTENT_WIDTH_CLASSES;
+  verticalPadding?: "design-default" | "none" | "small" | "medium" | "large";
   heading?: string;
   linkLabel?: string;
   linkUrl?: string;
   eyebrow?: string;
   enableDesktopZoom?: boolean;
+  overlayOpacity?: number;
   children?: ReactNode;
 };
 
 export default function CollectionList({
   layout = "hover-preview",
+  contentWidth = "design-default",
+  verticalPadding = "design-default",
   heading,
   linkLabel,
   linkUrl,
   eyebrow,
   enableDesktopZoom = true,
+  overlayOpacity = DEFAULT_COLLECTION_OVERLAY_OPACITY,
   children,
   className,
   ...rest
 }: CollectionListProps) {
   let [activeId, setActiveId] = useState<string>();
   let background = layout === "background-switch";
+  let backgroundStyle = background
+    ? ({
+        "--collection-overlay-opacity": `${overlayOpacity}%`,
+      } as CSSProperties)
+    : undefined;
   let cards = layout === "image-cards";
+  let widthClass =
+    contentWidth === "design-default"
+      ? undefined
+      : CONTENT_WIDTH_CLASSES[contentWidth];
+  let padding =
+    verticalPadding === "design-default" ? undefined : verticalPadding;
   if (layout === "scrolling-collections") {
+    let marquee = (
+      <CollectionMarquee clip={contentWidth !== "design-default"}>
+        {children}
+      </CollectionMarquee>
+    );
     return (
       <section
         {...elementAttributes(rest)}
         data-collection-layout={layout}
+        data-collection-padding={padding}
         onPointerOver={trackSectionHoverInput}
         className={cn(
           "soundx-collection-list soundx-collection-marquee",
           className,
         )}
       >
-        <CollectionMarquee>{children}</CollectionMarquee>
+        {widthClass ? <div className={widthClass}>{marquee}</div> : marquee}
       </section>
     );
   }
@@ -71,22 +109,29 @@ export default function CollectionList({
     <section
       {...elementAttributes(rest)}
       data-collection-layout={layout}
+      data-collection-padding={padding}
       data-collection-zoom={cards && enableDesktopZoom ? "" : undefined}
+      style={backgroundStyle}
       onPointerOver={cards ? trackSectionHoverInput : undefined}
       className={cn(
         "soundx-collection-list",
         background
           ? "relative isolate overflow-hidden bg-text-main"
-          : "bg-background py-12 md:max-[1024px]:py-14 min-[1024px]:py-section-wide",
+          : "bg-background",
+        !background &&
+          !padding &&
+          "py-12 md:max-[1024px]:py-14 min-[1024px]:py-section-wide",
         className,
       )}
     >
       <div
         className={cn(
-          "mx-auto flex w-full flex-col px-page-mobile",
-          background
-            ? "max-w-[1480px] md:px-page-tablet"
-            : "max-w-page gap-10 md:max-[1024px]:px-page-tablet min-[1024px]:px-page-desktop",
+          "flex w-full flex-col",
+          widthClass ??
+            (background
+              ? "mx-auto max-w-[1480px] px-page-mobile md:px-page-tablet"
+              : `mx-auto max-w-page ${PAGE_GUTTERS}`),
+          !background && "gap-10",
           !background && (cards ? "min-[1024px]:gap-16" : "md:gap-16"),
         )}
       >
