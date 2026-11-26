@@ -1,14 +1,33 @@
 import type { WeaverseImage } from "@weaverse/hydrogen/next";
-import { Button } from "@/components/ui/button";
+import { SectionAction } from "@/sections/section-action";
 import { cn } from "@/lib/cn";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
+import { IMAGE_BANNER_MEDIA } from "./schema";
 import "./image-banner.css";
+
+const PAGE_GUTTERS =
+  "px-page-mobile md:max-[1024px]:px-page-tablet min-[1024px]:px-page-desktop";
+
+const CONTENT_WIDTH_CLASSES = {
+  full: "",
+  stretch: PAGE_GUTTERS,
+  fixed: `mx-auto max-w-page ${PAGE_GUTTERS}`,
+};
+
+const VERTICAL_PADDING_CLASSES = {
+  none: "py-0",
+  small: "py-4 md:max-[1024px]:py-6 min-[1024px]:py-8",
+  medium: "py-8 md:max-[1024px]:py-12 min-[1024px]:py-16",
+  large: "py-12 md:max-[1024px]:py-24 min-[1024px]:py-32",
+};
 
 type ImageBannerProps = WeaverseElementProps & {
   layout?: "bottom-split" | "centered";
+  contentWidth?: "design-default" | keyof typeof CONTENT_WIDTH_CLASSES;
+  verticalPadding?: "design-default" | keyof typeof VERTICAL_PADDING_CLASSES;
   image?: WeaverseImage;
   mobileImage?: WeaverseImage;
   heading?: string;
@@ -27,6 +46,8 @@ type ImageBannerProps = WeaverseElementProps & {
 
 export default function ImageBanner({
   layout,
+  contentWidth = "design-default",
+  verticalPadding = "design-default",
   image,
   mobileImage,
   heading,
@@ -41,21 +62,34 @@ export default function ImageBanner({
   ...rest
 }: ImageBannerProps) {
   let centered = layout === "centered";
-  let backgroundImage = image?.url ? image : mobileImage;
+  let contentWidthClass =
+    contentWidth === "design-default"
+      ? centered
+        ? "mx-auto max-w-[1480px] px-5 md:px-8"
+        : `mx-auto max-w-[1400px] ${PAGE_GUTTERS}`
+      : CONTENT_WIDTH_CLASSES[contentWidth];
+  let defaultMedia = IMAGE_BANNER_MEDIA[centered ? "centered" : "bottom-split"];
+  let hasAuthoredImage = Boolean(image?.url || mobileImage?.url);
+  let backgroundImage = image?.url
+    ? image
+    : mobileImage?.url
+      ? mobileImage
+      : defaultMedia.desktop;
+  let responsiveImage = hasAuthoredImage ? mobileImage : defaultMedia.mobile;
   let label = buttonLabel?.trim();
   let href = buttonLink?.trim();
   let secondaryLabel = secondaryButtonLabel?.trim();
   let secondaryHref = secondaryButtonLink?.trim();
   let marqueeText = scrollingText?.trim();
-  let primaryCTA = label && href && (
-    <Button
+  let primaryCTA = label && (
+    <SectionAction
       href={href}
       variant="secondary"
       withBorder={false}
       style={{ transitionDuration: "300ms" }}
     >
       {label}
-    </Button>
+    </SectionAction>
   );
 
   return (
@@ -64,8 +98,13 @@ export default function ImageBanner({
       className={cn(
         "relative isolate flex w-full flex-col bg-text-main text-text-inverse",
         centered
-          ? "min-h-[720px] justify-center overflow-hidden py-10 md:min-h-[972px]"
-          : "min-h-[100vw] justify-end py-8 md:min-h-[min(61.86vw,1069px)] md:py-20",
+          ? "min-h-[720px] justify-center overflow-hidden md:min-h-[972px]"
+          : "min-h-[75vw] justify-end md:min-h-[min(56.25vw,972px)]",
+        verticalPadding === "design-default"
+          ? centered
+            ? "py-10"
+            : "py-8 min-[1024px]:py-20"
+          : VERTICAL_PADDING_CLASSES[verticalPadding],
         className,
       )}
     >
@@ -75,8 +114,8 @@ export default function ImageBanner({
           className="pointer-events-none absolute inset-0"
         >
           <picture>
-            {image?.url && mobileImage?.url && (
-              <source media="(width < 768px)" srcSet={mobileImage.url} />
+            {responsiveImage?.url && (
+              <source media="(width < 768px)" srcSet={responsiveImage.url} />
             )}
             <img
               src={backgroundImage.url}
@@ -89,7 +128,9 @@ export default function ImageBanner({
           <div
             className={cn(
               "absolute inset-0",
-              centered ? "bg-black/19" : "bg-black/20",
+              centered
+                ? "bg-media-overlay/19"
+                : "bg-media-overlay/20 min-[1024px]:hidden",
             )}
           />
         </div>
@@ -97,7 +138,12 @@ export default function ImageBanner({
 
       {centered ? (
         <>
-          <div className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-col items-center gap-8 px-5 text-center md:px-8">
+          <div
+            className={cn(
+              "relative z-10 flex w-full flex-col items-center gap-8 text-center",
+              contentWidthClass,
+            )}
+          >
             {eyebrow && (
               <p className="font-body text-body-semibold">{eyebrow}</p>
             )}
@@ -106,16 +152,16 @@ export default function ImageBanner({
                 {heading}
               </h2>
             )}
-            {(primaryCTA || (secondaryLabel && secondaryHref)) && (
+            {(primaryCTA || secondaryLabel) && (
               <div className="flex max-w-full flex-col items-center justify-center gap-3 md:flex-row md:flex-wrap md:gap-5">
                 {primaryCTA}
-                {secondaryLabel && secondaryHref && (
-                  <Button
+                {secondaryLabel && (
+                  <SectionAction
                     href={secondaryHref}
                     style={{ transitionDuration: "300ms" }}
                   >
                     {secondaryLabel}
-                  </Button>
+                  </SectionAction>
                 )}
               </div>
             )}
@@ -141,17 +187,22 @@ export default function ImageBanner({
           )}
         </>
       ) : (
-        <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-1 gap-2 px-5 md:grid-cols-2 md:px-8">
+        <div
+          className={cn(
+            "relative grid w-full grid-cols-1 gap-2 [font-optical-sizing:none] md:grid-cols-2",
+            contentWidthClass,
+          )}
+        >
           {heading && (
-            <h2 className="m-0 wrap-break-word font-heading text-heading-h4 max-md:[font-optical-sizing:none]">
+            <h2 className="m-0 wrap-break-word font-heading text-heading-h4">
               {heading}
             </h2>
           )}
 
-          {(description || (label && href)) && (
+          {(description || primaryCTA) && (
             <div className="flex min-w-0 flex-col items-start gap-5 md:col-start-2">
               {description && (
-                <p className="m-0 wrap-break-word font-sans text-ui-sm md:text-ui-base">
+                <p className="m-0 wrap-break-word font-sans text-ui-base">
                   {description}
                 </p>
               )}
