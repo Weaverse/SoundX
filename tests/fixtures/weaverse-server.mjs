@@ -84,6 +84,7 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "image-hotspot",
         "image-hotspot-item",
         "image-with-text",
+        "image-with-text-story",
         "accordion",
         "accordion-item",
         "articles",

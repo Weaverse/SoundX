@@ -46,7 +46,10 @@ import {
   schema as imageHotspotSchema,
   imageHotspotItemSchema,
 } from "@/sections/image-hotspot/schema";
-import { schema as imageWithTextSchema } from "@/sections/image-with-text/schema";
+import {
+  schema as imageWithTextSchema,
+  imageWithTextStorySchema,
+} from "@/sections/image-with-text/schema";
 import {
   schema as slideshowSchema,
   slideshowSlideSchema,
@@ -74,6 +77,7 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   imageHotspotSchema,
   imageHotspotItemSchema,
   imageWithTextSchema,
+  imageWithTextStorySchema,
   accordionSchema,
   accordionItemSchema,
   articlesSchema,

@@ -35,6 +35,7 @@ import * as ImageBanner from "@/sections/image-banner";
 import * as ImageHotspot from "@/sections/image-hotspot";
 import * as ImageHotspotItem from "@/sections/image-hotspot/image-hotspot-item";
 import * as ImageWithText from "@/sections/image-with-text";
+import { imageWithTextStorySchema } from "@/sections/image-with-text/schema";
 import * as Slideshow from "@/sections/slideshow";
 import * as SlideshowSlide from "@/sections/slideshow/slideshow-slide";
 import * as TextBlock from "@/sections/text-block";
@@ -70,6 +71,10 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(ImageHotspot),
   entry(ImageHotspotItem),
   entry(ImageWithText),
+  entry({
+    default: ImageWithText.ImageWithTextStory,
+    schema: imageWithTextStorySchema,
+  }),
   entry(Accordion),
   entry(AccordionItem),
   entry(Articles),
