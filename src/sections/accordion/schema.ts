@@ -43,6 +43,51 @@ export const schema = createSchema({
   childTypes: ["accordion-item"],
   settings: [
     {
+      group: "Layout",
+      inputs: [
+        {
+          type: "select",
+          name: "contentWidth",
+          label: "Content width",
+          configs: {
+            options: [
+              { value: "design-default", label: "Design default" },
+              { value: "full", label: "Full page" },
+              { value: "stretch", label: "Stretch" },
+              { value: "fixed", label: "Fixed" },
+            ],
+          },
+          defaultValue: "design-default",
+        },
+        {
+          type: "select",
+          name: "verticalPadding",
+          label: "Vertical padding",
+          configs: {
+            options: [
+              { value: "design-default", label: "Design default" },
+              { value: "none", label: "None" },
+              { value: "small", label: "Small" },
+              { value: "medium", label: "Medium" },
+              { value: "large", label: "Large" },
+            ],
+          },
+          defaultValue: "design-default",
+        },
+      ],
+    },
+    {
+      group: "Behavior",
+      inputs: [
+        {
+          type: "switch",
+          name: "openFirst",
+          label: "Open the first panel",
+          defaultValue: true,
+        },
+      ],
+    },
+    {
       group: "Image",
       inputs: [
         {
@@ -50,6 +95,12 @@ export const schema = createSchema({
           name: "image",
           label: "Image",
           defaultValue: ACCORDION_IMAGE,
+        },
+        {
+          type: "position",
+          name: "imagePosition",
+          label: "Image position",
+          defaultValue: "center center",
         },
       ],
     },

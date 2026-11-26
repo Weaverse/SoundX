@@ -1,8 +1,3 @@
-.soundx-accordion {
-  margin-inline: auto;
-  padding-block: calc(var(--spacing) * 12);
-}
-
 .soundx-accordion-row {
   display: grid;
   align-items: center;
@@ -104,10 +99,6 @@
 }
 
 @media (768px <= width < 1024px) {
-  .soundx-accordion {
-    padding-block: var(--spacing-section-mobile);
-  }
-
   .soundx-accordion-row[data-has-image="true"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: calc(var(--spacing) * 6);
@@ -124,10 +115,6 @@
 }
 
 @media (width >= 1024px) {
-  .soundx-accordion {
-    padding-block: var(--spacing-section-wide);
-  }
-
   .soundx-accordion-row[data-has-image="true"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: calc(var(--spacing) * 16);

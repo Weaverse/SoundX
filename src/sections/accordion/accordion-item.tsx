@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useId } from "react";
+import { type Ref, useContext, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import {
@@ -16,12 +16,14 @@ export default function AccordionItem({
   buttonLabel = ACCORDION_ITEM_DEFAULTS.buttonLabel,
   buttonUrl = ACCORDION_ITEM_DEFAULTS.buttonUrl,
   className,
+  ref,
   ...rest
 }: WeaverseElementProps & {
   heading?: string;
   description?: string;
   buttonLabel?: string;
   buttonUrl?: string;
+  ref?: Ref<HTMLDivElement>;
 }) {
   let accordion = useContext(ACCORDION_CONTEXT);
   let panelId = useId();
@@ -32,6 +34,7 @@ export default function AccordionItem({
   return (
     <div
       {...elementAttributes(rest)}
+      ref={ref}
       className={cn("soundx-accordion-item", className)}
     >
       <h3>
