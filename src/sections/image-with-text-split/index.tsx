@@ -207,15 +207,19 @@ export default function ImageWithTextSplit({
     ref?: Ref<HTMLElement>;
   }) {
   let instance = useItemInstance();
+  let savedChildren = instance?.getSnapShot().children;
   let copy: ReactNode[] = [];
   let media: ReactNode[] = [];
 
-  // The SDK passes item references here. The registered leaves render their own settings.
-  Children.forEach(children, (child) => {
-    if (!isValidElement<{ id?: string }>(child) || !child.props.id) return;
-    let type = instance?.weaverse.itemInstances.get(child.props.id)?.data.type;
-    (type === SPLIT_IMAGE_TYPE ? media : copy).push(child);
-  });
+  if (!(Array.isArray(savedChildren) && !savedChildren.length)) {
+    // The SDK passes item references here. The registered leaves render their own settings.
+    Children.forEach(children, (child) => {
+      if (!isValidElement<{ id?: string }>(child) || !child.props.id) return;
+      let type = instance?.weaverse.itemInstances.get(child.props.id)?.data
+        .type;
+      (type === SPLIT_IMAGE_TYPE ? media : copy).push(child);
+    });
+  }
 
   return (
     <section

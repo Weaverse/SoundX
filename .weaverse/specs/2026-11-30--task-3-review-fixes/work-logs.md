@@ -11,3 +11,9 @@
 - No Studio data was saved or published. Promotion was verified separately against the incoming local patch.
 - In live Studio, deleting the active test Accordion row selected the first remaining row. Clearing and re-entering the Testimonial quote while the same ID stayed selected moved that item onto the canvas. Reloaded without saving the temporary edits.
 - Formatting, lint, TypeScript and GraphQL, 200 tests, production build, and diff whitespace checks passed on the intended snapshot; the separate Promotion run passed 8 tests. The incoming Promotion patch was byte-for-byte unchanged. No files were staged.
+
+### PR #29 — explicitly removed Split and Rich Text blocks
+
+- Extended the same saved-child guard to Image with Text · Split and Rich Text. Only an explicitly empty `children` array takes precedence over stale SDK references. Preset and legacy ID-only payloads retain their original rendering.
+- Using the installed SDK renderer and a disposable Chromium preview, confirmed that `children: []` rendered 5 stale Split blocks and 2 stale Rich Text blocks before the fix, and neither rendered a stale block afterward. Preset and legacy payloads still rendered the same 5 and 2 IDs, respectively.
+- Focused regression: 4 passed and 2 failed before the fix; 6 passed afterward. Formatting, lint, TypeScript/GraphQL, all 202 tests, and the production build passed. No live Studio changes were made.

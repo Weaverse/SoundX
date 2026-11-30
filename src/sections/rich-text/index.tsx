@@ -1,3 +1,6 @@
+"use client";
+
+import { useItemInstance } from "@weaverse/hydrogen/next";
 import type { ReactNode, Ref } from "react";
 import { cn } from "@/lib/cn";
 import {
@@ -21,6 +24,7 @@ export default function RichText({
   ref,
   ...rest
 }: RichTextProps) {
+  let savedChildren = useItemInstance()?.getSnapShot().children;
   return (
     <section
       {...elementAttributes(rest)}
@@ -31,7 +35,7 @@ export default function RichText({
       )}
       style={{ background: backgroundColor?.trim() || DEFAULT_BACKGROUND }}
     >
-      {children}
+      {Array.isArray(savedChildren) && !savedChildren.length ? null : children}
     </section>
   );
 }

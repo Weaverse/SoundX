@@ -29,7 +29,14 @@ function render(data: WeaverseNextLoaderData) {
   );
 }
 
-for (let type of ["video", "image-banner", "scrolling-text", "content-grid"]) {
+for (let type of [
+  "video",
+  "image-banner",
+  "scrolling-text",
+  "content-grid",
+  "image-with-text-split",
+  "rich-text",
+]) {
   test(`${type} honors empty child links and renders legacy ID-only links`, async () => {
     let data = await createWeaverseNextServerClient({
       projectId: "empty-children",
@@ -44,14 +51,18 @@ for (let type of ["video", "image-banner", "scrolling-text", "content-grid"]) {
     }).loadPage();
     assert.ok(data);
     let section = data.page.items.find((item) => item.type === type);
-    assert.ok(section?.children?.length);
-    let childIds = section.children.map(({ id }) => id);
-    let legacy = (children?: { id: string }[]) => ({
+    assert.ok(section);
+    let { children, ...sectionWithoutChildren } = section;
+    assert.ok(children?.length);
+    let childIds = children.map(({ id }) => id);
+    let legacy = { ...sectionWithoutChildren, childIds };
+    let empty = { ...legacy, children: [] };
+    let withSection = (replacement: typeof legacy) => ({
       ...data,
       page: {
         ...data.page,
         items: data.page.items.map((item) =>
-          item === section ? { ...item, children, childIds } : item,
+          item === section ? replacement : item,
         ),
       },
     });
@@ -61,7 +72,11 @@ for (let type of ["video", "image-banner", "scrolling-text", "content-grid"]) {
         .filter((id) => childIds.includes(id));
     let preset = rendered(render(data));
     assert.ok(preset.length);
-    assert.deepEqual(rendered(render(legacy())), preset);
-    assert.deepEqual(rendered(render(legacy([]))), []);
+    if (type === "image-with-text-split" || type === "rich-text") {
+      assert.equal(childIds.length, type === "image-with-text-split" ? 5 : 2);
+      assert.deepEqual([...preset].sort(), [...childIds].sort());
+    }
+    assert.deepEqual(rendered(render(withSection(legacy))), preset);
+    assert.equal(rendered(render(withSection(empty))).length, 0);
   });
 }
