@@ -5,8 +5,10 @@ import { createWeaverseNextServerClient } from "@weaverse/hydrogen/next/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { WEAVERSE_COMPONENTS } from "../src/lib/weaverse/components";
 import { WeaversePage } from "../src/lib/weaverse/page";
 import { SECTION_SCHEMAS } from "../src/lib/weaverse/section-schemas";
+import PromotionsTiles from "../src/sections/promotions-tiles";
 
 const TYPE = "promotions-tiles";
 const PROJECT_ID = "promotions-tiles-test";
@@ -78,7 +80,15 @@ function renderedIds(html: string) {
   );
 }
 
-test("SDK Section Preview displays the four flat Promotions tiles with inactive CTAs", async () => {
+test("The hidden legacy Tiles type stays registered and previews its four tiles with inactive CTAs", async () => {
+  let legacy = WEAVERSE_COMPONENTS.find(({ schema }) => schema.type === TYPE);
+  assert.ok(legacy);
+  assert.equal(legacy.default, PromotionsTiles);
+  assert.equal(legacy.schema.enabled, false);
+  assert.strictEqual(
+    legacy.schema,
+    SECTION_SCHEMAS.find(({ type }) => type === TYPE),
+  );
   let { data, section, tiles } = await preview();
   assert.deepEqual(
     tiles.map(({ data }) => data?.heading),
@@ -192,6 +202,14 @@ test("saved tile ordering, cleared media and text, and usable CTA URLs survive S
   ]);
   assert.ok(!renderedIds(html).includes(soundbars.id));
 
+  section.childIds = [accessories.id, speakers.id, tv.id];
+  delete section.children;
+  assert.deepEqual(renderedIds(render(data, "studio")), [
+    section.id,
+    accessories.id,
+    speakers.id,
+    tv.id,
+  ]);
   section.children = [];
   assert.deepEqual(renderedIds(render(data, "storefront")), []);
   assert.deepEqual(renderedIds(render(data, "preview")), [section.id]);

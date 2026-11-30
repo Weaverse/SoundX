@@ -1,9 +1,9 @@
 # Promotions
 
-- Status: Implemented with SDK render tests. Browser and Studio acceptance pending.
+- Status: Unified Promotion verified in native SDK Preview, Chromium, and unsaved Studio edits. Saving and reopening a test draft, and editing a saved legacy Tiles instance in live Studio, remain unverified.
 - Owner: SoundX maintainers
 - Created: 2026-11-29
-- Last Updated: 2026-11-29
+- Last Updated: 2026-11-30
 
 ## Original Prompt
 
@@ -14,6 +14,8 @@
 Add Promotions · Tiles as a full-bleed grid with four ordered tiles for Speakers, Soundbars, TV Sets, and Accessories. Rename the existing Image with Text entry to Promotions · Story using its existing storage type. Keep Image with Text · Split and Promotion Grid as separate entries.
 
 Design references are [desktop](https://www.figma.com/design/oJ1u6eu6ZPxP9FY3BFcipu/Theme-Electronics---Tech?node-id=1898-19219), [tablet](https://www.figma.com/design/oJ1u6eu6ZPxP9FY3BFcipu/Theme-Electronics---Tech?node-id=1898-22423), and [mobile](https://www.figma.com/design/oJ1u6eu6ZPxP9FY3BFcipu/Theme-Electronics---Tech?node-id=1898-22473).
+
+The unified Promotion follow-up keeps `image-with-text` as its saved type. New sections explicitly open Tiles with four Tile items and three fully populated Story items in one flat root preset. Existing `image-with-text` instances without a layout continue to open Story. Existing `promotions-tiles` instances retain their old renderer and type but cannot be added from Studio. Switching layouts changes canvas rendering without changing or merging saved data.
 
 ## Summary
 

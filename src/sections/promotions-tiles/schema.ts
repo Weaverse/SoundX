@@ -1,7 +1,7 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 import { headingLevelInput } from "@/sections/heading-level";
 
-const ITEM_TYPE = "promotions-tiles--item";
+export const PROMOTIONS_TILE_TYPE = "promotions-tiles--item";
 const HEADING_LEVEL = headingLevelInput();
 const DEFAULT_TILE = {
   image: {
@@ -52,8 +52,13 @@ const TILE_PRESETS = [
   },
 ];
 
+export const PROMOTIONS_TILE_PRESETS = TILE_PRESETS.map((tile) => ({
+  type: PROMOTIONS_TILE_TYPE,
+  ...tile,
+}));
+
 export const promotionsTileSchema = createSchema({
-  type: ITEM_TYPE,
+  type: PROMOTIONS_TILE_TYPE,
   title: "Promotion tile",
   settings: [
     {
@@ -130,8 +135,9 @@ export const promotionsTileSchema = createSchema({
 export const schema = createSchema({
   type: "promotions-tiles",
   title: "Promotions · Tiles",
-  childTypes: [ITEM_TYPE],
+  enabled: false,
+  childTypes: [PROMOTIONS_TILE_TYPE],
   presets: {
-    children: TILE_PRESETS.map((tile) => ({ type: ITEM_TYPE, ...tile })),
+    children: PROMOTIONS_TILE_PRESETS,
   },
 });

@@ -60,6 +60,25 @@ if (scenario === "route-image-with-text-preview") {
   assert.equal(data.configs.requestInfo.pathname, "/");
   assert.equal(data.configs.requestInfo.pageType, "INDEX");
   assert.equal(data.configs.sectionType, "image-with-text");
+  let promotion = data.page.items.find(
+    ({ type }) => type === "image-with-text",
+  );
+  assert.equal(promotion.data.layout, "tiles");
+  assert.equal(promotion.data.useStoryBlocks, true);
+  assert.deepEqual(
+    promotion.children.map(
+      ({ id }) => data.page.items.find((item) => item.id === id).type,
+    ),
+    [
+      "promotions-tiles--item",
+      "promotions-tiles--item",
+      "promotions-tiles--item",
+      "promotions-tiles--item",
+      "image-with-text-story",
+      "image-with-text-story",
+      "image-with-text-story",
+    ],
+  );
   assert.deepEqual(
     data.page.items
       .filter(({ type }) => type === "image-with-text-image")
@@ -225,6 +244,12 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
         "faq--support",
         "faq--item",
       ],
+    );
+    assert.equal(
+      options.components.find(
+        ({ schema }) => schema.type === "promotions-tiles",
+      ).schema.enabled,
+      false,
     );
     for (let [type, loader] of [
       ["insta", undefined],

@@ -12,16 +12,20 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { type HeadingTag, resolveHeading } from "@/sections/heading-level";
+import PromotionsTiles, { PromotionsTile } from "@/sections/promotions-tiles";
+import { PROMOTIONS_TILE_TYPE } from "@/sections/promotions-tiles/schema";
 import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 import {
+  DEFAULT_IMAGE_WITH_TEXT_LAYOUT,
   DEFAULT_IMAGE_WITH_TEXT_POSITION,
   IMAGE_WITH_TEXT_BLOCK_TYPES,
   IMAGE_WITH_TEXT_DEFAULTS,
   IMAGE_WITH_TEXT_STORY_DEFAULTS,
+  type ImageWithTextLayout,
   type ImageWithTextVerticalPadding,
   type ImageWithTextWidth,
 } from "./schema";
@@ -68,6 +72,7 @@ type ImageWithTextProps = StorySettings &
   WeaverseElementProps & {
     children?: ReactNode;
     ref?: Ref<HTMLElement>;
+    layout?: ImageWithTextLayout;
     useStoryBlocks?: boolean;
     width?: ImageWithTextWidth;
     verticalPadding?: ImageWithTextVerticalPadding;
@@ -201,7 +206,8 @@ export function ImageWithTextStory({
   let media: ReactNode[] = [];
   let content: ReactNode[] = [];
   // The SDK renders each child as an item reference, carrying its id as a prop.
-  Children.forEach(children, (child) => {
+  let storyChildren = instance?.data.children?.length === 0 ? null : children;
+  Children.forEach(storyChildren, (child) => {
     let id = isValidElement<{ id?: string }>(child)
       ? child.props.id
       : undefined;
@@ -322,6 +328,7 @@ export function ImageWithTextButton({
 }
 
 export default function ImageWithText({
+  layout = DEFAULT_IMAGE_WITH_TEXT_LAYOUT,
   width = IMAGE_WITH_TEXT_DEFAULTS.width,
   verticalPadding = IMAGE_WITH_TEXT_DEFAULTS.verticalPadding,
   enableDesktopRadius = IMAGE_WITH_TEXT_DEFAULTS.enableDesktopRadius,
@@ -334,6 +341,39 @@ export default function ImageWithText({
   ref,
   ...rest
 }: ImageWithTextProps) {
+  let instance = useItemInstance();
+  let tilesLayout = layout === "tiles";
+  let activeType = tilesLayout
+    ? PROMOTIONS_TILE_TYPE
+    : IMAGE_WITH_TEXT_BLOCK_TYPES.story;
+  let directType = tilesLayout ? PromotionsTile : ImageWithTextStory;
+  // SDK wrappers carry the saved item ID, while direct children carry the
+  // renderer as their element type. Keep the original wrappers and keys.
+  let activeChildren: ReactNode[] = [];
+  Children.forEach(
+    instance?.data.children?.length === 0 ? null : children,
+    (child) => {
+      if (!isValidElement<{ id?: string }>(child)) return;
+      let id = child.props.id;
+      let storedType =
+        id && instance?.weaverse.itemInstances.get(id)?.data.type;
+      if (instance ? storedType === activeType : child.type === directType)
+        activeChildren.push(child);
+    },
+  );
+
+  if (tilesLayout) {
+    return (
+      <PromotionsTiles
+        {...elementAttributes(rest)}
+        className={className}
+        ref={ref}
+      >
+        {activeChildren.length ? activeChildren : undefined}
+      </PromotionsTiles>
+    );
+  }
+
   let radii = {
     "--image-with-text-desktop-radius": enableDesktopRadius
       ? `${desktopRadius}px`
@@ -387,7 +427,7 @@ export default function ImageWithText({
           />
         )}
         <STORY_BLOCKS.Provider value={useStoryBlocks === true}>
-          {children}
+          {activeChildren}
         </STORY_BLOCKS.Provider>
       </div>
     </section>

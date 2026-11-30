@@ -1,10 +1,23 @@
 import { createSchema } from "@weaverse/hydrogen/next";
 import { headingLevelInput } from "@/sections/heading-level";
+import {
+  PROMOTIONS_TILE_PRESETS,
+  PROMOTIONS_TILE_TYPE,
+} from "@/sections/promotions-tiles/schema";
 
-type RadiusSettings = {
+type LayoutSettings = { layout?: ImageWithTextLayout };
+
+type RadiusSettings = LayoutSettings & {
   enableDesktopRadius?: boolean;
   enableMobileRadius?: boolean;
 };
+
+export type ImageWithTextLayout = "tiles" | "story";
+export const DEFAULT_IMAGE_WITH_TEXT_LAYOUT = "story";
+
+function showsStorySettings(data: LayoutSettings) {
+  return data.layout !== "tiles";
+}
 
 export type ImageWithTextWidth =
   | "design-default"
@@ -189,8 +202,10 @@ function legacyRowSettings(primary: boolean) {
     group,
     inputs: inputs.map((input) => ({
       ...input,
-      condition: (data: { useStoryBlocks?: boolean }) =>
-        data.useStoryBlocks !== true,
+      condition: primary
+        ? (data: LayoutSettings & { useStoryBlocks?: boolean }) =>
+            data.layout !== "tiles" && data.useStoryBlocks !== true
+        : (data: { useStoryBlocks?: boolean }) => data.useStoryBlocks !== true,
     })),
   }));
 }
@@ -239,17 +254,30 @@ export const IMAGE_WITH_TEXT_STORY_PRESETS = [
 
 export const schema = createSchema({
   type: IMAGE_WITH_TEXT_TYPE,
-  title: "Promotions · Story",
-  childTypes: [IMAGE_WITH_TEXT_BLOCK_TYPES.story],
+  title: "Promotion",
+  childTypes: [PROMOTIONS_TILE_TYPE, IMAGE_WITH_TEXT_BLOCK_TYPES.story],
   settings: [
     {
       group: "Layout",
       inputs: [
         {
           type: "select",
+          name: "layout",
+          label: "Layout",
+          defaultValue: DEFAULT_IMAGE_WITH_TEXT_LAYOUT,
+          configs: {
+            options: [
+              { value: "tiles", label: "Tiles (Layout 1)" },
+              { value: "story", label: "Story (Layout 2)" },
+            ],
+          },
+        },
+        {
+          type: "select",
           name: "width",
           label: "Content width",
           defaultValue: IMAGE_WITH_TEXT_DEFAULTS.width,
+          condition: showsStorySettings,
           configs: {
             options: [
               { value: "design-default", label: "Design default" },
@@ -264,6 +292,7 @@ export const schema = createSchema({
           name: "verticalPadding",
           label: "Vertical padding",
           defaultValue: IMAGE_WITH_TEXT_DEFAULTS.verticalPadding,
+          condition: showsStorySettings,
           configs: {
             options: [
               { value: "design-default", label: "Design default" },
@@ -286,6 +315,7 @@ export const schema = createSchema({
           name: "enableDesktopRadius",
           label: "Round corners on desktop and tablet",
           defaultValue: IMAGE_WITH_TEXT_DEFAULTS.enableDesktopRadius,
+          condition: showsStorySettings,
         },
         {
           type: "range",
@@ -294,13 +324,14 @@ export const schema = createSchema({
           defaultValue: IMAGE_WITH_TEXT_DEFAULTS.desktopRadius,
           configs: RADIUS_RANGE,
           condition: (data: RadiusSettings) =>
-            data.enableDesktopRadius !== false,
+            data.layout !== "tiles" && data.enableDesktopRadius !== false,
         },
         {
           type: "switch",
           name: "enableMobileRadius",
           label: "Round corners on mobile",
           defaultValue: IMAGE_WITH_TEXT_DEFAULTS.enableMobileRadius,
+          condition: showsStorySettings,
         },
         {
           type: "range",
@@ -309,12 +340,13 @@ export const schema = createSchema({
           defaultValue: IMAGE_WITH_TEXT_DEFAULTS.mobileRadius,
           configs: RADIUS_RANGE,
           condition: (data: RadiusSettings) =>
-            data.enableMobileRadius !== false,
+            data.layout !== "tiles" && data.enableMobileRadius !== false,
         },
       ],
     },
   ],
   presets: {
+    layout: "tiles",
     width: IMAGE_WITH_TEXT_DEFAULTS.width,
     verticalPadding: IMAGE_WITH_TEXT_DEFAULTS.verticalPadding,
     enableDesktopRadius: IMAGE_WITH_TEXT_DEFAULTS.enableDesktopRadius,
@@ -322,7 +354,7 @@ export const schema = createSchema({
     enableMobileRadius: IMAGE_WITH_TEXT_DEFAULTS.enableMobileRadius,
     mobileRadius: IMAGE_WITH_TEXT_DEFAULTS.mobileRadius,
     useStoryBlocks: true,
-    children: IMAGE_WITH_TEXT_STORY_PRESETS,
+    children: [...PROMOTIONS_TILE_PRESETS, ...IMAGE_WITH_TEXT_STORY_PRESETS],
   },
 });
 

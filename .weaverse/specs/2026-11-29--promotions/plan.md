@@ -24,3 +24,11 @@ Browser and Studio acceptance and repository-wide script checks are handled by t
 - `tests/fixtures/weaverse-server.mjs`
 - `tests/promotions-tiles.test.ts`
 - `.weaverse/specs/2026-11-29--promotions/`
+
+## Unified Promotion follow-up
+
+- Reuse the existing client and shared server registrations for `image-with-text` and `promotions-tiles`. Set the legacy Tiles schema to `enabled: false` without removing it from either registry.
+- Use a Story-compatible layout default and explicitly select Tiles for the new shared preset. Filter by authored child type without changing saved IDs, order, data, or CSS.
+- Restore per-Story nested values only in synthetic SDK Section Preview. Keep the SDK-generated IDs and verify exact copy, images, and CTAs.
+- Verify both renderers, the legacy shapes, and Add section/editing in Studio. Save and reopen only if a dedicated authorized test page is reachable.
+- Follow-up files: `src/sections/image-with-text/{index.tsx,schema.ts,preview.ts}`, `src/sections/promotions-tiles/schema.ts`, `tests/{image-with-text,promotions-tiles}.test.ts`, `tests/fixtures/weaverse-server.mjs`, and this spec.
