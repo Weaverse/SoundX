@@ -17,3 +17,9 @@
 - Extended the same saved-child guard to Image with Text · Split and Rich Text. Only an explicitly empty `children` array takes precedence over stale SDK references. Preset and legacy ID-only payloads retain their original rendering.
 - Using the installed SDK renderer and a disposable Chromium preview, confirmed that `children: []` rendered 5 stale Split blocks and 2 stale Rich Text blocks before the fix, and neither rendered a stale block afterward. Preset and legacy payloads still rendered the same 5 and 2 IDs, respectively.
 - Focused regression: 4 passed and 2 failed before the fix; 6 passed afterward. Formatting, lint, TypeScript/GraphQL, all 202 tests, and the production build passed. No live Studio changes were made.
+
+### PR #29 — Collection cards without Shopify colors
+
+- Removed the sample swatch fallback from Collection's Shopify-backed cards. The Studio-only missing-data cards are unchanged and no shared ProductCard code changed.
+- The real SDK renderer reproduced four failures for empty or absent colors in storefront and design mode; all seven focused regressions passed after the fix. Chromium confirmed zero swatch groups on both products without colors and no missing-data placeholder on the storefront. Selecting the fixture's Onyx variant still changed the selected swatch, image, price, and stock status.
+- Format, lint, TypeScript/GraphQL, all 209 tests, and the production build passed. Browser coverage used fixture data and Studio design mode, not a live Studio draft.

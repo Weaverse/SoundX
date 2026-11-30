@@ -15,11 +15,6 @@ export type CollectionData = NonNullable<
 >;
 type CollectionProduct = CollectionData["products"][number];
 
-const PREVIEW_SWATCHES = [
-  { label: "Light grey sample", color: "#D9D9D9", selected: true },
-  { label: "Dark grey sample", color: "#A5A2A7" },
-];
-
 const PRODUCT_EXAMPLE_IMAGES = [
   "/sections/collection/product-1.png",
   "/sections/collection/product-2.png",
@@ -109,7 +104,7 @@ function CollectionProductCard({
         price={price}
         compareAtPrice={variant?.compareAtPrice}
         rating={product.rating}
-        swatches={swatches?.length ? swatches : PREVIEW_SWATCHES}
+        swatches={swatches?.length ? swatches : undefined}
         onSwatchSelect={swatches?.length ? setColor : undefined}
         availabilityLabel={availabilityLabel}
         actions={ACTIONS.map(({ icon, label }) => (

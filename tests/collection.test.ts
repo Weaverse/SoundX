@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { WEAVERSE_COMPONENTS } from "../src/lib/weaverse/components";
 import { WeaversePage } from "../src/lib/weaverse/page";
 import Collection from "../src/sections/collection";
+import type { CollectionData } from "../src/sections/collection/products";
 
 function renderCollectionPage(data: WeaverseNextLoaderData) {
   return renderToStaticMarkup(
@@ -36,6 +37,132 @@ function renderedTabs(html: string) {
     ([button, label]) => [label, button.includes('aria-selected="true"')],
   );
 }
+
+type CollectionProduct = CollectionData["products"][number];
+type ProductFixture = Omit<CollectionProduct, "colors"> &
+  Partial<Pick<CollectionProduct, "colors">>;
+
+const SPEAKER = {
+  id: "gid://shopify/Product/1",
+  title: "Bookshelf Speaker",
+  vendor: "SoundX",
+  onlineStoreUrl: "/products/bookshelf-speaker",
+  availableForSale: true,
+  quantityAvailable: 12,
+  featuredImage: { url: "/speaker.png", altText: "Bookshelf Speaker" },
+  images: [],
+  formattedPrice: "$100.00",
+  rating: undefined,
+  sizes: undefined,
+} satisfies ProductFixture;
+
+function renderCollectionCards(
+  isDesignMode: boolean,
+  loaderData?: { title: string; products: ProductFixture[] },
+) {
+  let html = renderCollectionPage({
+    configs: { isDesignMode },
+    page: {
+      id: "collection-cards",
+      rootId: "cards",
+      items: [{ id: "cards", type: "collection", data: {}, loaderData }],
+    },
+  });
+  return html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+}
+
+for (let [mode, isDesignMode] of [
+  ["storefront", false],
+  ["Studio design", true],
+] as const) {
+  for (let [scenario, product] of [
+    ["empty colors", { ...SPEAKER, colors: [] }],
+    [
+      "absent colors",
+      { ...SPEAKER, id: "gid://shopify/Product/2", title: "Studio Headphones" },
+    ],
+  ] satisfies [string, ProductFixture][]) {
+    test(`Collection swatches omit samples for ${scenario} in ${mode}`, () => {
+      let [card] = renderCollectionCards(isDesignMode, {
+        title: "Audio",
+        products: [product],
+      });
+      assert.ok(card);
+      assert.ok(card.includes(`>${product.title}</`));
+      assert.equal(
+        /<ul\b|Light grey sample|Dark grey sample/.test(card),
+        false,
+        "Expected the card to have neither a swatch list nor sample labels",
+      );
+    });
+  }
+
+  test(`Collection swatches render the initial color variant in ${mode}`, () => {
+    let product: CollectionProduct = {
+      ...SPEAKER,
+      colors: [
+        {
+          label: "Walnut",
+          color: "#594032",
+          swatchImage: undefined,
+          variant: {
+            id: "gid://shopify/ProductVariant/1",
+            image: { url: "/speaker-walnut.png", altText: "Walnut speaker" },
+            gallery: [],
+            selectedOptions: [{ name: "Color", value: "Walnut" }],
+            availableForSale: false,
+            quantityAvailable: 0,
+            price: "$120.00",
+            compareAtPrice: "$140.00",
+          },
+        },
+        {
+          label: "Black",
+          color: "#111111",
+          swatchImage: undefined,
+          variant: {
+            id: "gid://shopify/ProductVariant/2",
+            image: { url: "/speaker-black.png", altText: "Black speaker" },
+            gallery: [],
+            selectedOptions: [{ name: "Color", value: "Black" }],
+            availableForSale: true,
+            quantityAvailable: 12,
+            price: "$100.00",
+            compareAtPrice: undefined,
+          },
+        },
+      ],
+    };
+    let [card] = renderCollectionCards(isDesignMode, {
+      title: "Audio",
+      products: [product],
+    });
+    assert.ok(card);
+    assert.match(
+      card,
+      /<button[^>]*aria-label="Walnut"[^>]*aria-pressed="true"/,
+    );
+    assert.match(
+      card,
+      /<button[^>]*aria-label="Black"[^>]*aria-pressed="false"/,
+    );
+    assert.match(card, /<img[^>]*src="\/speaker-walnut\.png"/);
+    assert.match(card, /<span>\$120\.00<\/span>/);
+    assert.match(card, /<del[^>]*>\$140\.00<\/del>/);
+    assert.match(card, /<p[^>]*>Out of stock<\/p>/);
+    assert.doesNotMatch(card, /Light grey sample|Dark grey sample/);
+  });
+}
+
+test("Collection swatches keep missing-data cards exclusive to Studio design", () => {
+  assert.deepEqual(renderCollectionCards(false), []);
+  let cards = renderCollectionCards(true);
+  assert.equal(cards.length, 2);
+  for (let card of cards) {
+    assert.match(card, />Apple Lightning Earpods</);
+    assert.doesNotMatch(card, /<ul\b|Light grey sample|Dark grey sample/);
+  }
+});
 
 test("Collection preserves Studio identity and renders merchant-authored banner content", () => {
   let image = {
