@@ -132,6 +132,7 @@ export default function ContentGrid({
   ...rest
 }: ContentGridProps) {
   let instance = useItemInstance();
+  let savedChildren = instance?.getSnapShot().children;
   let { tag: BannerHeading, typography: bannerTypography } = resolveHeading(
     bannerHeadingLevel,
     "h3",
@@ -139,8 +140,10 @@ export default function ContentGrid({
   );
   let headingBlock: ReactNode;
   let linkBlock: ReactNode;
+  let renderedChildren =
+    Array.isArray(savedChildren) && !savedChildren.length ? null : children;
   let tiles = instance
-    ? Children.map(children, (child) => {
+    ? Children.map(renderedChildren, (child) => {
         // SDK item references carry the ID of the live item they render.
         if (!isValidElement<{ id?: string }>(child) || !child.props.id) {
           return null;
@@ -160,7 +163,7 @@ export default function ContentGrid({
             return null;
         }
       })
-    : children;
+    : renderedChildren;
   let duration =
     typeof animationDuration === "number" && Number.isFinite(animationDuration)
       ? Math.max(200, Math.min(1000, animationDuration))

@@ -140,7 +140,7 @@ test("SDK Section Preview renders eight ordered Contact Form blocks with native 
   assert.doesNotMatch(form, /<h2\b|<p\b/);
   assert.match(
     form,
-    /<button[^>]*disabled=""[^>]*type="submit"[^>]*>Submit<\/button>$/,
+    /<button[^>]*disabled=""[^>]*type="submit"[^>]*>Submit<\/button><button type="submit" hidden="" disabled=""><\/button>$/,
   );
   assert.deepEqual(
     [...html.matchAll(/data-wv-id="([^"]+)"/g)]
@@ -388,7 +388,7 @@ test("Saved content and field switches are independent, including explicit blank
     ),
   );
   assert.equal(controlAttributes(html).length, 5);
-  assert.doesNotMatch(html, /<h2\b|<p\b|<button\b/);
+  assert.doesNotMatch(html, /<h2\b|<p\b|<button[^>]*data-wv-id/);
 
   let contentMode = renderToStaticMarkup(
     savedForm(
@@ -398,7 +398,7 @@ test("Saved content and field switches are independent, including explicit blank
   );
   assert.equal(controlAttributes(contentMode).length, 6);
   assert.match(contentMode, /<h2[^>]*>CONTACT US<\/h2>/);
-  assert.doesNotMatch(contentMode, /<button\b/);
+  assert.doesNotMatch(contentMode, /<button[^>]*data-wv-id/);
 });
 
 test("Explicitly empty child links override stale IDs and can reopen as legacy ID-only links", () => {
@@ -408,7 +408,7 @@ test("Explicitly empty child links override stale IDs and can reopen as legacy I
     savedForm(presetSettings, presetBlocks, id, { children: [], childIds }),
   );
   assert.deepEqual(controlAttributes(deleted), []);
-  assert.doesNotMatch(deleted, /<h2\b|<p\b|<button\b/);
+  assert.doesNotMatch(deleted, /<h2\b|<p\b|<button[^>]*data-wv-id/);
 
   let reopened = renderToStaticMarkup(
     savedForm(presetSettings, presetBlocks, id, { childIds }),
@@ -500,7 +500,7 @@ test("Form only suppresses saved media and preserves ordered fields and Studio I
   assert.match(formOnly, /data-wv-id="block-6"[^>]*data-field-type="textarea"/);
   assert.match(
     formOnly,
-    /<button[^>]*data-wv-id="block-7"[^>]*>Submit<\/button><\/form>/,
+    /<button[^>]*data-wv-id="block-7"[^>]*>Submit<\/button><button type="submit" hidden="" disabled=""><\/button><\/form>/,
   );
   assert.doesNotMatch(formOnly, /data-wv-id="ignored"/);
 });
@@ -514,7 +514,10 @@ test("Direct React legacy callers can append known field elements", () => {
     ),
   );
   assert.deepEqual(controlAttributes(html), [["reference", "text", "", false]]);
-  assert.match(html, />Send<\/button><\/form>/);
+  assert.match(
+    html,
+    />Send<\/button><button type="submit" hidden="" disabled=""><\/button><\/form>/,
+  );
 });
 
 test("Explicit Contact Form widths size the card even without an image", () => {
@@ -623,4 +626,23 @@ test("Contact Form clips a manual radius and styles the section, form, and image
     /<div class="bg-background overflow-hidden [^"]*" style="border-radius:16px"/,
   );
   assert.doesNotMatch(cleared, /background-color:/);
+});
+
+test("Email-only SSR keeps a disabled default submitter when Submit is absent or blank", () => {
+  let email = presetFields.find(({ data }) => data.name === "email");
+  let submit = presetBlocks.find(
+    ({ type }) => type === CONTACT_FORM_BLOCK_TYPES.submit,
+  );
+  assert.ok(email && submit);
+  for (let fields of [[email], [email, { ...submit, data: { label: "" } }]]) {
+    let html = renderToStaticMarkup(savedForm(presetSettings, fields));
+    let form = html.match(
+      /<form[^>]*method="post"[^>]*>([\s\S]*?)<\/form>/,
+    )?.[1];
+    assert.ok(form);
+    assert.match(form, /<input[^>]*type="email"/);
+    assert.deepEqual(form.match(/<button[^>]*>/g), [
+      '<button type="submit" hidden="" disabled="">',
+    ]);
+  }
 });

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { tryParseUrl } from "@/lib/url";
 import type { WeaverseNextComponentLoaderArgs } from "@weaverse/hydrogen/next/server";
 import { readArticleItem } from "@/lib/storefront/shopify/articles";
 
@@ -8,7 +9,7 @@ export function parseArticleUrl(value: unknown) {
   let input = value.trim();
   if (!input.startsWith("/") && !/^https?:\/\//i.test(input)) return null;
   if (input.startsWith("//") || input.includes("\\")) return null;
-  let url = URL.parse(input, "https://article-path.invalid");
+  let url = tryParseUrl(input, "https://article-path.invalid");
   let match = url?.pathname.match(
     /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?blogs\/([^/]+)\/([^/]+)\/?$/i,
   );

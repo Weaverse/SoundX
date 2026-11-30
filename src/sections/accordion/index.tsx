@@ -4,6 +4,7 @@ import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
 import { Children, isValidElement, type ReactNode, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useChildSnapshots } from "@/sections/use-child-snapshots";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -30,7 +31,6 @@ export default function Accordion({
   openFirst = true,
   image = ACCORDION_IMAGE,
   imagePosition = "center center",
-  useContentBlocks,
   children,
   className,
   ...rest
@@ -43,22 +43,32 @@ export default function Accordion({
   useContentBlocks?: boolean;
   children?: ReactNode;
 }) {
-  let savedChildren = useItemInstance()?.data.children;
+  let instance = useItemInstance();
+  let savedChildren = instance?.getSnapShot().children;
+  let snapshots = useChildSnapshots(instance);
   let rows =
-    useContentBlocks === true &&
-    Array.isArray(savedChildren) &&
-    savedChildren.length === 0
+    Array.isArray(savedChildren) && savedChildren.length === 0
       ? null
       : children;
   let [selection, setSelection] = useState<{
     openFirst: boolean;
     id?: string | null;
   }>({ openFirst });
-  let ids = Children.toArray(rows).flatMap((child) =>
-    isValidElement<{ id?: string }>(child) && child.props.id
-      ? [child.props.id]
-      : [],
+  let validIds = new Set(
+    snapshots.flatMap((row) =>
+      row.type === "accordion-item" &&
+      !row.__hidden &&
+      !row.deleted &&
+      !row.deletedAt
+        ? [row.id]
+        : [],
+    ),
   );
+  let ids = Children.toArray(rows).flatMap((child) => {
+    if (!isValidElement<WeaverseElementProps>(child)) return [];
+    let id = child.props.id ?? child.props["data-wv-id"];
+    return id && (!instance || validIds.has(id)) ? [id] : [];
+  });
   if (
     selection.openFirst !== openFirst ||
     (selection.id && !ids.includes(selection.id))

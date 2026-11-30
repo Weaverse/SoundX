@@ -343,10 +343,13 @@ export const comparisonRowSchema = createSchema({
           },
         },
         {
-          type: "text",
+          type: "select",
           name: "namespace",
           label: "Metafield namespace",
           defaultValue: "info",
+          helpText:
+            "Only info is supported. If this row has a different saved namespace, select info and a supported key to use a product metafield.",
+          configs: { options: [{ label: "info", value: "info" }] },
           condition: (data: { source?: string }) =>
             data.source === undefined || data.source === "metafield",
         },
@@ -355,6 +358,8 @@ export const comparisonRowSchema = createSchema({
           name: "key",
           label: "Metafield key",
           defaultValue: "driver",
+          helpText:
+            "If the saved key is not listed, select a supported key to show a product value.",
           configs: {
             options: [
               { label: "Driver", value: "driver" },

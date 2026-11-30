@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { mock } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { FeaturedProductShopNow } from "../../src/sections/featured-product/blocks.tsx";
+import { FeaturedProductSpecifications } from "../../src/sections/featured-product/specifications.tsx";
 
 function page(nodes, endCursor = null, hasNextPage = false) {
   return {
@@ -55,7 +59,7 @@ mock.module("../../src/lib/storefront/reviews/judge-me.ts", () => ({
 }));
 mock.module("../../src/lib/storefront/shopify/client.ts", () => ({
   createShopifyReadClient: () => ({
-    graphql: async (_query, { variables }) => {
+    graphql: async (query, { variables }) => {
       calls.push(variables);
       if (variables.groupId) {
         if (failure === "transport") throw new Error("mock transport failure");
@@ -77,6 +81,7 @@ mock.module("../../src/lib/storefront/shopify/client.ts", () => ({
             : page([power]);
         return { data: { product: { specifications } } };
       }
+      assert.match(query, /onlineStoreUrl/);
       let { handle } = variables;
       let specifications = null;
       if (handle === "speaker") {
@@ -107,6 +112,13 @@ mock.module("../../src/lib/storefront/shopify/client.ts", () => ({
             id: handle,
             handle,
             title: handle,
+            onlineStoreUrl: {
+              speaker: "https://shop.example.com/products/speaker",
+              headphones: "javascript:alert(1)",
+              malformed: "https://[",
+              relative: "/different",
+              protocolRelative: "//shop.example.com/products/hidden",
+            }[handle],
             featuredImage: null,
             images: { nodes: [] },
             priceRange: {
@@ -131,6 +143,18 @@ let load = (handle) =>
   });
 
 let speaker = await load(" speaker ");
+assert.equal(speaker.href, "https://shop.example.com/products/speaker");
+let cta = (product) =>
+  renderToStaticMarkup(
+    createElement(FeaturedProductSpecifications, {
+      product,
+      shopNow: createElement(FeaturedProductShopNow, { label: "Shop Now" }),
+    }),
+  );
+assert.match(
+  cta(speaker),
+  /href="https:\/\/shop\.example\.com\/products\/speaker"[^>]*>Shop Now<\/a>/,
+);
 assert.deepEqual(speaker.specifications, [
   {
     id: "audio",
@@ -151,7 +175,18 @@ assert.deepEqual(calls, [
   { handle: "speaker", after: "group-next" },
   { groupId: "audio", after: "item-next" },
 ]);
-assert.equal((await load("headphones")).specifications[0].title, "Fit");
+let headphones = await load("headphones");
+assert.equal(headphones.specifications[0].title, "Fit");
+assert.equal(headphones.href, undefined);
+assert.doesNotMatch(cta(headphones), /<a[^>]*>Shop Now<\/a>/);
+for (let handle of [
+  "malformed",
+  "relative",
+  "protocolRelative",
+  "space handle",
+]) {
+  assert.equal((await load(handle)).href, undefined);
+}
 assert.deepEqual((await load("missing")).specifications, []);
 
 let warnings = [];
@@ -164,7 +199,7 @@ for (failure of [
 ]) {
   let result = await load("speaker");
   assert.equal(result.title, "speaker");
-  assert.equal(result.href, "/products/speaker");
+  assert.equal(result.href, speaker.href);
   assert.deepEqual(result.specifications, []);
 }
 assert.equal(warnings.length, 4);

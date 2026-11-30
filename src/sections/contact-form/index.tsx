@@ -279,6 +279,8 @@ export default function ContactForm({
                     <ContactFormSubmit label={submitLabel} />
                   )}
                 </SUBMIT_READY.Provider>
+                {/* Blocks can omit their button. Keep Enter inert when there is no submitter. */}
+                <button type="submit" hidden disabled />
               </form>
             </div>
           </div>

@@ -23,12 +23,13 @@ export function VideoContent({
   className,
   ...rest
 }: WeaverseElementProps & { children?: ReactNode }) {
+  let savedChildren = useItemInstance()?.getSnapShot().children;
   return (
     <div
       {...elementAttributes(rest)}
       className={cn("soundx-video-content flex w-full flex-col", className)}
     >
-      {children}
+      {Array.isArray(savedChildren) && !savedChildren.length ? null : children}
     </div>
   );
 }

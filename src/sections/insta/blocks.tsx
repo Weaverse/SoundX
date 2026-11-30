@@ -1,4 +1,8 @@
-import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
+import {
+  useItemInstance,
+  useTranslation,
+  type WeaverseImage,
+} from "@weaverse/hydrogen/next";
 import Image from "next/image";
 import Link from "next/link";
 import type { Ref } from "react";
@@ -119,21 +123,32 @@ export function InstaItem({
   ref?: Ref<HTMLAnchorElement | HTMLDivElement>;
 }) {
   let editable = useInstaEditor();
+  let { t } = useTranslation();
   let src = image?.url?.trim();
   if (!src && !editable) return null;
 
   let href = src && url?.trim();
   let handle = credit?.trim();
+  let imageAlt = href
+    ? alt?.trim() || image?.altText?.trim() || ""
+    : (alt ?? image?.altText ?? "");
   let attributes = elementAttributes(rest);
   let classes = cn(
     "soundx-insta-tile relative overflow-hidden rounded-md bg-surface-subtle",
     className,
   );
+  let translatedName = t("insta.openPost").trim();
+  let linkName =
+    imageAlt || handle
+      ? undefined
+      : translatedName && translatedName !== "insta.openPost"
+        ? translatedName
+        : STATIC_CONTENT.insta.openPost;
   let content = src ? (
     <>
       <Image
         src={src}
-        alt={alt ?? image?.altText ?? ""}
+        alt={imageAlt}
         fill
         unoptimized={!src.startsWith("/")}
         loading="eager"
@@ -157,6 +172,7 @@ export function InstaItem({
       ref={ref as Ref<HTMLAnchorElement>}
       href={href}
       prefetch={false}
+      aria-label={attributes["aria-label"] || linkName}
       className={classes}
     >
       {content}

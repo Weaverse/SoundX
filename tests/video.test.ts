@@ -25,17 +25,30 @@ test("Video preserves Studio identity and renders the selected layout and media"
     buttonUrl: "/collections/new-arrivals",
   };
   let fullWidth = renderToStaticMarkup(
-    createElement(Video, { ...props, layout: "full-width" }),
+    createElement(TranslationProvider, {
+      staticContent: {},
+      // biome-ignore lint/correctness/noChildrenProp: TranslationProvider requires children in its props.
+      children: createElement(Video, { ...props, layout: "full-width" }),
+    }),
   );
   assert.match(fullWidth, /data-wv-id="video-section"/);
   assert.match(fullWidth, /data-video-layout="full-width"/);
   assert.match(fullWidth, />New in</);
   assert.match(fullWidth, /<video[^>]*background\.mp4/);
-  assert.doesNotMatch(fullWidth, /<button/);
+  assert.match(
+    fullWidth,
+    /<button[^>]*aria-controls="[^"]+"[^>]*>Play video<\/button>/,
+  );
   assert.match(fullWidth, /href="\/collections\/new-arrivals"/);
   assert.doesNotMatch(fullWidth, /dataContext/);
 
-  let contained = renderToStaticMarkup(createElement(Video, props));
+  let contained = renderToStaticMarkup(
+    createElement(TranslationProvider, {
+      staticContent: {},
+      // biome-ignore lint/correctness/noChildrenProp: TranslationProvider requires children in its props.
+      children: createElement(Video, props),
+    }),
+  );
   assert.match(contained, /data-video-layout="contained"/);
   assert.doesNotMatch(contained, />New in</);
 });
@@ -319,6 +332,25 @@ test("Saved nested Video still renders and stays empty when its old blocks are r
     ...(content.children ?? []).map(({ id }) => id),
   ]);
   assert.match(nested, />Music on the Go</);
+  let legacyContent = {
+    ...content,
+    childIds: content.children?.map(({ id }) => id),
+  };
+  data.page.items = data.page.items.map((entry) =>
+    entry === content ? legacyContent : entry,
+  );
+  legacyContent.children = undefined;
+  assert.deepEqual(
+    renderedVideoBlocks(renderSavedVideo(data, true)),
+    renderedVideoBlocks(nested),
+  );
+  legacyContent.children = [];
+  assert.deepEqual(renderedVideoBlocks(renderSavedVideo(data, true)), [
+    content.id,
+  ]);
+  data.page.items = data.page.items.map((entry) =>
+    entry === legacyContent ? content : entry,
+  );
   let originalItems = data.page.items;
   let leaves = content.children;
   for (let state of [

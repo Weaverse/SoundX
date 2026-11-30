@@ -1,5 +1,6 @@
 export const STATIC_CONTENT = {
   insta: {
+    openPost: "Open Instagram post",
     gallery: "Customer photos",
     emptyImage: "Add a photo",
     pause: "Pause",
@@ -15,6 +16,7 @@ export const STATIC_CONTENT = {
       "Enter an address in the Map section settings to show the map and enable directions.",
     newTab: "(opens in a new tab)",
   },
+  video: { pause: "Pause video", play: "Play video" },
   scrollingText: {
     track: "Scrolling text",
     pause: "Pause",

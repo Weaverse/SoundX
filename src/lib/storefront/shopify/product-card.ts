@@ -1,6 +1,7 @@
 import "server-only";
 
 import { formatMoney } from "@shopify/hydrogen";
+import { tryParseUrl } from "@/lib/url";
 import type { readCollectionProducts } from "./collections";
 
 type CollectionProduct = NonNullable<
@@ -22,7 +23,7 @@ function readFinishImages(
 ) {
   let suffix = `-${imageFinishKey(label)}-angle-`;
   return images.filter(({ url }) => {
-    let filename = URL.parse(url)?.pathname.split("/").at(-1) ?? "";
+    let filename = tryParseUrl(url)?.pathname.split("/").at(-1) ?? "";
     let index = filename.toLowerCase().lastIndexOf(suffix);
     return (
       index >= 0 &&

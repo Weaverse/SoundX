@@ -12,10 +12,12 @@ import {
 function renderAccordion({
   openFirst,
   imagePosition,
+  hideFirst,
   imageUrl = "/sections/accordion/headphones.png",
 }: {
   openFirst?: boolean;
   imagePosition?: string;
+  hideFirst?: boolean;
   imageUrl?: string;
 } = {}) {
   let page = createElement(WeaversePage, {
@@ -48,6 +50,7 @@ function renderAccordion({
             type: "accordion-item",
             data: {
               heading: "Keeps you in control",
+              __hidden: hideFirst,
               buttonUrl: "/collections/headphones",
             },
           },
@@ -103,4 +106,10 @@ test("Accordion applies the authored position to the image", () => {
   let html = renderAccordion({ imagePosition: "bottom right" });
 
   assert.match(html, /<img[^>]*object-position:bottom right/);
+});
+
+test("Accordion opens the next visible row when the first reference is hidden", () => {
+  let html = renderAccordion({ hideFirst: true });
+  assert.doesNotMatch(html, /data-wv-id="controls"/);
+  assert.match(html, /data-wv-id="durable"[^>]*>.*?aria-expanded="true"/);
 });

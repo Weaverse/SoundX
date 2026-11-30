@@ -1,6 +1,10 @@
 "use client";
 
-import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
+import {
+  useItemInstance,
+  useTranslation,
+  type WeaverseImage,
+} from "@weaverse/hydrogen/next";
 import {
   Children,
   createContext,
@@ -8,7 +12,12 @@ import {
   type ReactNode,
   type Ref,
   useContext,
+  useEffect,
+  useId,
+  useState,
 } from "react";
+import { Button } from "@/components/ui/button";
+import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import { cn } from "@/lib/cn";
 import { resolveHeading } from "@/sections/heading-level";
 import { SectionAction } from "@/sections/section-action";
@@ -160,6 +169,66 @@ export function ImageBannerSecondary(props: ActionBlockProps) {
   return <ImageBannerAction {...props} primary={false} />;
 }
 
+function ImageBannerMarquee({ text }: { text: string }) {
+  let trackId = useId();
+  let { t } = useTranslation();
+  function label(
+    name: "play" | "pause" | "playDescription" | "pauseDescription",
+  ) {
+    let key = `scrollingText.${name}`;
+    let value = t(key).trim();
+    return value && value !== key ? value : STATIC_CONTENT.scrollingText[name];
+  }
+  let [reducedMotion, setReducedMotion] = useState(false);
+  let [manualPlayback, setManualPlayback] = useState<boolean | null>(null);
+  let playing = manualPlayback ?? !reducedMotion;
+
+  useEffect(() => {
+    let preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function syncPreference() {
+      setReducedMotion(preference.matches);
+    }
+
+    syncPreference();
+    preference.addEventListener("change", syncPreference);
+    return () => preference.removeEventListener("change", syncPreference);
+  }, []);
+
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[19px] overflow-hidden py-3 md:bottom-[60px]">
+      <span className="sr-only">{text}</span>
+      <div
+        aria-hidden="true"
+        id={trackId}
+        data-playing={manualPlayback === null ? undefined : playing}
+        className="soundx-image-banner-track -ms-[554.5px] flex w-max whitespace-nowrap font-heading text-[72px]/[1.1] font-semibold [font-optical-sizing:none] md:-ms-[154px] md:text-[96px]/[1.1]"
+      >
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            className="flex min-w-[calc(100vw+554.5px)] shrink-0 justify-around gap-[1em] pr-[1em] md:min-w-[calc(100vw+154px)]"
+          >
+            <span>{text}</span>
+            <span>{text}</span>
+          </div>
+        ))}
+      </div>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="pointer-events-auto absolute end-5 bottom-2 z-10 md:end-8"
+        aria-controls={trackId}
+        aria-label={
+          playing ? label("pauseDescription") : label("playDescription")
+        }
+        onClick={() => setManualPlayback(!playing)}
+      >
+        {playing ? label("pause") : label("play")}
+      </Button>
+    </div>
+  );
+}
+
 type ImageBannerProps = WeaverseElementProps & {
   children?: ReactNode;
   ref?: Ref<HTMLElement>;
@@ -212,10 +281,11 @@ export default function ImageBanner({
   ...rest
 }: ImageBannerProps) {
   let instance = useItemInstance();
+  let savedChildren = instance?.getSnapShot().children;
   let centered = layout === "centered";
   let blockMode = useContentBlocks === true;
   let blocks = new Map<string, ReactNode>();
-  if (blockMode) {
+  if (blockMode && !(Array.isArray(savedChildren) && !savedChildren.length)) {
     // ItemInstance references expose the id; each leaf receives its resolved settings.
     Children.forEach(children, (child) => {
       if (!isValidElement<{ id?: string }>(child) || !child.props.id) return;
@@ -341,6 +411,7 @@ export default function ImageBanner({
           <div
             className={cn(
               "relative z-10 flex w-full flex-col items-center gap-8 text-center",
+              marqueeText && "soundx-image-banner-content-with-marquee",
               contentWidthClass,
             )}
           >
@@ -358,25 +429,7 @@ export default function ImageBanner({
               </div>
             )}
           </div>
-          {marqueeText && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-[19px] overflow-hidden py-3 md:bottom-[60px]">
-              <span className="sr-only">{marqueeText}</span>
-              <div
-                aria-hidden="true"
-                className="soundx-image-banner-track -ms-[554.5px] flex w-max whitespace-nowrap font-heading text-[72px]/[1.1] font-semibold [font-optical-sizing:none] md:-ms-[154px] md:text-[96px]/[1.1]"
-              >
-                {[0, 1].map((copy) => (
-                  <div
-                    key={copy}
-                    className="flex min-w-[calc(100vw+554.5px)] shrink-0 justify-around gap-[1em] pr-[1em] md:min-w-[calc(100vw+154px)]"
-                  >
-                    <span>{marqueeText}</span>
-                    <span>{marqueeText}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {marqueeText && <ImageBannerMarquee text={marqueeText} />}
         </>
       ) : (
         <div

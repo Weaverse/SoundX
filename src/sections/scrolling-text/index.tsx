@@ -98,12 +98,15 @@ export default function ScrollingText({
   ...rest
 }: ScrollingTextProps) {
   let instance = useItemInstance();
+  let savedChildren = instance?.getSnapShot().children;
   let editable = useScrollingTextEditor();
   let iconLayout = layout === "m3";
   let expectedType = iconLayout
     ? SCROLLING_TEXT_TYPES.iconItem
     : SCROLLING_TEXT_TYPES.phrase;
-  let blocks = Children.toArray(children).filter((child) => {
+  let blocks = Children.toArray(
+    Array.isArray(savedChildren) && !savedChildren.length ? null : children,
+  ).filter((child) => {
     if (!isValidElement<{ id?: string }>(child)) return false;
     let id = child.props.id;
     return instance

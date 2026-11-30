@@ -142,3 +142,21 @@ test("Insta hides cleared photos and blank links on storefront and keeps editor 
     [section.id, heading.id, second.id],
   );
 });
+
+test("Insta names an otherwise unlabeled link while retaining decorative alt when unlinked", async () => {
+  let { data, blocks } = await preview();
+  let tile = blocks[2];
+  tile.data = {
+    image: { url: "/photo.jpg", altText: "Listener wearing headphones" },
+    alt: " ",
+    credit: " ",
+    url: "https://www.instagram.com/p/example/",
+  };
+  assert.match(render(data), /alt="Listener wearing headphones"/);
+  tile.data = { ...tile.data, image: { url: "/photo.jpg" } };
+  assert.match(render(data), /aria-label="Open Instagram post"/);
+  tile.data = { ...tile.data, url: "", alt: "" };
+  let html = render(data);
+  assert.doesNotMatch(html, /aria-label="Open Instagram post"/);
+  assert.match(html, /alt=""[^>]*src="[^"]*%2Fphoto\.jpg/);
+});

@@ -626,3 +626,27 @@ test("Featured Product keeps Pearl images even when its warranty variant points 
     [pearl, pearlSide],
   );
 });
+
+test("Featured Product falls back from unmatched finishes to shared and catalog images in order", () => {
+  let shared = { url: "https://cdn.shopify.com/shared.webp" };
+  let featured = { url: "https://cdn.shopify.com/featured.webp" };
+  let catalog = [{ url: "/catalog-front.jpg" }, { url: "/catalog-side.jpg" }];
+  let makeVariant = (value: string, image?: { url: string }) => ({
+    selectedOptions: [{ name: "Finish", value }],
+    image,
+  });
+  let pearl = makeVariant("Pearl", shared);
+  let onyx = makeVariant("Onyx", shared);
+  let moss = makeVariant("Moss");
+  let variants = [pearl, onyx, moss];
+  for (let variant of [pearl, onyx]) {
+    assert.deepEqual(getVariantGallery(catalog, variants, variant, featured), [
+      shared,
+    ]);
+  }
+  assert.deepEqual(getVariantGallery(catalog, variants, moss, featured), [
+    featured,
+  ]);
+  assert.deepEqual(getVariantGallery(catalog, variants, moss), catalog);
+  assert.deepEqual(getVariantGallery([{ url: " " }], variants, moss), []);
+});

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import type { WeaverseNextLoaderData } from "@weaverse/hydrogen/next";
 import { createWeaverseNextServerClient } from "@weaverse/hydrogen/next/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { createElement } from "react";
+import { type ComponentProps, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { WEAVERSE_COMPONENTS } from "../src/lib/weaverse/components";
 import { WeaversePage } from "../src/lib/weaverse/page";
@@ -577,4 +577,56 @@ test("Comparison titles link to products in both layouts without View buttons", 
     assert.match(html, /aria-label="Black" aria-pressed="true"/);
     assert.match(html, /src="\/black.png"/);
   }
+});
+
+test("Comparison preserves an unsupported saved namespace and key during exact lookup", () => {
+  let rows: ComponentProps<typeof COMPARISON_CONTEXT.Provider>["value"] = {
+    cards: true,
+    productIds: ["legacy-product"],
+    rows: [
+      {
+        id: "legacy-namespace",
+        label: "Old namespace",
+        source: "metafield",
+        namespace: "custom",
+        key: "driver",
+      },
+      {
+        id: "legacy-key",
+        label: "Old key",
+        source: "metafield",
+        namespace: "info",
+        key: "unsupported",
+      },
+    ],
+  };
+  let html = renderToStaticMarkup(
+    createElement(COMPARISON_CONTEXT.Provider, {
+      value: rows,
+      // biome-ignore lint/correctness/noChildrenProp: Provider children are supplied through createElement in this non-JSX test.
+      children: createElement(ComparisonProduct, {
+        "data-wv-id": "legacy-product",
+        loaderData: {
+          id: "legacy",
+          handle: "legacy",
+          title: "Saved product",
+          href: "/products/legacy",
+          image: null,
+          price: "$100",
+          colors: [],
+          metafields: [
+            {
+              namespace: "info",
+              key: "driver",
+              type: "single_line_text_field",
+              value: "Wrong namespace",
+            },
+          ],
+        },
+      }),
+    }),
+  );
+  assert.doesNotMatch(html, /Wrong namespace/);
+  assert.match(html, /Old namespace<\/dt><dd[^>]*>—<\/dd>/);
+  assert.match(html, /Old key<\/dt><dd[^>]*>—<\/dd>/);
 });

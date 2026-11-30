@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ui/product-card";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
+import { storefrontImageUrl } from "@/lib/storefront/image";
 import type { loadCollection } from "./loader";
 
 export type CollectionData = NonNullable<
@@ -29,16 +30,6 @@ const ACTIONS = [
   { icon: "eye", label: STATIC_CONTENT.collection.quickView },
   { icon: "layout-columns", label: STATIC_CONTENT.collection.compare },
 ] as const;
-
-function collectionImageUrl(src: string, width = 720) {
-  let url = URL.parse(src);
-  if (!url || !/(^|\.)(cdn\.shopify\.com|mock\.shop)$/.test(url.hostname)) {
-    return src;
-  }
-
-  url.searchParams.set("width", String(width));
-  return url.href;
-}
 
 function CollectionProductCard({
   product,
@@ -63,7 +54,7 @@ function CollectionProductCard({
     ).values(),
   ].slice(0, 3);
   let [mainImage, hoverImage] = gallery.map(({ url, altText }) => ({
-    src: collectionImageUrl(url),
+    src: storefrontImageUrl(url, 720),
     alt: altText || product.title,
     unoptimized: true,
   }));
@@ -86,7 +77,7 @@ function CollectionProductCard({
       return {
         label,
         color,
-        image: sampleImage ? collectionImageUrl(sampleImage, 80) : undefined,
+        image: sampleImage ? storefrontImageUrl(sampleImage, 80) : undefined,
         selected: label === selectedColor?.label,
       };
     },
@@ -176,7 +167,7 @@ function CollectionProductCard({
                 className="relative aspect-square overflow-hidden rounded-md"
               >
                 <Image
-                  src={collectionImageUrl(url, 400)}
+                  src={storefrontImageUrl(url, 400)}
                   alt={altText || product.title}
                   fill
                   unoptimized

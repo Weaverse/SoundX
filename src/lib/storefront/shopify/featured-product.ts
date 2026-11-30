@@ -89,6 +89,7 @@ const FEATURED_PRODUCT_SPECIFICATIONS_QUERY = gql(
       id
       handle
       title
+      onlineStoreUrl
       featuredImage { url altText }
       images(first: 30) {
         nodes { url altText }

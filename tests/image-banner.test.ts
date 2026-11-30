@@ -150,7 +150,7 @@ test("Reopened Image Banners place edited blocks by role and retain hidden conte
     centered,
     /md:flex-wrap[^>]*><span[^>]*><a[^>]*bg-secondary-background [^>]*>Edited primary<\/a><\/span><span[^>]*><a[^>]*bg-primary-background [^>]*>Edited secondary<\/a>/,
   );
-  assert.doesNotMatch(centered, /inset-ring-secondary-border/);
+  assert.doesNotMatch(centered, /<a[^>]*inset-ring-secondary-border/);
   assert.doesNotMatch(centered, /Edited description/);
   assert.match(
     centered,
@@ -167,7 +167,15 @@ test("No-URL Image Banner CTAs present a disabled button only in Studio", async 
   for (let layout of ["bottom-split", "centered"]) {
     banner.data = { ...banner.data, layout };
     let shopper = render(data);
-    assert.doesNotMatch(shopper, /Shop Now|Shop Headphones|<button\b/);
+    assert.doesNotMatch(shopper, /Shop Now|Shop Headphones/);
+    if (layout === "centered") {
+      assert.match(
+        shopper,
+        /<button[^>]*aria-controls="[^"]+"[^>]*aria-label="Pause scrolling text"[^>]*>Pause<\/button>/,
+      );
+    } else {
+      assert.doesNotMatch(shopper, /<button\b/);
+    }
     let studio = render(data, { studio: true });
     assert.match(studio, /<button[^>]*disabled=""[^>]*>Shop Now<\/button>/);
     if (layout === "centered") {
