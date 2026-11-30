@@ -12,7 +12,7 @@
 }
 .soundx-featured-header p {
   max-width: 620px;
-  color: #666;
+  color: var(--color-text-muted);
 }
 .soundx-featured-gallery-frame {
   position: relative;
@@ -30,7 +30,7 @@
   aspect-ratio: 1;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: #f1eff1;
+  background: var(--color-surface-light);
   scroll-snap-align: start;
 }
 .soundx-featured-media img {
@@ -51,7 +51,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: white;
+  background: var(--color-background);
   box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
   transition:
     background-color 200ms ease,
@@ -81,7 +81,7 @@
 .soundx-featured-thumbnails button {
   flex: 0 0 80px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -100,7 +100,7 @@
   outline-offset: -3px;
 }
 .soundx-featured-thumbnails button[aria-current="true"] {
-  border-color: #aaa;
+  border-color: var(--color-text-subtle);
 }
 .soundx-featured-thumbnails img {
   aspect-ratio: 1;
@@ -108,13 +108,13 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 .soundx-featured-purchase,
 .soundx-featured-summary {
   margin-top: 20px;
   padding: 28px;
-  background: #f7f7f7;
+  background: var(--color-surface-subtle);
   border-radius: var(--radius-md);
 }
 .soundx-featured-purchase {
@@ -139,19 +139,23 @@
 }
 .soundx-featured-price del {
   margin-inline-start: 8px;
-  color: #666;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 .soundx-featured-stock {
   width: fit-content;
   padding: 5px 12px;
   border-radius: 999px;
-  background: #eceaea;
+  background: var(--color-surface-light);
   font-size: 14px;
 }
 .soundx-featured-stock[data-available="true"] {
-  color: #21642a;
-  background: #e4f2e5;
+  color: var(--color-success);
+  background: color-mix(
+    in srgb,
+    var(--color-success) 12%,
+    var(--color-background)
+  );
 }
 .soundx-featured-details {
   width: fit-content;
@@ -168,8 +172,8 @@
 .soundx-featured-option button {
   min-height: 44px;
   padding: 6px 16px;
-  border: 1px solid #ddd;
-  border-radius: 14px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-button);
   cursor: pointer;
   transition:
     background-color 240ms ease-out,
@@ -203,7 +207,7 @@
   display: grid;
   gap: 16px;
   padding-top: 24px;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--color-border-subtle);
 }
 .soundx-featured-buy .soundx-featured-bag {
   width: 100%;
@@ -228,7 +232,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #f4f4f6;
+  background: var(--color-surface-subtle);
 }
 .soundx-featured-summary > div {
   display: grid;
@@ -238,24 +242,28 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #1d6ab8;
+  color: var(--soundx-featured-group-heading-color, var(--color-information));
   font-size: 20px;
   margin-bottom: 12px;
 }
 .soundx-featured-group h3::after {
   content: "";
   flex: 1;
-  border-bottom: 1px solid #d7e5f1;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-information) 18%, var(--color-background));
 }
 .soundx-featured-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
   gap: 16px;
   padding-block: 12px;
-  border-bottom: 1px solid #eaeaea;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 .soundx-featured-row dt {
-  color: #666;
+  color: var(--color-text-subtle);
+}
+.soundx-featured-row dd {
+  color: var(--color-text-main);
 }
 .soundx-featured-note {
   display: flex;
@@ -312,13 +320,13 @@
 }
 
 .soundx-featured-option button[data-warranty][aria-pressed="true"] {
-  background: #f2f5f6;
+  background: var(--color-surface-subtle);
   box-shadow: inset 0 0 0 1px currentColor;
 }
 .soundx-featured-option button[data-swatch="true"] {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 .soundx-featured-option button[data-swatch="true"][aria-pressed="true"] {
   box-shadow: 0 0 0 1px currentColor;
@@ -329,7 +337,7 @@
 .soundx-featured-option button[data-swatch="true"] img {
   width: 100%;
   height: 100%;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   object-fit: contain;
 }
 .soundx-featured-buy .soundx-featured-quantity {
@@ -341,7 +349,7 @@
   height: 48px;
   padding: 0 8px;
   border-radius: 999px;
-  background: #f2f2f2;
+  background: var(--color-surface-light);
   box-shadow: none;
 }
 .soundx-featured-quantity input {
@@ -354,7 +362,7 @@
   outline-offset: 2px;
 }
 .soundx-featured-quantity button {
-  color: #666;
+  color: var(--color-text-muted);
   width: 32px;
   height: 32px;
   align-self: center;
@@ -371,16 +379,16 @@
   gap: 8px;
   font-size: 14px;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) {
   .soundx-featured-arrow:hover {
-    background: #f4f4f6;
+    background: var(--color-surface-subtle);
     box-shadow: 0 3px 10px rgb(0 0 0 / 16%);
     scale: 1.05;
   }
   .soundx-featured-option
     button:not(:disabled):is([data-warranty], [data-swatch="true"]):hover {
     border-color: currentColor;
-    background: #f2f5f6;
+    background: var(--color-surface-subtle);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -444,15 +452,15 @@
     color 240ms ease-out,
     scale 160ms ease-out;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) {
   .soundx-featured-option button:enabled:hover,
   .soundx-featured-thumbnails button:hover {
-    background-color: #eceef0;
-    border-color: #777;
+    background-color: var(--color-surface-subtle);
+    border-color: var(--color-text-muted);
   }
   .soundx-featured-quantity button:enabled:hover {
-    background-color: #dedfe1;
-    color: #222;
+    background-color: var(--color-border-subtle);
+    color: var(--color-text-main);
   }
   .soundx-featured-buy .soundx-featured-shop-pay:hover {
     background-color: #4c26d9;

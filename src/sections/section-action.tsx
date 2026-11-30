@@ -2,6 +2,7 @@
 
 import { useItemInstance } from "@weaverse/hydrogen/next";
 import Link from "next/link";
+import type { RefCallback } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -12,17 +13,28 @@ type SectionActionProps = Pick<
   href?: string;
   textLink?: boolean;
   showInactive?: boolean;
+  /** Keep a blank CTA visible in preview and selectable on the Studio canvas. */
+  editableInactive?: boolean;
+  attributes?: Record<string, string>;
+  actionRef?: RefCallback<HTMLAnchorElement | HTMLButtonElement>;
 };
 
 export function SectionAction({
   href,
   textLink,
   showInactive,
+  editableInactive,
+  attributes,
+  actionRef,
   children,
   className,
   ...buttonProps
 }: SectionActionProps) {
-  let studio = useItemInstance()?.weaverse.isDesignMode;
+  let weaverse = useItemInstance()?.weaverse;
+  let studio = weaverse?.isDesignMode;
+  let preview = editableInactive && weaverse?.isPreviewMode;
+  // Native disabled buttons swallow the click Studio uses to select an item.
+  let selectable = studio && editableInactive;
   let url = href?.trim();
 
   if (textLink) {
@@ -37,16 +49,26 @@ export function SectionAction({
 
   if (url) {
     return (
-      <Button href={url} className={className} {...buttonProps}>
+      <Button
+        {...attributes}
+        href={url}
+        className={className}
+        ref={actionRef}
+        {...buttonProps}
+      >
         {children}
       </Button>
     );
   }
 
-  return studio || showInactive ? (
+  return studio || preview || showInactive ? (
     <Button
-      disabled
-      className={cn(className, studio && "disabled:opacity-100")}
+      {...attributes}
+      disabled={!selectable}
+      aria-disabled={selectable || undefined}
+      tabIndex={selectable ? -1 : undefined}
+      className={cn(className, (studio || preview) && "disabled:opacity-100")}
+      ref={actionRef}
       {...buttonProps}
     >
       {children}

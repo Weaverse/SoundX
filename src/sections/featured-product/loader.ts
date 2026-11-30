@@ -43,6 +43,7 @@ export async function loadFeaturedProduct({
       formattedPrice: formatMoney(product.priceRange.minVariantPrice, {
         locale,
       }).toString(),
+      specifications: product.specifications,
       rating:
         readProductRating(product) ?? (await readJudgeMeRating(product.id)),
     };

@@ -1,11 +1,26 @@
-import type { WeaverseImage } from "@weaverse/hydrogen/next";
-import { SectionAction } from "@/sections/section-action";
+"use client";
+
+import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
+import {
+  Children,
+  createContext,
+  isValidElement,
+  type ReactNode,
+  type Ref,
+  useContext,
+} from "react";
 import { cn } from "@/lib/cn";
+import { resolveHeading } from "@/sections/heading-level";
+import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
-import { IMAGE_BANNER_DEFAULTS, IMAGE_BANNER_MEDIA } from "./schema";
+import {
+  IMAGE_BANNER_BLOCK_TYPES,
+  IMAGE_BANNER_DEFAULTS,
+  IMAGE_BANNER_MEDIA,
+} from "./schema";
 import "./image-banner.css";
 
 const PAGE_GUTTERS =
@@ -24,7 +39,131 @@ const VERTICAL_PADDING_CLASSES = {
   large: "py-12 md:max-[1024px]:py-24 min-[1024px]:py-32",
 };
 
+const CENTERED = createContext(false);
+const CENTERED_HEADING = "max-w-full wrap-break-word font-heading";
+const SPLIT_HEADING = "m-0 wrap-break-word font-heading";
+const EYEBROW = "font-body text-body-semibold";
+const DESCRIPTION = "m-0 wrap-break-word font-sans text-ui-base";
+
+type TextBlockProps = WeaverseElementProps & { content?: string };
+
+export function ImageBannerEyebrow({
+  content,
+  className,
+  ref,
+  ...rest
+}: TextBlockProps & { ref?: Ref<HTMLParagraphElement> }) {
+  return content ? (
+    <p
+      {...elementAttributes(rest)}
+      ref={ref}
+      className={cn(EYEBROW, className)}
+    >
+      {content}
+    </p>
+  ) : null;
+}
+
+export function ImageBannerHeading({
+  content,
+  headingLevel,
+  className,
+  ref,
+  ...rest
+}: TextBlockProps & { headingLevel?: string; ref?: Ref<HTMLHeadingElement> }) {
+  let centered = useContext(CENTERED);
+  let { tag: Heading, typography } = resolveHeading(
+    headingLevel,
+    "h2",
+    centered ? "text-heading-h3" : "text-heading-h4",
+  );
+  return content ? (
+    <Heading
+      {...elementAttributes(rest)}
+      ref={ref}
+      className={cn(
+        centered ? CENTERED_HEADING : SPLIT_HEADING,
+        typography,
+        centered && "[font-optical-sizing:none]",
+        className,
+      )}
+    >
+      {content}
+    </Heading>
+  ) : null;
+}
+
+export function ImageBannerDescription({
+  content,
+  className,
+  ref,
+  ...rest
+}: TextBlockProps & { ref?: Ref<HTMLParagraphElement> }) {
+  return content ? (
+    <p
+      {...elementAttributes(rest)}
+      ref={ref}
+      className={cn(DESCRIPTION, className)}
+    >
+      {content}
+    </p>
+  ) : null;
+}
+
+type ActionBlockProps = WeaverseElementProps & {
+  label?: string;
+  url?: string;
+  ref?: Ref<HTMLSpanElement>;
+};
+
+function ImageBannerAction({
+  label,
+  url,
+  className,
+  ref,
+  primary,
+  ...rest
+}: ActionBlockProps & { primary?: boolean }) {
+  let studio = useItemInstance()?.weaverse.isDesignMode;
+  let text = label?.trim();
+  let href = url?.trim();
+  if (!text) return null;
+  // A labeled CTA without a link keeps its row's legacy spacing on storefront.
+  let hidden = !href && !studio;
+
+  return (
+    <span
+      {...elementAttributes(rest)}
+      ref={ref}
+      hidden={hidden}
+      className={cn(!hidden && "inline-flex max-w-full", className)}
+    >
+      {!hidden && (
+        <SectionAction
+          href={href}
+          variant={primary ? "secondary" : undefined}
+          withBorder={primary ? false : undefined}
+          style={{ transitionDuration: "300ms" }}
+        >
+          {text}
+        </SectionAction>
+      )}
+    </span>
+  );
+}
+
+export function ImageBannerPrimary(props: ActionBlockProps) {
+  return <ImageBannerAction {...props} primary />;
+}
+
+export function ImageBannerSecondary(props: ActionBlockProps) {
+  return <ImageBannerAction {...props} primary={false} />;
+}
+
 type ImageBannerProps = WeaverseElementProps & {
+  children?: ReactNode;
+  ref?: Ref<HTMLElement>;
+  useContentBlocks?: boolean;
   layout?: "bottom-split" | "centered";
   contentWidth?: "design-default" | keyof typeof CONTENT_WIDTH_CLASSES;
   verticalPadding?: "design-default" | keyof typeof VERTICAL_PADDING_CLASSES;
@@ -34,6 +173,7 @@ type ImageBannerProps = WeaverseElementProps & {
   useDesignOverlay?: boolean;
   overlayOpacity?: number;
   heading?: string;
+  headingLevel?: string;
   buttonLabel?: string;
   buttonLink?: string;
 
@@ -48,6 +188,9 @@ type ImageBannerProps = WeaverseElementProps & {
 };
 
 export default function ImageBanner({
+  children,
+  ref,
+  useContentBlocks = false,
   layout,
   contentWidth = "design-default",
   verticalPadding = "design-default",
@@ -57,6 +200,7 @@ export default function ImageBanner({
   useDesignOverlay = IMAGE_BANNER_DEFAULTS.useDesignOverlay,
   overlayOpacity = IMAGE_BANNER_DEFAULTS.overlayOpacity,
   heading,
+  headingLevel,
   description,
   buttonLabel,
   buttonLink,
@@ -67,7 +211,19 @@ export default function ImageBanner({
   className,
   ...rest
 }: ImageBannerProps) {
+  let instance = useItemInstance();
   let centered = layout === "centered";
+  let blockMode = useContentBlocks === true;
+  let blocks = new Map<string, ReactNode>();
+  if (blockMode) {
+    // ItemInstance references expose the id; each leaf receives its resolved settings.
+    Children.forEach(children, (child) => {
+      if (!isValidElement<{ id?: string }>(child) || !child.props.id) return;
+      let type = instance?.weaverse.itemInstances.get(child.props.id)?.data
+        .type;
+      if (type && !blocks.has(type)) blocks.set(type, child);
+    });
+  }
   let manualOverlay = useDesignOverlay === false;
   let contentWidthClass =
     contentWidth === "design-default"
@@ -88,20 +244,48 @@ export default function ImageBanner({
   let secondaryLabel = secondaryButtonLabel?.trim();
   let secondaryHref = secondaryButtonLink?.trim();
   let marqueeText = scrollingText?.trim();
-  let primaryCTA = label && (
-    <SectionAction
-      href={href}
-      variant="secondary"
-      withBorder={false}
-      style={{ transitionDuration: "300ms" }}
-    >
-      {label}
-    </SectionAction>
+  let primaryCTA = blockMode
+    ? blocks.get(IMAGE_BANNER_BLOCK_TYPES.primary)
+    : label && (
+        <SectionAction
+          href={href}
+          variant="secondary"
+          withBorder={false}
+          style={{ transitionDuration: "300ms" }}
+        >
+          {label}
+        </SectionAction>
+      );
+  let headingContent = (
+    <CENTERED.Provider value={centered}>
+      {blockMode ? (
+        blocks.get(IMAGE_BANNER_BLOCK_TYPES.heading)
+      ) : (
+        <ImageBannerHeading content={heading} headingLevel={headingLevel} />
+      )}
+    </CENTERED.Provider>
   );
+  let eyebrowContent = blockMode
+    ? blocks.get(IMAGE_BANNER_BLOCK_TYPES.eyebrow)
+    : eyebrow && <p className={EYEBROW}>{eyebrow}</p>;
+  let descriptionContent = blockMode
+    ? blocks.get(IMAGE_BANNER_BLOCK_TYPES.description)
+    : description && <p className={DESCRIPTION}>{description}</p>;
+  let secondaryCTA = blockMode
+    ? blocks.get(IMAGE_BANNER_BLOCK_TYPES.secondary)
+    : secondaryLabel && (
+        <SectionAction
+          href={secondaryHref}
+          style={{ transitionDuration: "300ms" }}
+        >
+          {secondaryLabel}
+        </SectionAction>
+      );
 
   return (
     <section
       {...elementAttributes(rest)}
+      ref={ref}
       className={cn(
         "relative isolate flex w-full flex-col bg-text-main text-text-inverse",
         centered
@@ -160,25 +344,17 @@ export default function ImageBanner({
               contentWidthClass,
             )}
           >
-            {eyebrow && (
-              <p className="font-body text-body-semibold">{eyebrow}</p>
-            )}
-            {heading && (
-              <h2 className="max-w-full wrap-break-word font-heading text-heading-h3 [font-optical-sizing:none]">
-                {heading}
-              </h2>
-            )}
-            {(primaryCTA || secondaryLabel) && (
-              <div className="flex max-w-full flex-col items-center justify-center gap-3 md:flex-row md:flex-wrap md:gap-5">
-                {primaryCTA}
-                {secondaryLabel && (
-                  <SectionAction
-                    href={secondaryHref}
-                    style={{ transitionDuration: "300ms" }}
-                  >
-                    {secondaryLabel}
-                  </SectionAction>
+            {eyebrowContent}
+            {headingContent}
+            {(primaryCTA || secondaryCTA) && (
+              <div
+                className={cn(
+                  "flex max-w-full flex-col items-center justify-center gap-3 md:flex-row md:flex-wrap md:gap-5",
+                  blockMode && "empty:hidden",
                 )}
+              >
+                {primaryCTA}
+                {secondaryCTA}
               </div>
             )}
           </div>
@@ -209,19 +385,16 @@ export default function ImageBanner({
             contentWidthClass,
           )}
         >
-          {heading && (
-            <h2 className="m-0 wrap-break-word font-heading text-heading-h4">
-              {heading}
-            </h2>
-          )}
+          {headingContent}
 
-          {(description || primaryCTA) && (
-            <div className="flex min-w-0 flex-col items-start gap-5 md:col-start-2">
-              {description && (
-                <p className="m-0 wrap-break-word font-sans text-ui-base">
-                  {description}
-                </p>
+          {(descriptionContent || primaryCTA) && (
+            <div
+              className={cn(
+                "flex min-w-0 flex-col items-start gap-5 md:col-start-2",
+                blockMode && "empty:hidden",
               )}
+            >
+              {descriptionContent}
               {primaryCTA}
             </div>
           )}

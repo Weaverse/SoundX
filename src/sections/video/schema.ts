@@ -1,9 +1,16 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
+import {
+  VIDEO_CONTENT_CHILD_TYPES,
+  VIDEO_CONTENT_PRESETS,
+  VIDEO_COPY,
+} from "./block-schemas";
 
 type VideoSettings = {
   layout?: "contained" | "full-width";
   enableRadius?: boolean;
   height?: string;
+  useContentBlocks?: boolean;
 };
 
 export const VIDEO_DEFAULTS = {
@@ -17,10 +24,6 @@ export const VIDEO_DEFAULTS = {
 } as const;
 
 const DEFAULT_LAYOUT = "contained";
-const DEFAULT_HEADING = "Music on the Go";
-const DEFAULT_DESCRIPTION = "When you want to experience the world.";
-const DEFAULT_BUTTON_LABEL = "Shop Now";
-const DEFAULT_EYEBROW = "New in";
 const DEFAULT_CORNER_RADIUS = 16;
 
 export const VIDEO_POSTERS = {
@@ -35,6 +38,7 @@ export const VIDEO_POSTERS = {
 export const schema = createSchema({
   type: "video",
   title: "Video",
+  childTypes: VIDEO_CONTENT_CHILD_TYPES,
   settings: [
     {
       group: "Layout",
@@ -166,35 +170,53 @@ export const schema = createSchema({
       group: "Content",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          // The SDK overlays saved data on input defaults. New presets opt in.
+          defaultValue: false,
+          helpText:
+            "Existing sections use the fields below. Add blocks directly under Video and copy your text and link before switching to blocks.",
+        },
+        {
           type: "text",
           name: "eyebrow",
           label: "Label above heading",
-          defaultValue: DEFAULT_EYEBROW,
-          condition: (data: VideoSettings) => data.layout === "full-width",
+          defaultValue: VIDEO_COPY.subheading,
+          condition: (data: VideoSettings) =>
+            data.useContentBlocks !== true && data.layout === "full-width",
         },
         {
           type: "text",
           name: "heading",
           label: "Heading",
-          defaultValue: DEFAULT_HEADING,
+          defaultValue: VIDEO_COPY.heading,
+          condition: (data: VideoSettings) => data.useContentBlocks !== true,
         },
         {
           type: "textarea",
           name: "description",
           label: "Description",
-          defaultValue: DEFAULT_DESCRIPTION,
+          defaultValue: VIDEO_COPY.paragraph,
+          condition: (data: VideoSettings) => data.useContentBlocks !== true,
         },
         {
           type: "text",
           name: "buttonLabel",
           label: "Button label",
-          defaultValue: DEFAULT_BUTTON_LABEL,
+          defaultValue: VIDEO_COPY.button,
+          condition: (data: VideoSettings) => data.useContentBlocks !== true,
         },
         {
           type: "url",
           name: "buttonUrl",
           label: "Button URL",
           defaultValue: "",
+          condition: (data: VideoSettings) => data.useContentBlocks !== true,
+        },
+        {
+          ...headingLevelInput(),
+          condition: (data: VideoSettings) => data.useContentBlocks !== true,
         },
       ],
     },
@@ -203,9 +225,7 @@ export const schema = createSchema({
     layout: DEFAULT_LAYOUT,
     enableRadius: true,
     cornerRadius: DEFAULT_CORNER_RADIUS,
-    heading: DEFAULT_HEADING,
-    description: DEFAULT_DESCRIPTION,
-    buttonLabel: DEFAULT_BUTTON_LABEL,
-    eyebrow: DEFAULT_EYEBROW,
+    useContentBlocks: true,
+    children: VIDEO_CONTENT_PRESETS,
   },
 });

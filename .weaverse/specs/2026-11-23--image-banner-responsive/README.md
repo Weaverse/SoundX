@@ -3,7 +3,7 @@
 - Status: Implemented for merchant review
 - Owner: SoundX maintainers
 - Created: 2026-11-23
-- Last Updated: 2026-11-26
+- Last Updated: 2026-11-27
 
 ## Original Prompt
 
@@ -18,3 +18,8 @@ Compare the latest desktop, tablet, and mobile Image Banner frames with the firs
 Update the Bottom split layout using the matching default image and responsive proportions, gutters, and overlay from Figma. Keep the existing Studio image and button settings.
 
 Both layouts expose Content width and Vertical padding in Studio. Each setting defaults to the approved design, including for saved sections without the new fields.
+
+The Studio preset now creates five direct content blocks: Eyebrow, Heading,
+Description, Primary CTA, and Secondary CTA. A saved tree flag keeps the
+original section-level fields editable on prior banners without migration.
+Layout, media, overlay, and scrolling text remain section settings.

@@ -1,8 +1,10 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
 export const DEFAULT_COLLECTION_OVERLAY_OPACITY = 60;
 
 type CollectionListSettings = {
+  useContentBlocks?: boolean;
   layout?:
     | "hover-preview"
     | "image-cards"
@@ -17,6 +19,71 @@ const DEFAULT_LAYOUT = "hover-preview";
 const DEFAULT_HEADING = "Collections";
 const DEFAULT_LINK_LABEL = "View all collections";
 const DEFAULT_EYEBROW = "MUSIC ON YOUR WAY";
+
+export const COLLECTION_LIST_BLOCK_TYPES = {
+  heading: "collection-list-heading",
+  link: "collection-list-view-all",
+  eyebrow: "collection-list-eyebrow",
+} as const;
+
+export const collectionListHeadingSchema = createSchema({
+  type: COLLECTION_LIST_BLOCK_TYPES.heading,
+  title: "Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "content",
+          label: "Heading",
+          defaultValue: DEFAULT_HEADING,
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
+});
+
+export const collectionListLinkSchema = createSchema({
+  type: COLLECTION_LIST_BLOCK_TYPES.link,
+  title: "View all link",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "label",
+          label: "Label",
+          defaultValue: DEFAULT_LINK_LABEL,
+        },
+        { type: "url", name: "url", label: "URL", defaultValue: "" },
+      ],
+    },
+  ],
+});
+
+export const collectionListEyebrowSchema = createSchema({
+  type: COLLECTION_LIST_BLOCK_TYPES.eyebrow,
+  title: "Text above collection names",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "content",
+          label: "Text above collection names",
+          defaultValue: DEFAULT_EYEBROW,
+        },
+      ],
+    },
+  ],
+});
 
 export const COLLECTION_LIST_EXAMPLES = [
   {
@@ -39,7 +106,10 @@ export const COLLECTION_LIST_EXAMPLES = [
 export const schema = createSchema({
   type: "collection-list",
   title: "Collection List",
-  childTypes: ["collection-list-item"],
+  childTypes: [
+    ...Object.values(COLLECTION_LIST_BLOCK_TYPES),
+    "collection-list-item",
+  ],
   settings: [
     {
       group: "Layout",
@@ -118,11 +188,20 @@ export const schema = createSchema({
       group: "Content",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+          helpText:
+            "Existing sections use the fields below. To switch to blocks, add them under Collection List and copy your content before turning this on.",
+        },
+        {
           type: "text",
           name: "heading",
           label: "Heading",
           defaultValue: DEFAULT_HEADING,
           condition: (data: CollectionListSettings) =>
+            data.useContentBlocks !== true &&
             data.layout !== "background-switch" &&
             data.layout !== "scrolling-collections",
         },
@@ -132,6 +211,7 @@ export const schema = createSchema({
           label: "View all link label",
           defaultValue: DEFAULT_LINK_LABEL,
           condition: (data: CollectionListSettings) =>
+            data.useContentBlocks !== true &&
             data.layout !== "background-switch" &&
             data.layout !== "scrolling-collections",
         },
@@ -141,6 +221,7 @@ export const schema = createSchema({
           label: "View all link URL",
           defaultValue: "",
           condition: (data: CollectionListSettings) =>
+            data.useContentBlocks !== true &&
             data.layout !== "background-switch" &&
             data.layout !== "scrolling-collections",
         },
@@ -150,21 +231,36 @@ export const schema = createSchema({
           label: "Text above collection names",
           defaultValue: DEFAULT_EYEBROW,
           condition: (data: CollectionListSettings) =>
+            data.useContentBlocks !== true &&
             data.layout === "background-switch",
+        },
+        {
+          ...headingLevelInput(),
+          condition: (data: CollectionListSettings) =>
+            data.useContentBlocks !== true &&
+            data.layout !== "background-switch" &&
+            data.layout !== "scrolling-collections",
         },
       ],
     },
   ],
   presets: {
     layout: DEFAULT_LAYOUT,
-    heading: DEFAULT_HEADING,
-    linkLabel: DEFAULT_LINK_LABEL,
-    eyebrow: DEFAULT_EYEBROW,
+    useContentBlocks: true,
     enableDesktopZoom: true,
-    children: COLLECTION_LIST_EXAMPLES.map((_, previewIndex) => ({
-      type: "collection-list-item",
-      previewIndex,
-    })),
+    children: [
+      { type: COLLECTION_LIST_BLOCK_TYPES.heading, content: DEFAULT_HEADING },
+      {
+        type: COLLECTION_LIST_BLOCK_TYPES.link,
+        label: DEFAULT_LINK_LABEL,
+        url: "",
+      },
+      { type: COLLECTION_LIST_BLOCK_TYPES.eyebrow, content: DEFAULT_EYEBROW },
+      ...COLLECTION_LIST_EXAMPLES.map((_, previewIndex) => ({
+        type: "collection-list-item",
+        previewIndex,
+      })),
+    ],
   },
 });
 
@@ -222,6 +318,14 @@ export const collectionItemSchema = createSchema({
               { value: "below-image", label: "Below image" },
             ],
           },
+        },
+        {
+          type: "color",
+          name: "titleColor",
+          label: "Collection title color",
+          defaultValue: "",
+          helpText:
+            "Two image cards only. Leave blank to restore the design color.",
         },
       ],
     },

@@ -1,14 +1,14 @@
 "use client";
 
-import type { WeaverseImage } from "@weaverse/hydrogen/next";
+import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
-import { type CSSProperties, useContext } from "react";
+import { type CSSProperties, type ReactNode, useContext } from "react";
 import { cn } from "@/lib/cn";
-import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
+import { SlideshowButton } from "./blocks";
 import { SLIDESHOW_CONTEXT } from "./context";
 import { SLIDE_DEFAULTS, SLIDE_IMAGE, type SlidePosition } from "./schema";
 
@@ -26,6 +26,8 @@ export default function SlideshowSlide({
   description,
   buttonLabel,
   buttonUrl,
+  useContentBlocks,
+  children,
   className,
   ...rest
 }: WeaverseElementProps & {
@@ -42,8 +44,16 @@ export default function SlideshowSlide({
   description?: string;
   buttonLabel?: string;
   buttonUrl?: string;
+  useContentBlocks?: boolean;
+  children?: ReactNode;
 }) {
   let context = useContext(SLIDESHOW_CONTEXT);
+  let savedChildren = useItemInstance()?.data.children;
+  // The SDK falls back to childIds even for an explicit empty list.
+  let blocks =
+    Array.isArray(savedChildren) && savedChildren.length === 0
+      ? null
+      : children;
   let attrs = elementAttributes(rest);
   let id = attrs["data-wv-id"];
   let active = Boolean(id && context?.activeId === id);
@@ -93,22 +103,21 @@ export default function SlideshowSlide({
         </picture>
       )}
       <div className="soundx-slideshow-copy">
-        {eyebrow && <p className="soundx-slideshow-eyebrow">{eyebrow}</p>}
-        {heading && (
-          <h2 className="soundx-slideshow-heading font-heading">{heading}</h2>
-        )}
-        {description && (
-          <p className="soundx-slideshow-description">{description}</p>
-        )}
-        {buttonLabel && (
-          <SectionAction
-            href={buttonUrl}
-            className="soundx-slideshow-cta"
-            variant={context?.centered ? "secondary" : "primary"}
-            withBorder={false}
-          >
-            {buttonLabel}
-          </SectionAction>
+        {useContentBlocks === true ? (
+          blocks
+        ) : (
+          <>
+            {eyebrow && <p className="soundx-slideshow-eyebrow">{eyebrow}</p>}
+            {heading && (
+              <h2 className="soundx-slideshow-heading font-heading">
+                {heading}
+              </h2>
+            )}
+            {description && (
+              <p className="soundx-slideshow-description">{description}</p>
+            )}
+            <SlideshowButton buttonLabel={buttonLabel} buttonUrl={buttonUrl} />
+          </>
         )}
       </div>
     </div>

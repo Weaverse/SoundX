@@ -33,3 +33,30 @@ Added image scale to 1.05 on article-link hover in both layouts, with a 450ms ea
 ## 2026-11-19 — Mobile carousel boundaries and smoother paging
 
 Removed circular paging. Navigation now observes actual scroll boundaries and overflow, updating on native swipe/scroll, resize and article DOM changes. Prev hides at the beginning; Next hides at the end; hidden controls are disabled and excluded from accessibility. Controls fade over 200ms while preserving their edge positions. Button paging uses a 500ms cubic ease-out animation, temporarily suspending snap during movement. Touch, wheel and keyboard input cancel pending animation; cleanup cancels frames/listeners. Reduced-motion uses immediate paging. Formatting, lint, typecheck/GraphQL, all five Articles tests and git diff --check passed. Browser touch/animation verification remains pending. No commit.
+
+## 2026-11-28 — Content width and Vertical padding
+
+Added both controls to Layout for Grid and Featured. Kept the 1480px design frame cap, layout-specific padding defaults, square images, and authored order. Verified the Grid carousel and save/reopen of both fields in Studio. See the [layout verification log](../2026-11-28--four-section-layout-controls/work-logs.md).
+
+## 2026-11-28 — Figma alignment and flat Articles blocks
+
+Updated only Articles, its client/server schema registrations, and related tests. Add section opens Grid with Heading, View all link and four namespaced Article items. The saved `useContentBlocks` flag keeps older section fields, including intentional blanks, separate from newer content that has been deleted. The original `article-item` remains renderable and uses the same read-only Shopify loader, but is not insertable. Both editor modes display four distinct examples for blank URLs; a failed configured URL is not replaced with an example.
+
+Aligned Grid's desktop and tablet card geometry, repositioned the mobile arrows, and replaced Grid image zoom with a 30% overlay and Read More. Both the overlay and arrow hover use 300 ms ease-out. Featured retains its first-valid-article lead, updated overlays and responsive excerpts. Section and article titles support explicit H1–H6 tokens; Grid metadata defaults to `#6B7280`. Fixed still inherits the Theme Page width.
+
+Chromium measured, in CSS pixels:
+
+| Layout | Viewport | Usable list | Lead/first image | Secondary image | Outer top/bottom | Header-to-list |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Grid | 1728 | 1320 | 312 | 312 | 80/80 | 64 |
+| Grid | 834 | 786 | 179.5 | 179.5 | 56/56 | 64 |
+| Grid | 430 | 390 | 185 | 185 | 48/48 | 40 |
+| Featured | 1728 | 1320 | 648 | 196 | 80/80 | 64 |
+| Featured | 834 | 786 | 786 | 160 | 80/120 | 50 |
+| Featured | 430 | 382 | 382 | 160 | 48/48 | 50 |
+
+Also measured 767/768 and 1023/1024, verified computed H1–H6 at the three design widths, and checked hover, focus outline, native touch swipe, tap destinations, reduced motion and both carousel ends. Fixed followed the real SDK Theme Styles provider at Page widths 1000 and 1500. Checked Stretch, Full page and reset; tested a long title, missing image/metadata/summary, an invalid first item, blank storefront items, and a legacy empty header in a browser fixture. Grid tablet/mobile runs 33 px taller with the full sample title instead of Figma's shortened copy. Featured mobile keeps the requested 48 px lower padding; it does not include the extra 40 px at the bottom of the Figma card group. Preview image assignments use existing SoundX assets; visual comparisons are not a pixel match of photography.
+
+Verified the native SDK Section Preview produced six blocks and four examples without article links; the native storefront did not show editor samples. In the authenticated Studio draft, Add section showed only Articles; the preset had six children, and Add item exposed the namespaced article item and View all after freeing their slots. Selected Heading from the canvas and verified H5, loaded two published Shopify articles, dragged the second into the Featured lead, deleted View all and verified layout, selection data, order and deletion after saving and reopening the draft. Removed only the temporary section and reopened the restored draft. No publish. There was no saved legacy Articles section in that Studio draft; legacy compatibility was verified in automated tests and the browser fixture.
+
+Verification: `bun run format:check`, `bun run lint`, `bun run typecheck` including GraphQL validation, `bun run test` (175 passed), `bun run build` (isolated mirror of the worktree) and `git diff --check` passed. No commit or push.

@@ -1,4 +1,13 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
+
+const DEFAULT_HEADING = "Best sellers of the week";
+const DEFAULT_LINK_LABEL = "View all products";
+
+export const CONTENT_GRID_BLOCK_TYPES = {
+  heading: "content-grid-heading",
+  link: "content-grid-link",
+} as const;
 
 const GRID_IMAGES = [
   { url: "/sections/content-grid/speaker-light.png", width: 1672, height: 941 },
@@ -23,6 +32,7 @@ export const PROMOTION_IMAGE = {
 };
 
 type ContentGridSettings = {
+  useContentBlocks?: boolean;
   enableZoom?: boolean;
   showBanner?: boolean;
 };
@@ -30,7 +40,7 @@ type ContentGridSettings = {
 export const schema = createSchema({
   type: "content-grid",
   title: "Content Grid",
-  childTypes: ["content-grid-item"],
+  childTypes: [...Object.values(CONTENT_GRID_BLOCK_TYPES), "content-grid-item"],
   settings: [
     {
       group: "Layout",
@@ -70,18 +80,42 @@ export const schema = createSchema({
       group: "Heading",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+          helpText:
+            "To switch an existing grid to blocks, add Heading and View all link under Content Grid and copy your content before turning this on.",
+        },
+        {
           type: "text",
           name: "heading",
           label: "Heading",
-          defaultValue: "Best sellers of the week",
+          defaultValue: DEFAULT_HEADING,
+          condition: (data: ContentGridSettings) =>
+            data.useContentBlocks !== true,
         },
         {
           type: "text",
           name: "linkLabel",
           label: "Link label",
-          defaultValue: "View all products",
+          defaultValue: DEFAULT_LINK_LABEL,
+          condition: (data: ContentGridSettings) =>
+            data.useContentBlocks !== true,
         },
-        { type: "url", name: "linkUrl", label: "Link URL", defaultValue: "" },
+        {
+          type: "url",
+          name: "linkUrl",
+          label: "Link URL",
+          defaultValue: "",
+          condition: (data: ContentGridSettings) =>
+            data.useContentBlocks !== true,
+        },
+        {
+          ...headingLevelInput(),
+          condition: (data: ContentGridSettings) =>
+            data.useContentBlocks !== true,
+        },
       ],
     },
     {
@@ -173,21 +207,68 @@ export const schema = createSchema({
     },
   ],
   presets: {
-    heading: "Best sellers of the week",
-    linkLabel: "View all products",
+    useContentBlocks: true,
     enableZoom: true,
     animationDuration: 500,
     showBanner: true,
     bannerImage: PROMOTION_IMAGE,
-    children: GRID_IMAGES.map((image) => ({
-      type: "content-grid-item",
-      image,
-      heading: "Speakers",
-    })),
+    children: [
+      { type: CONTENT_GRID_BLOCK_TYPES.heading, content: DEFAULT_HEADING },
+      {
+        type: CONTENT_GRID_BLOCK_TYPES.link,
+        label: DEFAULT_LINK_LABEL,
+        url: "",
+      },
+      ...GRID_IMAGES.map((image) => ({
+        type: "content-grid-item",
+        image,
+        heading: "Speakers",
+      })),
+    ],
     bannerHeading: "Save up to 30% on your favorite supplies.",
     bannerDescription: "The latest styles at the best prices.",
     bannerButtonLabel: "Shop Collection",
   },
+});
+
+export const contentGridHeadingSchema = createSchema({
+  type: CONTENT_GRID_BLOCK_TYPES.heading,
+  title: "Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "content",
+          label: "Heading",
+          defaultValue: DEFAULT_HEADING,
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
+});
+
+export const contentGridLinkSchema = createSchema({
+  type: CONTENT_GRID_BLOCK_TYPES.link,
+  title: "View all link",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "label",
+          label: "Label",
+          defaultValue: DEFAULT_LINK_LABEL,
+        },
+        { type: "url", name: "url", label: "URL", defaultValue: "" },
+      ],
+    },
+  ],
 });
 
 export const contentGridItemSchema = createSchema({
@@ -240,6 +321,13 @@ export const contentGridItemSchema = createSchema({
           defaultValue: "Speakers",
         },
         { type: "url", name: "linkUrl", label: "Link URL", defaultValue: "" },
+        headingLevelInput(),
+        {
+          type: "color",
+          name: "textColor",
+          label: "Text color",
+          defaultValue: "",
+        },
       ],
     },
   ],

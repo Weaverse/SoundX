@@ -78,3 +78,23 @@ User paused the commit and requested the same independent label/scroll arrangeme
 User reauthorized a Comparison-only commit after the final mobile correction. Native Chrome mobile verification showed MODEL / SPECS and row labels stationary beside the independently scrolled Arc One SE column; variant selection changed to Chalk and the corresponding image displayed. Final format, lint, typecheck/GraphQL and all 54 tests passed again. Production build was rerun successfully after this change. Shared registry/fixture patches exclude Main and Discover Brands changes; unrelated files remain untouched and unstaged.
 
 Additional isolation check: exported HEAD plus only staged Comparison changes into a temporary directory, reusing installed dependencies. Formatting, lint, typecheck/GraphQL and all 52 tests in that isolated snapshot passed. This confirms the commit does not depend on unstaged Main/Discover Brands/UI changes. Inspected the staged registry and fixture diff and confirmed Comparison-only registration.
+
+## 2026-11-19 — Responsive layouts, content blocks and table colors
+
+Aligned both layouts with the six approved Figma frames. Kept the fixed row labels, horizontal product scrolling and Shopify variant data. Added section-level specification label and value colors, leaving swatches, tags and CTAs on their own styles.
+
+The shared preset creates nine direct children. The section version flag preserves saved flat content and prevents deleted blocks from returning. Previously saved product and row types remain readable but are excluded from add menus.
+
+Measured both layouts in Chromium at 1728, 834 and 430 px; confirmed fixed labels during horizontal scrolling and color overrides across multiple rows and columns. In authenticated Studio, confirmed one Comparison entry in Add section, the nine preset children, layout-specific intro defaults, both heading controls, color changes and resets, and draft save/reopen after removing Intro. Removed the QA section and saved the restored draft without publishing. Legacy sections were verified by render tests rather than edited in Studio.
+
+Formatting, lint, typecheck (including GraphQL), all 153 tests, production build and diff whitespace checks passed.
+
+## 2026-11-27 — Intro text colors and legacy heading controls
+
+Added independent Intro text-color overrides with layout-specific design defaults. The M1 CTA color is only editable in the Specification table inspector and only styles its text link. The Studio bridge provides the current item and runtime to the visibility condition so it can read the parent layout without copying it into the block. The M2 button still uses the theme's Primary text. Both M1 table header labels now use the existing specification label color, with the same reset fallback and no effect on the value color.
+
+Added independent Section Heading and Intro heading levels to the legacy section inspector. Design default and explicitly empty saved text remain unchanged. The preset, table structure, comparison interactions and Shopify query were not changed.
+
+Verified in authenticated Studio: color edits and resets in both layouts, hiding and restoring the M1 CTA color after layout switches, shared M1 header and row label colors, separate value color, and legacy heading controls with computed typography and blank text. Used a temporary Comparison on the Home draft, switched it to legacy mode to exercise the same inspector, then removed it without saving or publishing. No historical Comparison instance was edited.
+
+Formatting, lint, typecheck (including GraphQL), all 155 tests, production build and diff whitespace checks passed. Automated legacy heading coverage exercises H1–H6 in both layouts.

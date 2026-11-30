@@ -1,13 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { QuantityInput } from "@/components/ui/quantity-input";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import type { loadFeaturedProduct } from "./loader";
 import { ProductGallery } from "./product-gallery";
-import { DEFAULT_SHIPPING_MESSAGE } from "./schema";
 import { getVariantGallery, isFinishOption } from "./variant-gallery";
 
 type PurchaseData = Extract<
@@ -20,13 +19,13 @@ export function FeaturedProductPurchase({
   addToBagLabel,
   productDetailsLabel,
   showShopPay,
-  shippingMessage = DEFAULT_SHIPPING_MESSAGE,
+  shipping,
 }: {
   product: PurchaseData;
   addToBagLabel?: string;
   productDetailsLabel?: string;
   showShopPay?: boolean;
-  shippingMessage?: string;
+  shipping?: ReactNode;
 }) {
   let [variantId, setVariantId] = useState<string>();
   let quantityInput = useRef<HTMLInputElement>(null);
@@ -259,18 +258,7 @@ export function FeaturedProductPurchase({
                 />
               </Button>
             )}
-            {shippingMessage.trim() && (
-              <p className="soundx-featured-shipping">
-                <Image
-                  src="/icons/featured-product/package.svg"
-                  alt=""
-                  width={16}
-                  height={16}
-                  unoptimized
-                />
-                <span>{shippingMessage}</span>
-              </p>
-            )}
+            {shipping}
           </div>
         </div>
       </div>

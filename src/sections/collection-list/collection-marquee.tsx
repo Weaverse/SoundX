@@ -108,12 +108,12 @@ export function CollectionMarquee({
 }) {
   let instance = useItemInstance();
   let data = instance?.data;
-  let ids: string[] = data?.children?.length
+  let ids: string[] = data?.children
     ? data.children.map((child: { id: string }) => child.id)
     : (data?.childIds ?? []);
   let blocks: NonNullable<ReturnType<typeof useItemInstance>>[] = ids
     .map((id) => instance?.weaverse.itemInstances.get(id))
-    .filter(Boolean);
+    .filter((block) => block?.data.type === "collection-list-item");
   let snapshot = () =>
     JSON.stringify(blocks.map((block) => block.getSnapShot()));
   let serialized = useSyncExternalStore(
@@ -129,13 +129,12 @@ export function CollectionMarquee({
   let items = (
     JSON.parse(serialized) as (CollectionItemSettings & {
       id: string;
-      type: string;
       __hidden?: boolean;
       previewIndex?: number;
       loaderData?: CollectionContent | null;
     })[]
   ).flatMap((item) => {
-    if (item.type !== "collection-list-item" || item.__hidden) return [];
+    if (item.__hidden) return [];
     let content =
       item.loaderData ??
       (instance?.weaverse.isDesignMode

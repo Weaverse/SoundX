@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext } from "react";
+import { type Ref, useContext } from "react";
 import { cn } from "@/lib/cn";
 import {
   elementAttributes,
@@ -11,8 +11,9 @@ import { COMPARISON_CONTEXT } from "./context";
 export default function ComparisonRow({
   label,
   className,
+  ref,
   ...rest
-}: WeaverseElementProps & { label?: string }) {
+}: WeaverseElementProps & { label?: string; ref?: Ref<HTMLDivElement> }) {
   let context = useContext(COMPARISON_CONTEXT);
   let attrs = elementAttributes(rest);
   let index =
@@ -22,8 +23,9 @@ export default function ComparisonRow({
   return (
     <div
       {...attrs}
+      ref={ref}
       className={cn(
-        "soundx-comparison-cell soundx-comparison-label",
+        "soundx-comparison-cell soundx-comparison-label soundx-comparison-row-label",
         className,
       )}
       style={{ gridColumn: 1, gridRow: index + (context?.cards ? 2 : 3) }}

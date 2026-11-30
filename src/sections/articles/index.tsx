@@ -1,8 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { useItemInstance } from "@weaverse/hydrogen/next";
 import {
+  Children,
+  type CSSProperties,
+  isValidElement,
   type ReactNode,
+  type Ref,
   useCallback,
   useEffect,
   useRef,
@@ -12,37 +16,83 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import {
+  SECTION_VERTICAL_PADDING,
+  type SectionLayoutProps,
+} from "@/sections/section-layout";
+import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
+import ArticleItem from "./article-item";
+import { ArticlesHeading, ArticlesViewAll } from "./blocks";
 import { ARTICLES_CONTEXT, type ArticlesSettings } from "./context";
+import {
+  ARTICLES_BLOCK_TYPES,
+  DEFAULT_ARTICLES_METADATA_COLOR,
+} from "./schema";
 import "./articles.css";
 
 type ArticlesProps = WeaverseElementProps &
+  SectionLayoutProps &
   ArticlesSettings & {
     articleLimit?: number;
     heading?: string;
+    headingLevel?: string;
+    useContentBlocks?: boolean;
+    metadataColor?: string;
     showViewAll?: boolean;
     viewAllLabel?: string;
     viewAllUrl?: string;
     children?: ReactNode;
+    ref?: Ref<HTMLElement>;
   };
 
 export default function Articles({
   heading,
+  headingLevel,
+  useContentBlocks = false,
+  metadataColor,
   articleLimit,
   showViewAll,
   viewAllLabel,
   viewAllUrl,
-  layout,
+  layout = "grid",
+  contentWidth = "design-default",
+  verticalPadding = "design-default",
   showDate,
   showReadingTime,
   showExcerpt,
   readMoreLabel,
+  articleTitleHeadingLevel,
   children,
   className,
+  ref,
   ...rest
 }: ArticlesProps) {
+  let instance = useItemInstance();
+  let items: ReactNode[] = [];
+  let headingBlock: ReactNode = null;
+  let viewAllBlock: ReactNode = null;
+  Children.forEach(children, (child) => {
+    if (!isValidElement<{ id?: string }>(child)) return;
+    if (instance?.data.children?.length === 0) return;
+    let block = child.props.id
+      ? instance?.weaverse.itemInstances.get(child.props.id)
+      : undefined;
+    let type = block?.data.type;
+    if (
+      type === ARTICLES_BLOCK_TYPES.item ||
+      type === "article-item" ||
+      (!instance && child.type === ArticleItem)
+    ) {
+      items.push(child);
+    } else if (useContentBlocks && type === ARTICLES_BLOCK_TYPES.heading) {
+      headingBlock ??= child;
+    } else if (useContentBlocks && type === ARTICLES_BLOCK_TYPES.viewAll) {
+      viewAllBlock ??= child;
+    }
+  });
+
   let count =
     typeof articleLimit === "number" && Number.isFinite(articleLimit)
       ? Math.min(4, Math.max(1, Math.floor(articleLimit)))
@@ -63,7 +113,7 @@ export default function Articles({
         layout === "grid" && (count === undefined || count > 2)
           ? Math.max(0, node.scrollWidth - node.clientWidth)
           : 0;
-      let previous = node.scrollLeft > 2;
+      let previous = max > 2 && node.scrollLeft > 2;
       let next = max > 2 && node.scrollLeft < max - 2;
       setNavigation((current) =>
         current.previous === previous && current.next === next
@@ -71,7 +121,10 @@ export default function Articles({
           : { previous, next },
       );
     };
-    let resize = new ResizeObserver(update);
+    let resize = new ResizeObserver(() => {
+      stop();
+      update();
+    });
     resize.observe(node);
     let mutation = new MutationObserver(update);
     mutation.observe(node, {
@@ -103,9 +156,10 @@ export default function Articles({
     stop();
     let start = node.scrollLeft;
     let max = Math.max(0, node.scrollWidth - node.clientWidth);
+    let gap = Number.parseFloat(getComputedStyle(node).columnGap) || 0;
     let target = Math.min(
       max,
-      Math.max(0, start + direction * (node.clientWidth + 20)),
+      Math.max(0, start + direction * (node.clientWidth + gap)),
     );
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       node.scrollTo({ left: target, behavior: "instant" });
@@ -131,23 +185,38 @@ export default function Articles({
   return (
     <section
       {...elementAttributes(rest)}
-      className={cn("soundx-articles", className)}
+      ref={ref}
+      className={cn(
+        "soundx-articles",
+        SECTION_VERTICAL_PADDING[verticalPadding],
+        className,
+      )}
       data-articles-layout={layout}
       data-articles-count={count}
+      data-content-width={contentWidth}
+      style={
+        layout === "grid"
+          ? ({
+              "--articles-metadata-color":
+                metadataColor?.trim() || DEFAULT_ARTICLES_METADATA_COLOR,
+            } as CSSProperties)
+          : undefined
+      }
     >
       <div className="soundx-articles-container">
-        {(heading || (showViewAll && viewAllUrl && viewAllLabel)) && (
-          <header className="soundx-articles-heading">
-            {heading && (
-              <h2 className="font-heading text-heading-h4">{heading}</h2>
-            )}
-            {showViewAll && viewAllUrl && viewAllLabel && (
-              <Link href={viewAllUrl} className="font-sans text-ui-base-medium">
-                {viewAllLabel}
-              </Link>
-            )}
-          </header>
-        )}
+        <header className="soundx-articles-heading">
+          {useContentBlocks ? (
+            headingBlock
+          ) : (
+            <ArticlesHeading content={heading} headingLevel={headingLevel} />
+          )}
+          {showViewAll &&
+            (useContentBlocks ? (
+              viewAllBlock
+            ) : (
+              <ArticlesViewAll label={viewAllLabel} url={viewAllUrl} />
+            ))}
+        </header>
         <ARTICLES_CONTEXT.Provider
           value={{
             layout,
@@ -155,11 +224,12 @@ export default function Articles({
             showReadingTime,
             showExcerpt,
             readMoreLabel,
+            articleTitleHeadingLevel,
           }}
         >
           <div className="soundx-articles-content">
             <div ref={list} className="soundx-articles-list">
-              {children}
+              {items}
             </div>
             {layout === "grid" && (count === undefined || count > 2) && (
               <div className="soundx-articles-navigation">

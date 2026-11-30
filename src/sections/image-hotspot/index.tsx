@@ -1,33 +1,60 @@
 "use client";
 import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
-import { type ReactNode, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Children,
+  isValidElement,
+  type ReactNode,
+  type Ref,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { ProductCard } from "@/components/ui/product-card";
 import { cn } from "@/lib/cn";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
+import {
+  SECTION_VERTICAL_PADDING,
+  type SectionLayoutProps,
+} from "@/sections/section-layout";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
-import { IMAGE_HOTSPOT_CONTEXT } from "./context";
-import type { HotspotProduct } from "./image-hotspot-item";
+import { type HotspotLayout, IMAGE_HOTSPOT_CONTEXT } from "./context";
+import ImageHotspotHeading from "./heading";
+import ImageHotspotItem, { type HotspotProduct } from "./image-hotspot-item";
 import { HotspotProductCard } from "./product";
+import {
+  HOTSPOT_HEADING_TYPE,
+  HOTSPOT_IMAGE,
+  HOTSPOT_ITEM_TYPE,
+} from "./schema";
 import "./image-hotspot.css";
 
-type ImageHotspotProps = WeaverseElementProps & {
-  layout?: "image-only" | "product-slider";
-  heading?: string;
-  enableRadius?: boolean;
-  image?: WeaverseImage;
-  mobileImage?: WeaverseImage;
-  altText?: string;
-  showBadge?: boolean;
-  badgeLabel?: string;
-  children?: ReactNode;
-};
+type ImageHotspotProps = WeaverseElementProps &
+  SectionLayoutProps & {
+    layout?: HotspotLayout;
+    heading?: string;
+    headingLevel?: string;
+    useContentBlocks?: boolean;
+    enableRadius?: boolean;
+    image?: Partial<WeaverseImage>;
+    mobileImage?: Partial<WeaverseImage>;
+    altText?: string;
+    showBadge?: boolean;
+    badgeLabel?: string;
+    children?: ReactNode;
+    ref?: Ref<HTMLElement>;
+  };
 
 export default function ImageHotspot({
-  layout,
+  layout = "image-only",
+  contentWidth = "design-default",
+  verticalPadding = "design-default",
   heading,
+  headingLevel,
+  useContentBlocks,
   enableRadius,
   image,
   mobileImage,
@@ -36,16 +63,41 @@ export default function ImageHotspot({
   badgeLabel,
   children,
   className,
+  ref,
   ...rest
 }: ImageHotspotProps) {
   let instance = useItemInstance();
   let data = instance?.data;
-  let ids: string[] = data?.children?.length
-    ? data.children.map((child: { id: string }) => child.id)
-    : (data?.childIds ?? []);
-  let blocks: NonNullable<ReturnType<typeof useItemInstance>>[] = ids
-    .map((id) => instance?.weaverse.itemInstances.get(id))
-    .filter(Boolean);
+  let ids: string[] =
+    data?.children && (useContentBlocks || data.children.length)
+      ? data.children.map((child: { id: string }) => child.id)
+      : (data?.childIds ?? []);
+  let childInstances = new Map(
+    ids.map((id) => [id, instance?.weaverse.itemInstances.get(id)]),
+  );
+  let blocks = [...childInstances.values()].flatMap((block) =>
+    block?.data.type === HOTSPOT_ITEM_TYPE ? [block] : [],
+  );
+  let sceneChildren: ReactNode[] = [];
+  let headingChild: ReactNode;
+  for (let child of Children.toArray(children)) {
+    if (!isValidElement<{ id?: string }>(child)) continue;
+    let id = child.props.id;
+    let type = id ? childInstances.get(id)?.data.type : undefined;
+    if (
+      type === HOTSPOT_ITEM_TYPE ||
+      (!instance && child.type === ImageHotspotItem)
+    ) {
+      sceneChildren.push(child);
+    } else if (
+      useContentBlocks &&
+      !headingChild &&
+      (type === HOTSPOT_HEADING_TYPE ||
+        (!instance && child.type === ImageHotspotHeading))
+    ) {
+      headingChild = child;
+    }
+  }
   let snapshot = () =>
     JSON.stringify(blocks.map((block) => block.getSnapShot()));
   let serialized = useSyncExternalStore(
@@ -61,14 +113,10 @@ export default function ImageHotspot({
   let items = (
     JSON.parse(serialized) as {
       id: string;
-      type: string;
       __hidden?: boolean;
       loaderData?: HotspotProduct | null;
     }[]
-  ).filter(
-    (item) =>
-      item.type === "image-hotspot-item" && !item.__hidden && item.loaderData,
-  );
+  ).filter((item) => !item.__hidden && item.loaderData);
   let [selectedId, setSelectedId] = useState<string>();
   let active = items.find((item) => item.id === selectedId) ?? items[0];
   let slider = layout === "product-slider";
@@ -79,35 +127,59 @@ export default function ImageHotspot({
     let next = items[index + direction];
     if (next) setSelectedId(next.id);
   };
-  let fallbackImage = image?.url ? image : mobileImage;
+  let scene = image?.url
+    ? image
+    : !useContentBlocks && mobileImage?.url
+      ? mobileImage
+      : HOTSPOT_IMAGE;
+  let mobileUrl = mobileImage?.url;
   return (
     <section
       {...elementAttributes(rest)}
-      className={cn("soundx-image-hotspot", className)}
+      ref={ref}
+      className={cn(
+        "soundx-image-hotspot",
+        SECTION_VERTICAL_PADDING[verticalPadding],
+        className,
+      )}
       data-layout={layout}
       data-radius={enableRadius === true}
+      data-content-width={contentWidth}
     >
-      {heading && (
-        <header className="soundx-image-hotspot-heading">
-          <h2 className="font-heading text-heading-h4">{heading}</h2>
-        </header>
-      )}
+      {!slider &&
+        (useContentBlocks ? (
+          headingChild
+        ) : (
+          <ImageHotspotHeading heading={heading} headingLevel={headingLevel} />
+        ))}
       <IMAGE_HOTSPOT_CONTEXT.Provider
-        value={{ activeId: active?.id, select: setSelectedId }}
+        value={{
+          activeId: active?.id,
+          select: setSelectedId,
+          layout,
+          useContentBlocks,
+        }}
       >
         <div className="soundx-image-hotspot-container">
           <div className="soundx-image-hotspot-content">
             <div className="soundx-image-hotspot-scene">
-              {fallbackImage?.url && (
+              {scene.url && (
                 <picture
                   style={{ position: "absolute", inset: 0, display: "block" }}
                 >
-                  {mobileImage?.url && (
-                    <source media="(width < 1024px)" srcSet={mobileImage.url} />
+                  {mobileUrl && (
+                    <source
+                      media={
+                        useContentBlocks
+                          ? "(width < 768px)"
+                          : "(width < 1024px)"
+                      }
+                      srcSet={mobileUrl}
+                    />
                   )}
                   <Image
-                    src={fallbackImage.url}
-                    alt={altText?.trim() || fallbackImage.altText || ""}
+                    src={scene.url}
+                    alt={altText?.trim() || scene.altText || ""}
                     fill
                     unoptimized
                     className="object-cover"
@@ -115,7 +187,7 @@ export default function ImageHotspot({
                   />
                 </picture>
               )}
-              {children}
+              {instance || useContentBlocks ? sceneChildren : children}
             </div>
             {slider && (
               <div className="soundx-image-hotspot-panel">
@@ -158,6 +230,19 @@ export default function ImageHotspot({
                       <HotspotProductCard
                         product={active.loaderData}
                         badgeLabel={showBadge ? badgeLabel : undefined}
+                      />
+                    </div>
+                  )}
+                  {!active && instance?.weaverse.isDesignMode && (
+                    <div className="soundx-image-hotspot-card">
+                      <ProductCard
+                        title="Apple Lightning Earpods"
+                        brand="Apple"
+                        price="$60.00"
+                        image={{
+                          src: "/sections/image-hotspot/speaker.png",
+                          alt: "",
+                        }}
                       />
                     </div>
                   )}

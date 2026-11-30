@@ -16,3 +16,10 @@
 - The new Contained preset enables a 16 px desktop radius. The Chrome fixture measured frame sizes of 1336 × 670 px at 1728 px, 834 × 469.125 px at 834 px, and 430 × 322.5 px at 430 px. It also checked long copy and desktop radius settings.
 - The isolated snapshot passed format, lint, typecheck with GraphQL validation, all 74 tests, and the Next.js production build. The worktree passed format, lint, all 80 tests, and the diff check.
 - Designer review remains pending for the radius carried over when switching a new Video section to Full width. Live Studio controls, CTA navigation, and merchant-video playback remain unverified.
+
+## 2026-11-26
+
+- Follow-up from Studio review: fix CTA alignment after introducing nested Video blocks and clarify the Heading level control. The Content block now inherits alignment in the Video stylesheet. The inspector explains that heading level changes the HTML tag while preserving the text size.
+- The Chrome fixture verified left, center, and right alignment for both layouts at 1728, 834, and 430 px. All nine Video tests, targeted Biome checks, typecheck with GraphQL validation, and the diff check passed. Editing the heading in live Studio remains unverified.
+- Follow-up: explicit heading levels now set both the HTML tag and the matching SoundX font size, line height, and font weight via the existing typography utilities. Design default retains the preset's responsive typography. The Video tests cover explicit H1 and H4 selections and the Full width default.
+- Moved Subheading, Heading, Paragraph, and Button to the Video preset root. An internal layout wrapper preserves spacing and alignment. The previous Content block remains registered for compatibility with saved nested items. The SDK preset test verifies the direct children and their order. Format, lint, typecheck with GraphQL validation, all 104 tests, and the diff check passed. The live Studio tree remains pending verification.

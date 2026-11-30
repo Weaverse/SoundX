@@ -1,6 +1,6 @@
 "use client";
 
-import type { WeaverseImage } from "@weaverse/hydrogen/next";
+import { useItemInstance, type WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
 import { Children, isValidElement, type ReactNode, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -30,6 +30,7 @@ export default function Accordion({
   openFirst = true,
   image = ACCORDION_IMAGE,
   imagePosition = "center center",
+  useContentBlocks,
   children,
   className,
   ...rest
@@ -39,13 +40,21 @@ export default function Accordion({
   openFirst?: boolean;
   image?: Partial<WeaverseImage>;
   imagePosition?: string;
+  useContentBlocks?: boolean;
   children?: ReactNode;
 }) {
+  let savedChildren = useItemInstance()?.data.children;
+  let rows =
+    useContentBlocks === true &&
+    Array.isArray(savedChildren) &&
+    savedChildren.length === 0
+      ? null
+      : children;
   let [selection, setSelection] = useState<{
     openFirst: boolean;
     id?: string | null;
   }>({ openFirst });
-  let ids = Children.toArray(children).flatMap((child) =>
+  let ids = Children.toArray(rows).flatMap((child) =>
     isValidElement<{ id?: string }>(child) && child.props.id
       ? [child.props.id]
       : [],
@@ -97,7 +106,7 @@ export default function Accordion({
               setSelection({ openFirst, id: activeId === id ? null : id }),
           }}
         >
-          <div className="soundx-accordion-items">{children}</div>
+          <div className="soundx-accordion-items">{rows}</div>
         </ACCORDION_CONTEXT.Provider>
       </div>
     </section>

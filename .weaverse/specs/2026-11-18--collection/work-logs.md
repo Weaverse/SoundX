@@ -55,3 +55,35 @@
 - The shared preset starts in Banner in grid and seeds four editable tabs with empty Shopify selections. Its default heading is layout-specific. Authored headings, tab order and resource selections are preserved across layout changes.
 - Independently verified all nine layout and viewport combinations in Chrome using a temporary Next.js route with the Weaverse renderer and fixture data. At 430 px, the default Banner in grid heading wraps naturally to two lines and the banner starts at y=209.19 px with a 40 px header gap. At 1728 px, its View all link ends at x=1520 px. Verified desktop banner headings, the split banner's 8 px tablet radius, pane scrolling, and CTA fit at 767/768 and 1023/1024 px with longer fixture copy.
 - The isolated snapshot passed format, lint, typecheck with GraphQL validation, all 78 tests, production build and diff checks. The first banner's artwork and desktop crop, Studio editing with the Shopify catalog, and published rendering remain pending. The desktop fixture banner is taller than the Figma frame because its grid row follows the adjacent product cards.
+
+## 2026-11-27 — Studio content blocks and heading controls
+
+- Added three direct content blocks followed by the four existing tabs. The
+  SDK preview created all seven with the same data as the Add section preset.
+  Tabs, their resource selections, and legacy fields retain their saved data.
+- Compared the default preset and legacy layouts at 1728, 834, and 430 px in
+  Chromium. Measured geometry and responsive typography matched the baseline.
+  Verified level-only, size-only, and combined selections for both headings.
+- Checked tab order and keyboard navigation with live SDK stores in a local
+  fixture. Switched through all layouts with authored copy, media, and picker
+  values; removed content blocks and reopened the serialized draft.
+- Format, lint, typecheck, GraphQL validation, 136 tests, whitespace, and the
+  production build passed. The production Section Preview showed the expected
+  Banner in grid heading, View all placeholder, and disabled banner CTA.
+- Hosted Studio Add section, outline, and Shopify picker revalidation remain
+  for manual review.
+
+## 2026-11-27 — Use one Heading level control
+
+- Removed Heading size from the section and Banner, including their legacy
+  settings. Existing size values are ignored. Explicit H1–H6 selections
+  change both the tag and typography; Design default keeps the original
+  responsive classes. The seven-block preset is unchanged apart from the
+  removed setting.
+- Chromium verified all six levels and Design default across the three
+  layouts and both data models at 1728, 834, and 430 px. Format, lint,
+  typecheck, five Collection tests, and `git diff --check` passed.
+
+## 2026-11-28 — Content width and Vertical padding
+
+Added both controls to the Layout inspector for all three layouts. Preserved the default and legacy outer frame geometry, including the split layout's narrower tablet frame. Verified arrow-key tab selection, independent product-pane scrolling, and persistence of both values in Studio. See the [layout verification log](../2026-11-28--four-section-layout-controls/work-logs.md).

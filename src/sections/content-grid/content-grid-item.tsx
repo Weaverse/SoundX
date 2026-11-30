@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import { resolveHeading } from "@/sections/heading-level";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -15,6 +16,8 @@ type ContentGridItemProps = WeaverseElementProps & {
   imagePosition?: CSSProperties["objectPosition"];
   overlayOpacity?: number;
   heading?: string;
+  headingLevel?: string;
+  textColor?: string;
   linkUrl?: string;
 };
 
@@ -25,11 +28,18 @@ export default function ContentGridItem({
   imagePosition = "center center",
   overlayOpacity = 0,
   heading,
+  headingLevel,
+  textColor,
   linkUrl,
   className,
   ...rest
 }: ContentGridItemProps) {
   let fallbackImage = image?.url ? image : mobileImage;
+  let { tag: Heading, typography } = resolveHeading(
+    headingLevel,
+    "h3",
+    "text-heading-h4",
+  );
   let content = (
     <>
       {fallbackImage?.url && (
@@ -56,9 +66,15 @@ export default function ContentGridItem({
         />
       )}
       {heading && (
-        <h3 className="soundx-content-grid-item-heading font-heading text-heading-h4">
+        <Heading
+          className={cn(
+            "soundx-content-grid-item-heading font-heading",
+            typography,
+          )}
+          style={{ color: textColor?.trim() || undefined }}
+        >
           {heading}
-        </h3>
+        </Heading>
       )}
     </>
   );

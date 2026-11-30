@@ -6,6 +6,7 @@ type AppearanceSettings = {
   pageWidth?: number;
   buttonRadius?: number;
   cardRadius?: number;
+  compactRadius?: number;
 
   colorBackground?: string;
   colorSurfaceLight?: string;
@@ -36,7 +37,13 @@ type AppearanceSettings = {
   colorLabelAccent?: string;
   colorLabelSale?: string;
   colorInteractionAccent?: string;
+  colorInformation?: string;
+  colorSuccess?: string;
   colorMediaOverlay?: string;
+  colorPromotionSurface?: string;
+  colorPromotionHeading?: string;
+  colorPromotionText?: string;
+  colorPromotionTimer?: string;
   colorAnnouncementText?: string;
   colorAnnouncementBackground?: string;
   colorHeaderText?: string;
@@ -69,6 +76,7 @@ export default function ThemeStyles() {
   for (let [variable, value] of [
     ["--soundx-button-radius", settings.buttonRadius],
     ["--soundx-card-radius", settings.cardRadius],
+    ["--soundx-compact-radius", settings.compactRadius],
   ] as const) {
     if (typeof value === "number" && Number.isFinite(value)) {
       declarations.push(`${variable}: ${Math.min(40, Math.max(0, value))}px`);
@@ -109,7 +117,13 @@ export default function ThemeStyles() {
     ["--soundx-label-accent", settings.colorLabelAccent],
     ["--soundx-label-sale", settings.colorLabelSale],
     ["--soundx-interaction-accent", settings.colorInteractionAccent],
+    ["--soundx-information", settings.colorInformation],
+    ["--soundx-success", settings.colorSuccess],
     ["--soundx-media-overlay", settings.colorMediaOverlay],
+    ["--soundx-promotion-surface", settings.colorPromotionSurface],
+    ["--soundx-promotion-heading", settings.colorPromotionHeading],
+    ["--soundx-promotion-text", settings.colorPromotionText],
+    ["--soundx-promotion-timer", settings.colorPromotionTimer],
     ["--soundx-announcement-text", settings.colorAnnouncementText],
     ["--soundx-announcement-background", settings.colorAnnouncementBackground],
     ["--soundx-header-text", settings.colorHeaderText],

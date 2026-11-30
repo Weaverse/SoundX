@@ -1,0 +1,145 @@
+.soundx-promotions-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.soundx-promotions-tiles:not(:has(> .soundx-promotions-tile)) {
+  display: none;
+}
+
+.soundx-promotions-tiles[data-promotions-canvas]:not(
+  :has(> .soundx-promotions-tile)
+) {
+  display: grid;
+  min-block-size: 5rem;
+  background: var(--color-media-overlay);
+}
+
+.soundx-promotions-tile {
+  --promotions-inset: min(39px, 10%);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--color-media-overlay);
+}
+
+/* The spacer and copy share a grid cell, so either can set the minimum height. */
+.soundx-promotions-tile::before {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  aspect-ratio: 462 / 320;
+  align-self: start;
+}
+
+.soundx-promotions-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-media-overlay);
+  opacity: 0.3;
+}
+
+.soundx-promotions-image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.soundx-promotions-copy {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: end;
+  inline-size: min(400px, 100% - 2 * var(--promotions-inset));
+  min-inline-size: 0;
+  margin-inline-start: var(--promotions-inset);
+  padding-block: 28px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.soundx-promotions-slot {
+  min-block-size: 0;
+}
+
+.soundx-promotions-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.soundx-promotions-details-spaced {
+  padding-block-start: 16px;
+}
+
+@media (width < 768px) {
+  .soundx-promotions-description {
+    display: none;
+  }
+
+  .soundx-promotions-reveal:not(:has(a, button)) {
+    display: none;
+  }
+}
+
+@media (width >= 768px) {
+  .soundx-promotions-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1024px) {
+  .soundx-promotions-tile {
+    --promotions-inset: min(40px, 10%);
+  }
+
+  .soundx-promotions-copy {
+    padding-block: 24px;
+  }
+}
+
+@media (width >= 1024px) and (hover: hover) and (pointer: fine) {
+  .soundx-promotions-tiles:not([data-promotions-canvas])
+    .soundx-promotions-tile {
+    &::after {
+      transition: opacity 300ms ease-out;
+    }
+
+    .soundx-promotions-reveal {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition:
+        grid-template-rows 300ms ease-out,
+        opacity 300ms ease-out;
+    }
+
+    /* Keep links reachable by Tab while the collapsed slot occupies zero space. */
+    &:not(:hover, :focus-within) {
+      &::after {
+        opacity: 0;
+      }
+
+      .soundx-promotions-reveal {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundx-promotions-tiles:not([data-promotions-canvas])
+    .soundx-promotions-tile {
+    &::after,
+    .soundx-promotions-reveal {
+      transition: none;
+    }
+  }
+}

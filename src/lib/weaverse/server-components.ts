@@ -2,7 +2,10 @@ import "server-only";
 
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
 import { loadArticleItem } from "@/sections/articles/loader";
-import { articleItemSchema } from "@/sections/articles/schema";
+import {
+  articleItemSchema,
+  articlesItemSchema,
+} from "@/sections/articles/schema";
 import {
   loadCollection,
   loadCollectionTab,
@@ -19,6 +22,7 @@ import {
 } from "@/sections/comparison/loader";
 import {
   comparisonProductSchema,
+  legacyComparisonProductSchema,
   schema as comparisonSchema,
 } from "@/sections/comparison/schema";
 
@@ -26,6 +30,9 @@ import { loadFeaturedProduct } from "@/sections/featured-product/loader";
 import { schema as featuredProductSchema } from "@/sections/featured-product/schema";
 import { loadImageHotspotItem } from "@/sections/image-hotspot/loader";
 import { imageHotspotItemSchema } from "@/sections/image-hotspot/schema";
+
+import { loadProductSliderProduct } from "@/sections/product-slider/loader";
+import { productSliderProductSchema } from "@/sections/product-slider/schema";
 
 import { SECTION_SCHEMAS } from "./section-schemas";
 
@@ -40,9 +47,12 @@ const SECTION_LOADERS = new Map<
   [collectionTabSchema, loadCollectionTab],
   [comparisonSchema, loadComparison],
   [comparisonProductSchema, loadComparisonProduct],
+  [legacyComparisonProductSchema, loadComparisonProduct],
   [imageHotspotItemSchema, loadImageHotspotItem],
   [articleItemSchema, loadArticleItem],
+  [articlesItemSchema, loadArticleItem],
   [featuredProductSchema, loadFeaturedProduct],
+  [productSliderProductSchema, loadProductSliderProduct],
 ]);
 
 export const WEAVERSE_SERVER_COMPONENTS: WeaverseNextComponent[] =

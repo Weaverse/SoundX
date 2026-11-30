@@ -1,9 +1,9 @@
 # Content Grid
 
-- Status: User tested; automated checks passed; pre-commit review complete
+- Status: Studio block update implemented for review
 - Owner: SoundX maintainers
 - Created: 2026-11-19
-- Last Updated: 2026-11-19
+- Last Updated: 2026-11-27
 
 ## Original Prompt
 
@@ -16,3 +16,7 @@ The user approved a parent schema with heading/link, desktop hover zoom controls
 ## Scope updates
 
 The user requested the reviewed schema be written to the repository. This step does not register the section or implement its UI.
+
+The Studio block update adds direct Heading and View all link children before
+the original five tiles in the preset. Saved sections retain their editable
+section-level heading and link, including explicitly blank values.

@@ -1,6 +1,9 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
 const DEFAULT_HEADING = "Discover the Brands";
+export const DISCOVER_BRANDS_HEADING_TYPE = "discover-brands-heading";
+const DEFAULT_TEXT_COLOR = "#757575";
 
 const BRAND_LOGOS = [
   ["NORDEN", "norden", 144, 48],
@@ -26,7 +29,7 @@ export const presetLogoUrls = {
 export const schema = createSchema({
   type: "discover-brands",
   title: "Discover the Brands",
-  childTypes: ["brand-logo"],
+  childTypes: [DISCOVER_BRANDS_HEADING_TYPE, "brand-logo"],
   settings: [
     {
       group: "Layout",
@@ -66,18 +69,66 @@ export const schema = createSchema({
       group: "Content",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+          helpText:
+            "Existing sections use the Heading field below. To switch to blocks, add a Heading block and copy your content before turning this on.",
+        },
+        {
           type: "text",
           name: "heading",
           label: "Heading",
           defaultValue: DEFAULT_HEADING,
+          condition: (data: { useContentBlocks?: boolean }) =>
+            data.useContentBlocks !== true,
+        },
+        {
+          ...headingLevelInput(),
+          condition: (data: { useContentBlocks?: boolean }) =>
+            data.useContentBlocks !== true,
         },
       ],
     },
   ],
   presets: {
-    heading: DEFAULT_HEADING,
-    children: BRAND_PRESETS.map((brand) => ({ type: "brand-logo", ...brand })),
+    useContentBlocks: true,
+    children: [
+      {
+        type: DISCOVER_BRANDS_HEADING_TYPE,
+        content: DEFAULT_HEADING,
+        textColor: DEFAULT_TEXT_COLOR,
+      },
+      ...BRAND_PRESETS.map((brand) => ({ type: "brand-logo", ...brand })),
+    ],
   },
+});
+
+export const discoverBrandsHeadingSchema = createSchema({
+  type: DISCOVER_BRANDS_HEADING_TYPE,
+  title: "Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "content",
+          label: "Heading",
+          defaultValue: DEFAULT_HEADING,
+        },
+        {
+          type: "color",
+          name: "textColor",
+          label: "Text color",
+          defaultValue: DEFAULT_TEXT_COLOR,
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
 });
 
 export const brandLogoSchema = createSchema({

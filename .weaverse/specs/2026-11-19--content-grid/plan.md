@@ -5,6 +5,13 @@
 3. Build presentation components, responsive layout and the shared Button integration — implemented.
 4. Register client components and shared schemas — implemented; server registry derives the shared list without new loaders.
 5. Automated checks and user testing passed. Studio mobile render and outline selection verified; exhaustive editing/reordering and tablet/desktop hover verification remain pending.
+6. Add Heading and View all link directly to the preset, followed by the
+   original five tiles. Route the two header leaves into the existing header
+   without changing the grid children used for desktop sizing.
+7. Preserve the editable legacy header settings until the saved
+   `useContentBlocks` flag enables the block tree. Check SDK preview, edited
+   and deleted blocks, reordered tiles, and desktop sizing with the banner on
+   and off. Check Add section, selection, outlines, and persistence in Studio.
 
 ## Files touched
 

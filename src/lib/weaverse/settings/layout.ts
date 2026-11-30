@@ -24,5 +24,12 @@ export const layoutSettings = {
       defaultValue: 16,
       configs: { min: 0, max: 40, step: 1, unit: "px" },
     },
+    {
+      type: "range",
+      name: "compactRadius",
+      label: "Small element corner radius",
+      defaultValue: 8,
+      configs: { min: 0, max: 40, step: 1, unit: "px" },
+    },
   ],
 } as const satisfies WeaverseNextThemeSchemaGroup;

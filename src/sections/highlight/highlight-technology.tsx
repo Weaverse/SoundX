@@ -4,6 +4,7 @@ import type { WeaverseImage } from "@weaverse/hydrogen/next";
 import Image from "next/image";
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
+import { supportsSectionHover } from "@/sections/interaction";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -17,9 +18,6 @@ const LOGOS = {
   heos: "HEOS Built-in",
   "8k": "8K",
 };
-const DESKTOP_HOVER =
-  "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
-
 export default function HighlightTechnology({
   logo = "dolby-vision",
   customLogo,
@@ -46,13 +44,13 @@ export default function HighlightTechnology({
     logo === "custom" ? altText || customLogo?.altText : logo && LOGOS[logo];
   let preset = logo === "custom" ? undefined : TECHNOLOGY_DESCRIPTIONS[logo];
   let selectedDescription = preset ? rest[preset.field] : undefined;
+  // An untouched per-logo default can be injected into older saved items.
+  // Keep their generic copy unless the selected field has its own edit.
   let copy =
     typeof selectedDescription === "string" &&
     selectedDescription !== preset?.copy
       ? selectedDescription
-      : description?.trim()
-        ? description
-        : preset?.copy;
+      : (description ?? preset?.copy);
   let hasDescription = Boolean(copy?.trim());
   let revealed = hasDescription && (open || hovered);
   let logoImage = src && (
@@ -85,9 +83,10 @@ export default function HighlightTechnology({
           onPointerEnter={(event) => {
             if (
               event.pointerType === "mouse" &&
-              window.matchMedia(DESKTOP_HOVER).matches
-            )
+              supportsSectionHover(event.pointerType)
+            ) {
               setHovered(true);
+            }
           }}
           onPointerLeave={() => setHovered(false)}
           onClick={() => {

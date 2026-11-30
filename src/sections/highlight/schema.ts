@@ -1,7 +1,9 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
 type HighlightSettings = {
   layout?: "technology-grid" | "benefit-cards";
+  useContentBlocks?: boolean;
 };
 
 const BENEFIT_PRESETS = [
@@ -40,9 +42,14 @@ const DEFAULT_BENEFIT = BENEFIT_PRESETS[0];
 type BenefitField = "heading" | "subheading" | "description";
 
 const BENEFIT_FIELDS = [
-  { name: "heading", label: "Heading", type: "text" },
-  { name: "subheading", label: "Subheading", type: "text" },
-  { name: "description", label: "Description", type: "textarea" },
+  { name: "heading", label: "Heading", defaultValue: "", type: "text" },
+  { name: "subheading", label: "Subheading", defaultValue: "", type: "text" },
+  {
+    name: "description",
+    label: "Description",
+    defaultValue: "",
+    type: "textarea",
+  },
 ] as const;
 
 function benefitFieldName(icon: string, field: BenefitField) {
@@ -64,10 +71,54 @@ export function resolveBenefitCopy(
   return preset[field];
 }
 
+export const TECHNOLOGY_DESCRIPTIONS = {
+  "dolby-vision": {
+    field: "dolbyVisionDescription",
+    copy: "Enjoy Dolby Vision content from a compatible source device and TV. Dolby Vision is a stunning HDR imaging technology that brings extraordinary color, contrast, and brightness to the screen.",
+  },
+  "hdr10-plus": {
+    field: "hdr10PlusDescription",
+    copy: "HDR10+ adjusts brightness and contrast scene by scene for compatible HDR content and displays.",
+  },
+  heos: {
+    field: "heosDescription",
+    copy: "HEOS Built-in lets you stream music and play it across multiple rooms with compatible devices.",
+  },
+  "8k": {
+    field: "eightKDescription",
+    copy: "8K offers four times the pixel count of 4K for finer detail with compatible content and displays.",
+  },
+} as const;
+
+const TECHNOLOGY_PRESET_ORDER = [
+  "dolby-vision",
+  "hdr10-plus",
+  "heos",
+  "8k",
+  "8k",
+  "heos",
+  "hdr10-plus",
+  "dolby-vision",
+] as const;
+
+const HEADING = "Our technologies";
+const LABEL = "Why Choose Us";
+const DESIGN_DEFAULT = "design-default";
+
+export const HIGHLIGHT_CONTENT_TYPES = {
+  heading: "highlight--heading",
+  label: "highlight--label",
+} as const;
+
 export const schema = createSchema({
   type: "highlight",
   title: "Highlight",
-  childTypes: ["highlight-technology", "highlight-benefit"],
+  childTypes: [
+    HIGHLIGHT_CONTENT_TYPES.heading,
+    HIGHLIGHT_CONTENT_TYPES.label,
+    "highlight-technology",
+    "highlight-benefit",
+  ],
   settings: [
     {
       group: "Layout",
@@ -93,51 +144,99 @@ export const schema = createSchema({
       group: "Content",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+        },
+        {
           type: "text",
           name: "eyebrow",
           label: "Label above heading",
-          defaultValue: "Why Choose Us",
+          defaultValue: LABEL,
           condition: (data: HighlightSettings) =>
-            data.layout === "benefit-cards",
+            data.useContentBlocks !== true && data.layout === "benefit-cards",
         },
         {
           type: "text",
           name: "heading",
           label: "Heading",
-          defaultValue: "Our technologies",
+          defaultValue: HEADING,
+          condition: (data: HighlightSettings) =>
+            data.useContentBlocks !== true,
+        },
+        {
+          ...headingLevelInput(),
+          condition: (data: HighlightSettings) =>
+            data.useContentBlocks !== true,
         },
       ],
     },
   ],
   presets: {
     layout: "technology-grid",
-    heading: "Our technologies",
-    eyebrow: "Why Choose Us",
-    children: BENEFIT_PRESETS.map((benefit) => ({
-      type: "highlight-benefit",
-      ...benefit,
-    })),
+    useContentBlocks: true,
+    children: [
+      {
+        type: HIGHLIGHT_CONTENT_TYPES.heading,
+        heading: HEADING,
+        headingLevel: DESIGN_DEFAULT,
+      },
+      { type: HIGHLIGHT_CONTENT_TYPES.label, eyebrow: LABEL },
+      ...TECHNOLOGY_PRESET_ORDER.map((logo) => ({
+        type: "highlight-technology",
+        logo,
+        [TECHNOLOGY_DESCRIPTIONS[logo].field]:
+          TECHNOLOGY_DESCRIPTIONS[logo].copy,
+      })),
+      ...BENEFIT_PRESETS.map((benefit) => ({
+        type: "highlight-benefit",
+        ...benefit,
+      })),
+    ],
   },
 });
 
-export const TECHNOLOGY_DESCRIPTIONS = {
-  "dolby-vision": {
-    field: "dolbyVisionDescription",
-    copy: "Enjoy Dolby Vision content from a compatible source device and TV. Dolby Vision is a stunning HDR imaging technology that brings extraordinary color, contrast, and brightness to the screen.",
-  },
-  "hdr10-plus": {
-    field: "hdr10PlusDescription",
-    copy: "HDR10+ adjusts brightness and contrast scene by scene for compatible HDR content and displays.",
-  },
-  heos: {
-    field: "heosDescription",
-    copy: "HEOS Built-in lets you stream music and play it across multiple rooms with compatible devices.",
-  },
-  "8k": {
-    field: "eightKDescription",
-    copy: "8K offers four times the pixel count of 4K for finer detail with compatible content and displays.",
-  },
-} as const;
+export const highlightHeadingSchema = createSchema({
+  type: HIGHLIGHT_CONTENT_TYPES.heading,
+  title: "Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "heading",
+          label: "Heading",
+          defaultValue: HEADING,
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
+  presets: { heading: HEADING, headingLevel: DESIGN_DEFAULT },
+});
+
+export const highlightLabelSchema = createSchema({
+  type: HIGHLIGHT_CONTENT_TYPES.label,
+  title: "Label above heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "eyebrow",
+          label: "Label above heading",
+          defaultValue: LABEL,
+        },
+      ],
+    },
+  ],
+  presets: { eyebrow: LABEL },
+});
 
 export const highlightTechnologySchema = createSchema({
   type: "highlight-technology",
@@ -166,12 +265,14 @@ export const highlightTechnologySchema = createSchema({
           type: "image",
           name: "customLogo",
           label: "Custom logo",
+          defaultValue: { url: "" },
           condition: (data: { logo?: string }) => data.logo === "custom",
         },
         {
           type: "text",
           name: "altText",
           label: "Custom logo alternative text",
+          defaultValue: "",
           condition: (data: { logo?: string }) => data.logo === "custom",
         },
       ],
@@ -183,6 +284,8 @@ export const highlightTechnologySchema = createSchema({
           type: "textarea",
           name: "description",
           label: "Description on hover",
+          // The SDK skips null defaults so saved empty descriptions stay distinct.
+          defaultValue: null,
           condition: (data: { logo?: string }) => data.logo === "custom",
         },
         ...Object.entries(TECHNOLOGY_DESCRIPTIONS).map(([logo, preset]) => ({
@@ -225,6 +328,7 @@ export const highlightBenefitSchema = createSchema({
           type: "image",
           name: "customIcon",
           label: "Custom icon",
+          defaultValue: { url: "" },
           condition: (data: { icon?: string }) => data.icon === "custom",
         },
       ],

@@ -22,6 +22,7 @@ type CollectionItemProps = WeaverseElementProps &
   CollectionItemSettings & {
     image?: WeaverseImage;
     titlePlacement?: "on-image" | "below-image";
+    titleColor?: string;
     eyebrow?: string;
     previewIndex?: number;
     loaderData?: CollectionContent | null;
@@ -32,6 +33,7 @@ export default function CollectionItem({
   imagePosition,
   showProductCount,
   titlePlacement,
+  titleColor,
   eyebrow: customEyebrow,
   loaderData,
   previewIndex = 0,
@@ -63,15 +65,24 @@ export default function CollectionItem({
   }
   if (!context) return <li {...attrs} hidden />;
 
-  let { layout, activeId, setActiveId, eyebrow } = context;
+  let {
+    layout,
+    activeId,
+    setActiveId,
+    eyebrow,
+    eyebrowAnchorId,
+    eyebrowAnchor,
+  } = context;
   let { title, href, imageUrl, productCount } = item;
   let cards = layout === "image-cards";
   let titleBelow = cards && titlePlacement === "below-image";
   let background = layout === "background-switch";
-  let itemEyebrow = customEyebrow?.trim() || eyebrow;
+  let override = customEyebrow?.trim();
+  let itemEyebrow = override || eyebrow;
+  let nameColor = cards ? titleColor?.trim() : undefined;
   let name = (
     <span className="flex items-start gap-2">
-      <span>{title}</span>
+      <span style={nameColor ? { color: nameColor } : undefined}>{title}</span>
       {!cards && productCount !== undefined && (
         <span className="font-sans text-ui-base">({productCount})</span>
       )}
@@ -146,9 +157,12 @@ export default function CollectionItem({
         ) : (
           media
         )}
-        {background && itemEyebrow && (
-          <span className="font-sans text-ui-base">{itemEyebrow}</span>
-        )}
+        {background &&
+          (!override && attrs["data-wv-id"] === eyebrowAnchorId && eyebrowAnchor
+            ? eyebrowAnchor
+            : itemEyebrow && (
+                <span className="font-sans text-ui-base">{itemEyebrow}</span>
+              ))}
         <span className="soundx-collection-title">
           <span>{name}</span>
           {!cards && !background && (

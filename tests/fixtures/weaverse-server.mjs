@@ -44,6 +44,35 @@ mock.module("next/headers", () => ({
     return new Headers({ host: "shop.example", "x-forwarded-proto": "https" });
   },
 }));
+
+if (scenario === "route-image-with-text-preview") {
+  let { default: HomePage } = await import("../../src/app/page.tsx");
+  let element = HomePage({
+    searchParams: Promise.resolve({
+      isPreviewMode: "true",
+      sectionType: "image-with-text",
+    }),
+  });
+  let child = element.props.children;
+  let result = await child.type(child.props);
+  let data = result.props.data;
+  assert.equal(data.page.id, "weaverse-preview-page");
+  assert.equal(data.configs.requestInfo.pathname, "/");
+  assert.equal(data.configs.requestInfo.pageType, "INDEX");
+  assert.equal(data.configs.sectionType, "image-with-text");
+  assert.deepEqual(
+    data.page.items
+      .filter(({ type }) => type === "image-with-text-image")
+      .map(({ data }) => data.desktopImage.url),
+    [
+      "/sections/image-with-text/terrace-speaker.png",
+      "/sections/content-grid/soundbar-dark.png",
+      "/sections/image-with-text/headphones-closeup.png",
+    ],
+  );
+  process.exit(0);
+}
+
 mock.module("@weaverse/hydrogen/next/server", () => ({
   createWeaverseNextServerClient: (options) => {
     clientCalls++;
@@ -68,46 +97,164 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
       [
         "main",
         "text-block",
+        "testimonials",
+        "testimonials--heading",
+        "testimonials--item",
+        "rich-text",
+        "rich-text--heading",
+        "rich-text--paragraph",
         "image-banner",
+        "image-banner-eyebrow",
+        "image-banner-heading",
+        "image-banner-description",
+        "image-banner-primary-cta",
+        "image-banner-secondary-cta",
         "discover-brands",
+        "discover-brands-heading",
         "brand-logo",
         "collection-list",
+        "collection-list-heading",
+        "collection-list-view-all",
+        "collection-list-eyebrow",
         "collection-list-item",
         "collection",
+        "collection-heading",
+        "collection-view-all",
+        "collection-banner",
         "collection-tab",
         "video",
+        "video-content",
+        "video-subheading",
+        "video-heading",
+        "video-paragraph",
+        "video-button",
         "comparison",
+        "comparison--section-heading",
+        "comparison--intro",
+        "comparison--product",
+        "comparison--row",
         "comparison-product",
         "comparison-row",
+        "contact-form",
+        "contact-form-heading",
+        "contact-form-paragraph",
+        "form-field",
+        "contact-form-submit",
         "content-grid",
+        "content-grid-heading",
+        "content-grid-link",
         "content-grid-item",
         "image-hotspot",
+        "image-hotspot-heading",
         "image-hotspot-item",
         "image-with-text",
         "image-with-text-story",
+        "image-with-text-image",
+        "image-with-text-subheading",
+        "image-with-text-heading",
+        "image-with-text-paragraph",
+        "image-with-text-button",
+        "image-with-text-split",
+        "image-with-text-split--subheading",
+        "image-with-text-split--heading",
+        "image-with-text-split--paragraph",
+        "image-with-text-split--button",
+        "image-with-text-split--image",
         "accordion",
         "accordion-item",
+        "accordion-description",
+        "accordion-button",
+        "countdown",
+        "countdown--heading",
+        "countdown--timer",
+        "countdown--paragraph",
+        "countdown--button",
         "articles",
         "article-item",
+        "articles--heading",
+        "articles--view-all",
+        "articles--item",
         "highlight",
+        "highlight--heading",
+        "highlight--label",
         "highlight-technology",
         "highlight-benefit",
         "slideshow",
         "slideshow-slide",
+        "slideshow-eyebrow",
+        "slideshow-heading",
+        "slideshow-description",
+        "slideshow-button",
         "featured-product",
+        "featured-product--shipping",
+        "featured-product-shipping",
+        "featured-product--heading",
+        "featured-product-heading",
+        "featured-product--description",
+        "featured-product-description",
+        "featured-product--shop-now",
+        "featured-product-shop-now",
+        "featured-product--note",
+        "featured-product-note",
+        "featured-product--image",
         "featured-product-image",
         "featured-product-spec-group",
         "featured-product-spec-row",
+        "product-slider",
+        "product-slider--banner",
+        "product-slider--banner-eyebrow",
+        "product-slider--banner-heading",
+        "product-slider--product",
+        "promotions-tiles",
+        "promotions-tiles--item",
+        "insta",
+        "insta--heading",
+        "insta--follow-link",
+        "insta--item",
+        "map",
+        "map--heading",
+        "map--address",
+        "map--opening-hours",
+        "map--directions",
+        "scrolling-text",
+        "scrolling-text--phrase",
+        "scrolling-text--icon-item",
+        "faq",
+        "faq--heading",
+        "faq--description",
+        "faq--support",
+        "faq--item",
       ],
     );
     for (let [type, loader] of [
+      ["insta", undefined],
+      ["insta--heading", undefined],
+      ["insta--follow-link", undefined],
+      ["insta--item", undefined],
+      ["scrolling-text", undefined],
+      ["scrolling-text--phrase", undefined],
+      ["scrolling-text--icon-item", undefined],
+      ["faq", undefined],
+      ["faq--heading", undefined],
+      ["faq--description", undefined],
+      ["faq--support", undefined],
+      ["faq--item", undefined],
+      ["testimonials", undefined],
+      ["testimonials--heading", undefined],
+      ["testimonials--item", undefined],
+      ["rich-text", undefined],
+      ["rich-text--heading", undefined],
+      ["rich-text--paragraph", undefined],
       ["collection", loadCollection],
       ["collection-tab", loadCollectionTab],
       ["comparison", loadComparison],
+      ["comparison--product", loadComparisonProduct],
       ["comparison-product", loadComparisonProduct],
       ["image-hotspot-item", loadImageHotspotItem],
       ["article-item", loadArticleItem],
+      ["articles--item", loadArticleItem],
       ["featured-product", loadFeaturedProduct],
+      ["product-slider--product", loadProductSliderProduct],
     ]) {
       let entry = options.components.find(
         (component) => component.schema.type === type,
@@ -156,6 +303,9 @@ let { loadImageHotspotItem } = await import(
 let { loadArticleItem } = await import("../../src/sections/articles/loader.ts");
 let { loadFeaturedProduct } = await import(
   "../../src/sections/featured-product/loader.ts"
+);
+let { loadProductSliderProduct } = await import(
+  "../../src/sections/product-slider/loader.ts"
 );
 let { loadWeaversePage } = await import("../../src/lib/weaverse/server.ts");
 if (routeCase) {

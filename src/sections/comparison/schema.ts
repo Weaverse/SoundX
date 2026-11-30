@@ -1,11 +1,164 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
-type ComparisonSettings = { layout?: "spec-table" | "product-cards" };
+export type ComparisonLayout = "spec-table" | "product-cards";
+
+export const COMPARISON_BLOCK_TYPES = {
+  heading: "comparison--section-heading",
+  intro: "comparison--intro",
+  product: "comparison--product",
+  row: "comparison--row",
+} as const;
+
+export const COMPARISON_INTRO_DEFAULTS = {
+  "spec-table": {
+    eyebrow: "DECISION TOOL / AUDIO",
+    heading: "Ways to hear everything.",
+    description:
+      "Compare fit, battery, cancellation, and sound profile before you choose.",
+    buttonLabel: "Compare all audio",
+  },
+  "product-cards": {
+    eyebrow: "Compare",
+    heading: "Which wireless headphones are made for you ?",
+    description:
+      "Not sure which one to choose? We selected our most popular wireless headphones. Compare them and choose the best version for your needs.",
+    buttonLabel: "Learn More",
+  },
+};
+
+const SECTION_HEADING_DEFAULTS = {
+  sectionHeading: "Comparison",
+  sectionLinkLabel: "View all articles",
+  sectionLinkUrl: "",
+};
+
+const SECTION_HEADING_INPUTS = [
+  { type: "text", name: "sectionHeading", label: "Section heading" },
+  { type: "text", name: "sectionLinkLabel", label: "Section link label" },
+  { type: "url", name: "sectionLinkUrl", label: "Section link URL" },
+] as const;
+
+const INTRO_INPUTS = [
+  { type: "text", name: "eyebrow", label: "Label above heading" },
+  { type: "text", name: "heading", label: "Heading" },
+  { type: "textarea", name: "description", label: "Description" },
+  { type: "text", name: "buttonLabel", label: "Collection button label" },
+] as const;
+
+type ComparisonSettings = {
+  layout?: ComparisonLayout;
+  useContentBlocks?: boolean;
+};
+
+function isSpecTable(data: ComparisonSettings) {
+  return data.layout !== "product-cards";
+}
+
+export const comparisonHeadingSchema = createSchema({
+  type: COMPARISON_BLOCK_TYPES.heading,
+  title: "Section Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Section heading",
+      inputs: [
+        ...SECTION_HEADING_INPUTS.map((input) => ({
+          ...input,
+          defaultValue: SECTION_HEADING_DEFAULTS[input.name],
+        })),
+        headingLevelInput(),
+      ],
+    },
+  ],
+  presets: { ...SECTION_HEADING_DEFAULTS, headingLevel: "design-default" },
+});
+
+export const comparisonIntroSchema = createSchema({
+  type: COMPARISON_BLOCK_TYPES.intro,
+  title: "Intro",
+  limit: 1,
+  settings: [
+    {
+      group: "Introduction",
+      inputs: [
+        ...INTRO_INPUTS.map((input) => ({
+          ...input,
+          defaultValue: null,
+          placeholder: COMPARISON_INTRO_DEFAULTS["spec-table"][input.name],
+          helpText: "Uses the selected layout’s design copy until edited.",
+        })),
+        headingLevelInput(),
+        {
+          type: "color",
+          name: "subheadingColor",
+          label: "Subheading color",
+          defaultValue: "",
+        },
+        {
+          type: "color",
+          name: "headingColor",
+          label: "Heading color",
+          defaultValue: "",
+        },
+        {
+          type: "color",
+          name: "descriptionColor",
+          label: "Description color",
+          defaultValue: "",
+        },
+        {
+          type: "color",
+          name: "ctaTextColor",
+          label: "CTA text color",
+          defaultValue: "",
+          helpText: "Applies to the Specification table layout.",
+          // The Studio bridge passes the current item snapshot and page runtime.
+          // This condition is serialized, so it must not close over imports.
+          condition: (
+            data: { id?: string },
+            runtime?: {
+              itemInstances?: ReadonlyMap<
+                string,
+                {
+                  data: {
+                    type?: string;
+                    layout?: string;
+                    children?: { id: string }[];
+                  };
+                }
+              >;
+            },
+          ) => {
+            if (!data.id || !runtime?.itemInstances) return true;
+            for (let item of runtime.itemInstances.values()) {
+              let parent = item.data;
+              if (
+                parent.type === "comparison" &&
+                parent.children?.some((child) => child.id === data.id)
+              ) {
+                return parent.layout !== "product-cards";
+              }
+            }
+            return true;
+          },
+        },
+      ],
+    },
+  ],
+  presets: {
+    eyebrow: null,
+    heading: null,
+    description: null,
+    buttonLabel: null,
+    headingLevel: "design-default",
+  },
+});
 
 export const schema = createSchema({
   type: "comparison",
   title: "Comparison",
-  childTypes: ["comparison-product", "comparison-row"],
+  childTypes: Object.values(COMPARISON_BLOCK_TYPES),
   settings: [
     {
       group: "Layout",
@@ -22,108 +175,124 @@ export const schema = createSchema({
             ],
           },
         },
+        {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+        },
       ],
     },
     {
       group: "Section heading",
       inputs: [
-        {
-          type: "text",
-          name: "sectionHeading",
-          label: "Section heading",
-          defaultValue: "Comparison",
+        ...SECTION_HEADING_INPUTS.map((input) => ({
+          ...input,
+          defaultValue: SECTION_HEADING_DEFAULTS[input.name],
           condition: (data: ComparisonSettings) =>
-            data.layout !== "product-cards",
-        },
+            data.layout !== "product-cards" && data.useContentBlocks !== true,
+        })),
         {
-          type: "text",
-          name: "sectionLinkLabel",
-          label: "Section link label",
-          defaultValue: "View all articles",
+          ...headingLevelInput("sectionHeadingLevel"),
           condition: (data: ComparisonSettings) =>
-            data.layout !== "product-cards",
-        },
-        {
-          type: "url",
-          name: "sectionLinkUrl",
-          label: "Section link URL",
-          condition: (data: ComparisonSettings) =>
-            data.layout !== "product-cards",
+            data.layout !== "product-cards" && data.useContentBlocks !== true,
         },
       ],
     },
     {
       group: "Introduction",
       inputs: [
+        ...INTRO_INPUTS.map((input) => ({
+          ...input,
+          defaultValue: COMPARISON_INTRO_DEFAULTS["spec-table"][input.name],
+          condition: (data: ComparisonSettings) =>
+            data.useContentBlocks !== true,
+        })),
         {
-          type: "text",
-          name: "eyebrow",
-          label: "Label above heading",
-          defaultValue: "DECISION TOOL / AUDIO",
-        },
-        {
-          type: "text",
-          name: "heading",
-          label: "Heading",
-          defaultValue: "Ways to hear everything.",
-        },
-        {
-          type: "textarea",
-          name: "description",
-          label: "Description",
-          defaultValue:
-            "Compare fit, battery, cancellation, and sound profile before you choose.",
-        },
-        {
-          type: "text",
-          name: "buttonLabel",
-          label: "Collection button label",
-          defaultValue: "Compare all audio",
+          ...headingLevelInput("introHeadingLevel"),
+          condition: (data: ComparisonSettings) =>
+            data.useContentBlocks !== true,
         },
         {
           type: "collection",
           name: "collection",
           label: "Button collection",
+          defaultValue: null,
           shouldRevalidate: true,
         },
       ],
     },
     {
-      group: "Table",
+      group: "Table labels",
       inputs: [
         {
           type: "text",
           name: "compareLabel",
           label: "Image row heading",
           defaultValue: "COMPARE",
-          condition: (data: ComparisonSettings) =>
-            data.layout !== "product-cards",
+          condition: isSpecTable,
         },
         {
           type: "text",
           name: "specsLabel",
           label: "Specifications column heading",
           defaultValue: "MODEL / SPECS",
+          condition: isSpecTable,
+        },
+      ],
+    },
+    {
+      group: "Table styles",
+      inputs: [
+        {
+          type: "color",
+          name: "specificationLabelColor",
+          label: "Specification label color",
+          defaultValue: "",
+        },
+        {
+          type: "color",
+          name: "specificationValueColor",
+          label: "Specification value color",
+          defaultValue: "",
         },
       ],
     },
   ],
   presets: {
     layout: "spec-table",
-    sectionHeading: "Comparison",
-    sectionLinkLabel: "View all articles",
-    eyebrow: "DECISION TOOL / AUDIO",
-    heading: "Ways to hear everything.",
-    description:
-      "Compare fit, battery, cancellation, and sound profile before you choose.",
-    buttonLabel: "Compare all audio",
+    useContentBlocks: true,
+    collection: null,
+    children: [
+      { type: COMPARISON_BLOCK_TYPES.heading },
+      { type: COMPARISON_BLOCK_TYPES.intro },
+      { type: COMPARISON_BLOCK_TYPES.product, product: null },
+      { type: COMPARISON_BLOCK_TYPES.product, product: null },
+      { type: COMPARISON_BLOCK_TYPES.product, product: null },
+      {
+        type: COMPARISON_BLOCK_TYPES.row,
+        label: "Battery",
+        source: "metafield",
+        namespace: "info",
+        key: "battery",
+      },
+      {
+        type: COMPARISON_BLOCK_TYPES.row,
+        label: "Weight",
+        source: "metafield",
+        namespace: "info",
+        key: "weight",
+      },
+      { type: COMPARISON_BLOCK_TYPES.row, label: "Colors", source: "colors" },
+      { type: COMPARISON_BLOCK_TYPES.row, label: "Price", source: "price" },
+    ],
     specsLabel: "MODEL / SPECS",
     compareLabel: "COMPARE",
   },
 });
 
 export const comparisonProductSchema = createSchema({
-  type: "comparison-product",
+  type: COMPARISON_BLOCK_TYPES.product,
   title: "Comparison product",
   settings: [
     {
@@ -133,16 +302,22 @@ export const comparisonProductSchema = createSchema({
           type: "product",
           name: "product",
           label: "Product",
+          defaultValue: null,
           shouldRevalidate: true,
         },
-        { type: "text", name: "label", label: "Text below product name" },
+        {
+          type: "text",
+          name: "label",
+          label: "Text below product name",
+          defaultValue: "",
+        },
       ],
     },
   ],
 });
 
 export const comparisonRowSchema = createSchema({
-  type: "comparison-row",
+  type: COMPARISON_BLOCK_TYPES.row,
   title: "Specification row",
   settings: [
     {
@@ -200,4 +375,16 @@ export const comparisonRowSchema = createSchema({
     namespace: "info",
     key: "driver",
   },
+});
+
+export const legacyComparisonProductSchema = createSchema({
+  ...comparisonProductSchema,
+  type: "comparison-product",
+  enabled: false,
+});
+
+export const legacyComparisonRowSchema = createSchema({
+  ...comparisonRowSchema,
+  type: "comparison-row",
+  enabled: false,
 });

@@ -10,6 +10,37 @@
   white-space: normal;
 }
 
+.soundx-video-content {
+  align-items: inherit;
+}
+
+.soundx-video-content:not(
+  :has(> :not(.soundx-video-content), > .soundx-video-content > *)
+) {
+  display: none;
+}
+
+.soundx-video-content > * + * {
+  margin-block-start: 1.5rem;
+}
+
+.soundx-video-content > .soundx-video-subheading + .soundx-video-heading {
+  margin-block-start: 0.5rem;
+}
+
+.soundx-video[data-video-layout="full-width"]
+  .soundx-video-content
+  > :is(* + .soundx-video-button, .soundx-video-button + *) {
+  margin-block-start: 2.5rem;
+}
+
+.soundx-video[data-video-layout="contained"]
+  .soundx-video-button
+  > .soundx-video-action {
+  /* The shared secondary button uses this token for its default state. */
+  --soundx-secondary-background: var(--color-background);
+}
+
 .soundx-video-frame[data-video-height="small"] {
   --soundx-video-height: 40vh;
 }

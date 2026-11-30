@@ -1,4 +1,33 @@
 export const STATIC_CONTENT = {
+  insta: {
+    gallery: "Customer photos",
+    emptyImage: "Add a photo",
+    pause: "Pause",
+    play: "Play",
+  },
+  map: {
+    heading: "Find our store",
+    address: "ADDRESS",
+    openingHours: "OPENING HOURS",
+    directions: "Get Directions",
+    iframeTitle: "Store location on Google Maps",
+    addressGuidance:
+      "Enter an address in the Map section settings to show the map and enable directions.",
+    newTab: "(opens in a new tab)",
+  },
+  scrollingText: {
+    track: "Scrolling text",
+    pause: "Pause",
+    play: "Play",
+    pauseDescription: "Pause scrolling text",
+    playDescription: "Play scrolling text",
+  },
+  countdown: {
+    days: "days",
+    hours: "hours",
+    minutes: "minutes",
+    seconds: "seconds",
+  },
   featuredProduct: {
     previous: "Previous image",
     next: "Next image",
@@ -13,6 +42,14 @@ export const STATIC_CONTENT = {
     goToSlide: (index: number, heading?: string) =>
       heading ? `Slide ${index}: ${heading}` : `Slide ${index}`,
   },
+  testimonials: {
+    label: "Testimonials",
+    previous: "Previous testimonial",
+    next: "Next testimonial",
+    rating: (rating: number) => `${rating} out of 5 stars`,
+    emptyItem: "Add a quote to this testimonial",
+    emptyHeading: "Add a testimonials heading",
+  },
   articles: {
     previous: "Previous articles",
     next: "Next articles",
@@ -21,6 +58,13 @@ export const STATIC_CONTENT = {
   errors: {
     unexpected: "Something went wrong.",
     retry: "Try again",
+  },
+  productSlider: {
+    products: "Featured products",
+    selectProduct: (title: string) => `Select ${title}`,
+    bestSeller: "Best Seller",
+    previewTitle: "Portable Speaker",
+    previewBrand: "SoundX",
   },
   hotspot: {
     products: "Featured products",
@@ -43,5 +87,12 @@ export const STATIC_CONTENT = {
     unavailable: "Out of stock",
     tab: "Collection",
     tabs: "Product collections",
+  },
+  contactForm: {
+    name: "Name",
+    email: "Email",
+    phone: "Phone",
+    company: "Company",
+    message: "Message",
   },
 } as const;

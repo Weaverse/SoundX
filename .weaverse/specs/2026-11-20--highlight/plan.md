@@ -1,8 +1,8 @@
 # Plan
 
-- Author the parent and two child schemas for review.
-- Implement rendering, Figma assets and registration after schema review. Render the matching block type for each layout.
-- Reveal technology descriptions on desktop hover and slightly scale benefit cards on hover. Touch behavior for technology descriptions is pending.
-- Verify Studio block limits, settings and responsive rendering after registration.
+- Keep the existing Highlight, Technology, and Benefit types. Register singleton Heading and Label children and seed the flat preset for both layouts.
+- Switch header sources through the saved `useContentBlocks` setting. Keep legacy inline data and card identities, and never recreate deleted rows.
+- Match the approved Technology desktop frame using Theme Page width and H4 typography. Keep tablet, mobile, Benefit cards, and existing card interaction unchanged.
+- Verify native SDK order, Studio selection and editing, custom logo/alt, round-trip layout changes, ID and deletion persistence, responsive geometry, heading tokens and input behavior. Complete save/reopen only when an authorized test draft is reachable.
 
-File touched: src/sections/highlight/schema.ts.
+Files touched: `src/sections/highlight/`, client/shared schema registration in `src/lib/weaverse/`, `tests/highlight.test.ts`, `tests/fixtures/weaverse-server.mjs`, and this spec.

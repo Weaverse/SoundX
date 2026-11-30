@@ -45,3 +45,24 @@ Follow-up Chrome verification with the real components and CSS in a standalone f
 Mouse hover and keyboard focus preserved 1.04× zoom at 1728px and 834px, with a 500ms default and a verified 650ms override. Reduced motion removed the zoom transition. Desktop clicks on both CTAs and simulated taps on a card at 834px and 430px reached their sample destinations in the fixture. Studio-mode fixture rendering showed the preview label and disabled URL-less banner button; live Studio editing, real storefront destinations and Figma Prototype remain unverified.
 
 Independent verification used a temporary Next.js route on the isolated Content Grid snapshot. Chrome confirmed the approved layouts at 1728px, 834px and 430px, and the banner fit at 1024px with blank and configured URLs. Preset images loaded, sample CTA links and card taps reached their destinations, and mouse hover, the 650ms duration override and reduced motion passed. Three- and seven-card configurations with the banner disabled and a 1200px Page width did not overflow. The isolated snapshot passed format, lint, typecheck with GraphQL validation, all 75 tests, the production build and the diff check. Published rendering and live Studio editing were not verified in this pass.
+
+## 2026-11-27 — Studio header blocks
+
+Added Heading and View all link ahead of the five unchanged tile presets.
+The renderer retains the first header element, routes the new blocks inside
+it, and preserves tile position and order. Customized and intentionally blank
+legacy fields remain editable without migration.
+
+The SDK tests verified seven direct items, edited and deleted header leaves
+after reopening, reordered tile IDs, and legacy settings. Chromium at 1728 px
+confirmed identical tile bounds with the desktop promotion on and off. The
+production Section Preview rendered the new header blocks and five tiles
+without a page error. Format, lint, typecheck, GraphQL, production build and
+all 115 tests passed. Add section, selection and outline, drag and drop,
+and save/reopen in live Studio remain unverified. No Studio data was changed.
+
+Removed the Promotion banner heading level selector from Studio while
+keeping the renderer compatible with a heading level already saved. The
+main and tile heading controls, tile text color, and presets were preserved.
+Format, lint, typecheck with GraphQL validation, 13 Content Grid and
+registry tests, and the diff check passed. Live Studio remains unverified.

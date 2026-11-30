@@ -3,6 +3,7 @@
 import { useTranslation, type WeaverseImage } from "@weaverse/hydrogen/next";
 import {
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -10,12 +11,14 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { resolveHeading } from "@/sections/heading-level";
 import { SectionAction } from "@/sections/section-action";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
 
+import { VIDEO_FULL_WIDTH } from "./blocks";
 import { VIDEO_DEFAULTS, VIDEO_POSTERS } from "./schema";
 import "./video.css";
 
@@ -76,8 +79,11 @@ type VideoProps = WeaverseElementProps & {
   mobilePoster?: WeaverseImage;
   overlayOpacity?: number;
   autoplay?: boolean;
+  useContentBlocks?: boolean;
+  children?: ReactNode;
   eyebrow?: string;
   heading?: string;
+  headingLevel?: string;
   description?: string;
   buttonLabel?: string;
   buttonUrl?: string;
@@ -112,8 +118,11 @@ function VideoFrame({
   mobilePoster,
   overlayOpacity = VIDEO_DEFAULTS.overlayOpacity,
   autoplay = VIDEO_DEFAULTS.autoplay,
+  useContentBlocks,
+  children,
   eyebrow,
   heading,
+  headingLevel,
   description,
   buttonLabel,
   buttonUrl,
@@ -152,6 +161,11 @@ function VideoFrame({
   }, [autoplay, play]);
 
   let fullWidth = layout === "full-width";
+  let { tag: Heading, typography } = resolveHeading(
+    headingLevel,
+    "h2",
+    fullWidth ? "text-heading-h3 md:text-heading-h2" : "text-heading-h3",
+  );
   let designWidth = contentWidth === "design-default";
   let [vertical, horizontal] = contentPosition.split(" ") as [
     VerticalPosition,
@@ -256,48 +270,61 @@ function VideoFrame({
           contentWidth === "fixed" && "justify-self-center",
         )}
       >
-        <div className={cn("flex w-full flex-col gap-6", alignment.items)}>
-          {(heading || (fullWidth && eyebrow)) && (
-            <div className={cn("flex w-full flex-col gap-2", alignment.items)}>
-              {fullWidth && eyebrow && (
-                <p className="max-w-full wrap-break-word font-heading text-heading-title">
-                  {eyebrow}
-                </p>
+        {/* The SDK passes undefined children for empty block trees. */}
+        {useContentBlocks === true ? (
+          <VIDEO_FULL_WIDTH.Provider value={fullWidth}>
+            <div className="soundx-video-content flex w-full flex-col">
+              {children}
+            </div>
+          </VIDEO_FULL_WIDTH.Provider>
+        ) : (
+          <>
+            <div className={cn("flex w-full flex-col gap-6", alignment.items)}>
+              {(heading || (fullWidth && eyebrow)) && (
+                <div
+                  className={cn("flex w-full flex-col gap-2", alignment.items)}
+                >
+                  {fullWidth && eyebrow && (
+                    <p className="max-w-full wrap-break-word font-heading text-heading-title">
+                      {eyebrow}
+                    </p>
+                  )}
+                  {heading && (
+                    <Heading
+                      className={cn(
+                        "max-w-full wrap-break-word font-heading",
+                        typography,
+                      )}
+                    >
+                      {heading}
+                    </Heading>
+                  )}
+                </div>
               )}
-              {heading && (
-                <h2
+              {description && (
+                <p
                   className={cn(
-                    "max-w-full wrap-break-word font-heading text-heading-h3",
-                    fullWidth && "md:text-heading-h2",
+                    "wrap-break-word font-sans",
+                    fullWidth
+                      ? "max-w-[min(100%,480px)] text-ui-base-medium"
+                      : "max-w-full text-ui-base",
                   )}
                 >
-                  {heading}
-                </h2>
+                  {description}
+                </p>
               )}
             </div>
-          )}
-          {description && (
-            <p
-              className={cn(
-                "wrap-break-word font-sans",
-                fullWidth
-                  ? "max-w-[min(100%,480px)] text-ui-base-medium"
-                  : "max-w-full text-ui-base",
-              )}
-            >
-              {description}
-            </p>
-          )}
-        </div>
-        {label && (
-          <SectionAction
-            href={href}
-            variant="secondary"
-            withBorder={false}
-            className="soundx-video-action max-w-full wrap-anywhere duration-300"
-          >
-            {label}
-          </SectionAction>
+            {label && (
+              <SectionAction
+                href={href}
+                variant="secondary"
+                withBorder={false}
+                className="soundx-video-action max-w-full wrap-anywhere duration-300"
+              >
+                {label}
+              </SectionAction>
+            )}
+          </>
         )}
         {videoUrl && !autoplay && !playing && (
           <PlayButton
@@ -315,13 +342,20 @@ export default function Video({
   layout = "contained",
   verticalPadding = VIDEO_DEFAULTS.verticalPadding,
   video,
+  headingLevel,
   className,
   ...rest
 }: VideoProps) {
   let fullWidth = layout === "full-width";
   let videoUrl = video?.url?.trim();
   let frame = (
-    <VideoFrame key={videoUrl} {...rest} layout={layout} videoUrl={videoUrl} />
+    <VideoFrame
+      key={videoUrl}
+      {...rest}
+      headingLevel={headingLevel}
+      layout={layout}
+      videoUrl={videoUrl}
+    />
   );
 
   return (

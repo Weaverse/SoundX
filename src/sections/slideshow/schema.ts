@@ -25,7 +25,58 @@ const SLIDE_COPY = {
   description:
     "Effortless curation and control, together with unmatched audio, makes your home a holistic sonic sanctuary.",
   buttonLabel: "Shop New Arrivals",
+  buttonUrl: "",
 };
+
+export const SLIDESHOW_HEADING_TYPE = "slideshow-heading";
+
+const CONTENT_MODE = {
+  type: "switch" as const,
+  name: "useContentBlocks",
+  defaultValue: false,
+  condition: () => false,
+};
+
+function legacyContent(data: { useContentBlocks?: boolean }) {
+  return data.useContentBlocks !== true;
+}
+
+function slidePreset(copy: typeof SLIDE_COPY) {
+  let { eyebrow, heading, description, buttonLabel, buttonUrl } = copy;
+  return {
+    ...copy,
+    useContentBlocks: true,
+    children: [
+      { type: "slideshow-eyebrow", eyebrow },
+      { type: SLIDESHOW_HEADING_TYPE, heading },
+      { type: "slideshow-description", description },
+      { type: "slideshow-button", buttonLabel, buttonUrl },
+    ],
+  };
+}
+
+export const SLIDESHOW_SLIDE_PRESETS = [
+  SLIDE_COPY,
+  {
+    ...SLIDE_COPY,
+    desktopImage: {
+      ...SLIDE_IMAGE,
+      url: "/sections/image-banner/headphones.png",
+    },
+    heading: "Hear it all without pause",
+    description: "Get more for less on selected brands",
+  },
+  {
+    ...SLIDE_COPY,
+    desktopImage: {
+      ...SLIDE_IMAGE,
+      url: "/sections/image-banner/speaker.png",
+    },
+    heading: "Your music tuned your way",
+    description:
+      "Enjoy truly personalized audio with your own unique sound profile. Experience it now for 25% off.",
+  },
+].map((copy) => ({ type: "slideshow-slide", ...slidePreset(copy) }));
 
 export const schema = createSchema({
   type: "slideshow",
@@ -35,6 +86,7 @@ export const schema = createSchema({
     {
       group: "Layout",
       inputs: [
+        CONTENT_MODE,
         {
           type: "select",
           name: "layout",
@@ -66,36 +118,20 @@ export const schema = createSchema({
   ],
   presets: {
     layout: "side-dots",
-    children: [
-      { type: "slideshow-slide", ...SLIDE_COPY },
-      {
-        type: "slideshow-slide",
-        ...SLIDE_COPY,
-        desktopImage: {
-          ...SLIDE_IMAGE,
-          url: "/sections/image-banner/headphones.png",
-        },
-        heading: "Hear it all without pause",
-        description: "Get more for less on selected brands",
-      },
-      {
-        type: "slideshow-slide",
-        ...SLIDE_COPY,
-        desktopImage: {
-          ...SLIDE_IMAGE,
-          url: "/sections/image-banner/speaker.png",
-        },
-        heading: "Your music tuned your way",
-        description:
-          "Enjoy truly personalized audio with your own unique sound profile. Experience it now for 25% off.",
-      },
-    ],
+    useContentBlocks: true,
+    children: SLIDESHOW_SLIDE_PRESETS,
   },
 });
 
 export const slideshowSlideSchema = createSchema({
   type: "slideshow-slide",
   title: "Slide",
+  childTypes: [
+    "slideshow-eyebrow",
+    SLIDESHOW_HEADING_TYPE,
+    "slideshow-description",
+    "slideshow-button",
+  ],
   settings: [
     {
       group: "Layout",
@@ -198,18 +234,98 @@ export const slideshowSlideSchema = createSchema({
     {
       group: "Content",
       inputs: [
+        CONTENT_MODE,
         {
           type: "text",
           name: "eyebrow",
           label: "Label above heading",
           defaultValue: SLIDE_COPY.eyebrow,
+          condition: legacyContent,
         },
         {
           type: "text",
           name: "heading",
           label: "Heading",
           defaultValue: SLIDE_COPY.heading,
+          condition: legacyContent,
         },
+        {
+          type: "textarea",
+          name: "description",
+          label: "Description",
+          defaultValue: SLIDE_COPY.description,
+          condition: legacyContent,
+        },
+      ],
+    },
+    {
+      group: "Button",
+      inputs: [
+        {
+          type: "text",
+          name: "buttonLabel",
+          label: "Button label",
+          defaultValue: SLIDE_COPY.buttonLabel,
+          condition: legacyContent,
+        },
+        {
+          type: "url",
+          name: "buttonUrl",
+          label: "Button URL",
+          defaultValue: "",
+          condition: legacyContent,
+        },
+      ],
+    },
+  ],
+  presets: slidePreset(SLIDE_COPY),
+});
+
+export const slideshowEyebrowSchema = createSchema({
+  type: "slideshow-eyebrow",
+  title: "Eyebrow",
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "eyebrow",
+          label: "Label above heading",
+          defaultValue: SLIDE_COPY.eyebrow,
+        },
+      ],
+    },
+  ],
+  presets: { eyebrow: SLIDE_COPY.eyebrow },
+});
+
+export const slideshowHeadingSchema = createSchema({
+  type: SLIDESHOW_HEADING_TYPE,
+  title: "Heading",
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "heading",
+          label: "Heading",
+          defaultValue: "",
+        },
+      ],
+    },
+  ],
+  presets: { heading: SLIDE_COPY.heading },
+});
+
+export const slideshowDescriptionSchema = createSchema({
+  type: "slideshow-description",
+  title: "Description",
+  settings: [
+    {
+      group: "Content",
+      inputs: [
         {
           type: "textarea",
           name: "description",
@@ -218,6 +334,14 @@ export const slideshowSlideSchema = createSchema({
         },
       ],
     },
+  ],
+  presets: { description: SLIDE_COPY.description },
+});
+
+export const slideshowButtonSchema = createSchema({
+  type: "slideshow-button",
+  title: "Button",
+  settings: [
     {
       group: "Button",
       inputs: [
@@ -231,9 +355,13 @@ export const slideshowSlideSchema = createSchema({
           type: "url",
           name: "buttonUrl",
           label: "Button URL",
-          defaultValue: "",
+          defaultValue: SLIDE_COPY.buttonUrl,
         },
       ],
     },
   ],
+  presets: {
+    buttonLabel: SLIDE_COPY.buttonLabel,
+    buttonUrl: SLIDE_COPY.buttonUrl,
+  },
 });

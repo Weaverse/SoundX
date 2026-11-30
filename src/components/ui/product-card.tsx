@@ -9,6 +9,10 @@ export type ProductCardProps = {
   href?: string;
   title: string;
   titleClassName?: string;
+  titleTypography?: string;
+  titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  reviewCountColor?: string;
+  availabilityColor?: string;
   image: {
     src: string;
     alt: string;
@@ -65,11 +69,12 @@ export function ProductRating({
   value,
   count,
   preview,
-}: NonNullable<ProductCardProps["rating"]>) {
+  countColor,
+}: NonNullable<ProductCardProps["rating"]> & { countColor?: string }) {
   let score = Number.isFinite(value) ? Math.min(5, Math.max(0, value)) : 0;
 
   return (
-    <div className="flex items-center gap-2 font-sans text-ui-base leading-tight text-black">
+    <div className="flex items-center gap-2 font-sans text-ui-base leading-tight text-text-main">
       <span
         role="img"
         aria-label={`${score}/5`}
@@ -106,7 +111,7 @@ export function ProductRating({
         })}
       </span>
       {count !== undefined && (
-        <span>
+        <span style={countColor ? { color: countColor } : undefined}>
           ({count}){preview && " · Demo"}
         </span>
       )}
@@ -118,6 +123,10 @@ export function ProductCard({
   href,
   title,
   titleClassName,
+  titleTypography,
+  titleAs: Title = "h3",
+  reviewCountColor,
+  availabilityColor,
   image,
   price,
   brand,
@@ -158,7 +167,7 @@ export function ProductCard({
                 className={cn(
                   "object-cover",
                   zoomOnHover &&
-                    "motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/image:scale-[1.035]",
+                    "motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/image:scale-[1.035] md:motion-safe:group-active/image:scale-[1.035]",
                 )}
               />
             )}
@@ -171,7 +180,7 @@ export function ProductCard({
                 sizes={hoverImage.sizes ?? image.sizes}
                 unoptimized={hoverImage.unoptimized}
                 fill
-                className="pointer-events-none object-cover opacity-0 transition-opacity duration-500 ease-out group-hover/image:opacity-100 group-focus-within/image:opacity-100 motion-reduce:transition-none"
+                className="pointer-events-none object-cover opacity-0 transition-opacity duration-500 ease-out group-hover/image:opacity-100 group-focus-within/image:opacity-100 motion-reduce:transition-none md:group-active/image:opacity-100"
               />
             )}
           </div>
@@ -208,16 +217,19 @@ export function ProductCard({
                 {brand}
               </p>
             )}
-            <h3
+            <Title
               className={cn(
-                "font-body text-body-semibold wrap-break-word text-primary-background",
+                titleTypography ?? "font-body text-body-semibold",
+                "wrap-break-word text-primary-background",
                 titleClassName,
               )}
               title={titleClassName ? title : undefined}
             >
               {title}
-            </h3>
-            {rating && <ProductRating {...rating} />}
+            </Title>
+            {rating && (
+              <ProductRating {...rating} countColor={reviewCountColor} />
+            )}
           </div>
 
           <div className="flex min-h-7 flex-wrap items-center gap-x-2 font-sans text-ui-base-medium text-text-main">
@@ -287,7 +299,10 @@ export function ProductCard({
         )}
 
         {availabilityLabel && (
-          <p className="font-sans text-ui-sm text-[#1b73e8]">
+          <p
+            className="font-sans text-ui-sm text-information"
+            style={availabilityColor ? { color: availabilityColor } : undefined}
+          >
             {availabilityLabel}
           </p>
         )}

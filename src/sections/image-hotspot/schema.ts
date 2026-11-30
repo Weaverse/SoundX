@@ -1,14 +1,45 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
+import { SECTION_LAYOUT_INPUTS } from "@/sections/section-layout";
+
+export const HOTSPOT_IMAGE = {
+  url: "/sections/image-with-text/speaker.png",
+  width: 1254,
+  height: 1254,
+  altText: "Two speakers in a living room",
+};
+
+export const HOTSPOT_ITEM_TYPE = "image-hotspot-item";
+export const HOTSPOT_HEADING_TYPE = "image-hotspot-heading";
 
 type ImageHotspotSettings = {
   layout?: "image-only" | "product-slider";
+  useContentBlocks?: boolean;
   showBadge?: boolean;
 };
+
+function showLegacyHeading(data: ImageHotspotSettings) {
+  return data.layout !== "product-slider" && data.useContentBlocks !== true;
+}
+
+function presetPin(anchorRole: number) {
+  return {
+    type: HOTSPOT_ITEM_TYPE,
+    product: null,
+    anchorRole,
+    positionX: null,
+    positionY: null,
+    tabletPositionX: null,
+    tabletPositionY: null,
+    mobilePositionX: null,
+    mobilePositionY: null,
+  };
+}
 
 export const schema = createSchema({
   type: "image-hotspot",
   title: "Image Hotspot",
-  childTypes: ["image-hotspot-item"],
+  childTypes: [HOTSPOT_HEADING_TYPE, HOTSPOT_ITEM_TYPE],
   settings: [
     {
       group: "Layout",
@@ -28,17 +59,28 @@ export const schema = createSchema({
             ],
           },
         },
+        ...SECTION_LAYOUT_INPUTS,
       ],
     },
     {
       group: "Section heading",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use Heading block",
+          defaultValue: false,
+          condition: (data: ImageHotspotSettings) =>
+            data.layout !== "product-slider",
+        },
+        {
           type: "text",
           name: "heading",
           label: "Heading",
           defaultValue: "Shop the looks",
+          condition: showLegacyHeading,
         },
+        { ...headingLevelInput(), condition: showLegacyHeading },
       ],
     },
     {
@@ -55,13 +97,24 @@ export const schema = createSchema({
     {
       group: "Image",
       inputs: [
-        { type: "image", name: "image", label: "Desktop image" },
+        {
+          type: "image",
+          name: "image",
+          label: "Desktop image",
+          defaultValue: HOTSPOT_IMAGE,
+        },
         {
           type: "image",
           name: "mobileImage",
           label: "Mobile image (optional)",
+          defaultValue: { url: "" },
         },
-        { type: "text", name: "altText", label: "Image alternative text" },
+        {
+          type: "text",
+          name: "altText",
+          label: "Image alternative text",
+          defaultValue: "",
+        },
       ],
     },
     {
@@ -88,15 +141,53 @@ export const schema = createSchema({
   ],
   presets: {
     layout: "image-only",
-    heading: "Shop the looks",
+    useContentBlocks: true,
     enableRadius: true,
+    image: { url: "" },
+    children: [
+      { type: HOTSPOT_HEADING_TYPE, heading: "Shop the looks" },
+      presetPin(0),
+      presetPin(1),
+    ],
     showBadge: true,
     badgeLabel: "Best Seller",
   },
 });
 
+export const imageHotspotHeadingSchema = createSchema({
+  type: HOTSPOT_HEADING_TYPE,
+  title: "Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "heading",
+          label: "Heading",
+          defaultValue: "Shop the looks",
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
+  presets: { heading: "Shop the looks" },
+});
+
+function positionInput(name: string, label: string) {
+  return {
+    type: "range" as const,
+    name,
+    label,
+    defaultValue: null,
+    helpText: "An unset position follows the scene's default for this device.",
+    configs: { min: 0, max: 100, step: 0.01, unit: "%" },
+  };
+}
+
 export const imageHotspotItemSchema = createSchema({
-  type: "image-hotspot-item",
+  type: HOTSPOT_ITEM_TYPE,
   title: "Hotspot item",
   settings: [
     {
@@ -106,6 +197,7 @@ export const imageHotspotItemSchema = createSchema({
           type: "product",
           name: "product",
           label: "Product",
+          defaultValue: null,
           shouldRevalidate: true,
         },
       ],
@@ -113,43 +205,27 @@ export const imageHotspotItemSchema = createSchema({
     {
       group: "Desktop position",
       inputs: [
-        {
-          type: "range",
-          name: "positionX",
-          label: "Horizontal position",
-          defaultValue: 50,
-          configs: { min: 0, max: 100, step: 1, unit: "%" },
-        },
-        {
-          type: "range",
-          name: "positionY",
-          label: "Vertical position",
-          defaultValue: 50,
-          configs: { min: 0, max: 100, step: 1, unit: "%" },
-        },
+        positionInput("positionX", "Horizontal position"),
+        positionInput("positionY", "Vertical position"),
+      ],
+    },
+    {
+      group: "Tablet position",
+      inputs: [
+        positionInput("tabletPositionX", "Horizontal position"),
+        positionInput("tabletPositionY", "Vertical position"),
       ],
     },
     {
       group: "Mobile position",
       inputs: [
-        {
-          type: "range",
-          name: "mobilePositionX",
-          label: "Horizontal position",
-          defaultValue: 50,
-          configs: { min: 0, max: 100, step: 1, unit: "%" },
-        },
-        {
-          type: "range",
-          name: "mobilePositionY",
-          label: "Vertical position",
-          defaultValue: 50,
-          configs: { min: 0, max: 100, step: 1, unit: "%" },
-        },
+        positionInput("mobilePositionX", "Horizontal position"),
+        positionInput("mobilePositionY", "Vertical position"),
       ],
     },
   ],
   presets: {
+    anchorRole: null,
     positionX: 50,
     positionY: 50,
     mobilePositionX: 50,

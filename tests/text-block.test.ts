@@ -17,12 +17,15 @@ test("TextBlock preserves Studio identity and presentation props", () => {
     }),
   );
 
-  assert.match(html, /^<h2\b/);
+  assert.match(html, /^<section\b/);
   assert.match(html, /data-wv-id="item-1"/);
   assert.match(html, /data-wv-type="text-block"/);
   assert.match(html, /aria-label="Introduction"/);
-  assert.match(html, /class="text-center"/);
-  assert.match(html, />Explore SoundX<\/h2>$/);
+  assert.match(html, /<section[^>]*class="[^"]*\btext-center\b[^"]*"/);
+  assert.match(
+    html,
+    /<h2[^>]*class="[^"]*\bfont-heading\b[^"]*">Explore SoundX<\/h2>/,
+  );
 });
 
 test("TextBlock filters internal props and applies the authored anchor", () => {

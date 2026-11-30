@@ -14,4 +14,5 @@ export const COMPARISON_CONTEXT = createContext<{
   rows: ComparisonRow[];
   productIds: string[];
   cards: boolean;
+  collectionHref?: string;
 } | null>(null);

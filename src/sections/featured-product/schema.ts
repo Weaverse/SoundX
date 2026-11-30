@@ -1,14 +1,34 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
-type FeaturedProductSettings = { layout?: "purchase" | "specifications" };
+type FeaturedProductSettings = {
+  layout?: "purchase" | "specifications";
+  useContentBlocks?: boolean;
+};
 
 export const DEFAULT_SHIPPING_MESSAGE = "Free shipping on orders over $100!";
+
+export const FEATURED_SPECIFICATION_IMAGE = {
+  url: "/sections/featured-product/specifications.png",
+  width: 1200,
+  height: 1200,
+};
 
 const SPEC_HEADING = "Product Specifications";
 const SPEC_DESCRIPTION =
   "Every component, measurement, and material engineered to deliver breathtaking, unfiltered acoustics in any environment.";
 const SPEC_NOTE =
   "All wireless performance metrics were measured in optimal lab conditions. Actual battery playtime may vary depending on volume level, audio source, and temperature. Includes 2-year manufacturer warranty.";
+const SHOP_NOW_LABEL = "Shop Now";
+
+export const FEATURED_PRODUCT_BLOCK_TYPES = {
+  shipping: "featured-product--shipping",
+  heading: "featured-product--heading",
+  description: "featured-product--description",
+  shopNow: "featured-product--shop-now",
+  note: "featured-product--note",
+  image: "featured-product--image",
+} as const;
 
 const SPEC_GROUPS = [
   {
@@ -55,7 +75,7 @@ function isPurchase(data: FeaturedProductSettings) {
 export const schema = createSchema({
   type: "featured-product",
   title: "Featured Product",
-  childTypes: ["featured-product-image", "featured-product-spec-group"],
+  childTypes: Object.values(FEATURED_PRODUCT_BLOCK_TYPES),
   settings: [
     {
       group: "Product",
@@ -80,7 +100,16 @@ export const schema = createSchema({
           type: "product",
           name: "product",
           label: "Product",
+          defaultValue: null,
           shouldRevalidate: true,
+        },
+        {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+          helpText:
+            "Add the Featured Product blocks and copy your existing text before switching to blocks.",
         },
       ],
     },
@@ -114,7 +143,8 @@ export const schema = createSchema({
           label: "Free shipping message",
           defaultValue: DEFAULT_SHIPPING_MESSAGE,
           helpText: "Leave blank to hide the message.",
-          condition: isPurchase,
+          condition: (data: FeaturedProductSettings) =>
+            isPurchase(data) && data.useContentBlocks !== true,
         },
       ],
     },
@@ -126,27 +156,38 @@ export const schema = createSchema({
           name: "heading",
           label: "Heading",
           defaultValue: SPEC_HEADING,
-          condition: isSpecifications,
+          condition: (data: FeaturedProductSettings) =>
+            isSpecifications(data) && data.useContentBlocks !== true,
         },
         {
           type: "textarea",
           name: "description",
           label: "Description",
           defaultValue: SPEC_DESCRIPTION,
-          condition: isSpecifications,
+          condition: (data: FeaturedProductSettings) =>
+            isSpecifications(data) && data.useContentBlocks !== true,
         },
         {
           type: "text",
           name: "shopNowLabel",
           label: "Shop now label",
-          defaultValue: "Shop Now",
-          condition: isSpecifications,
+          defaultValue: SHOP_NOW_LABEL,
+          condition: (data: FeaturedProductSettings) =>
+            isSpecifications(data) && data.useContentBlocks !== true,
         },
         {
           type: "textarea",
           name: "specificationsNote",
           label: "Note below specifications",
           defaultValue: SPEC_NOTE,
+          condition: (data: FeaturedProductSettings) =>
+            isSpecifications(data) && data.useContentBlocks !== true,
+        },
+        {
+          type: "color",
+          name: "specGroupHeadingColor",
+          label: "Group heading text color",
+          defaultValue: "",
           condition: isSpecifications,
         },
       ],
@@ -154,35 +195,183 @@ export const schema = createSchema({
   ],
   presets: {
     layout: "purchase",
-    children: SPEC_GROUPS.map(({ heading, rows }) => ({
-      type: "featured-product-spec-group",
-      heading,
-      children: rows.map(([label, value]) => ({
-        type: "featured-product-spec-row",
-        label,
-        value,
-      })),
-    })),
+    product: null,
+    useContentBlocks: true,
+    children: [
+      {
+        type: FEATURED_PRODUCT_BLOCK_TYPES.shipping,
+        content: DEFAULT_SHIPPING_MESSAGE,
+      },
+      {
+        type: FEATURED_PRODUCT_BLOCK_TYPES.heading,
+        content: SPEC_HEADING,
+        headingLevel: "design-default",
+      },
+      {
+        type: FEATURED_PRODUCT_BLOCK_TYPES.description,
+        content: SPEC_DESCRIPTION,
+      },
+      { type: FEATURED_PRODUCT_BLOCK_TYPES.shopNow, label: SHOP_NOW_LABEL },
+      { type: FEATURED_PRODUCT_BLOCK_TYPES.note, content: SPEC_NOTE },
+    ],
   },
 });
 
-export const featuredProductImageSchema = createSchema({
-  type: "featured-product-image",
-  title: "Gallery image",
+const FEATURED_PRODUCT_SHIPPING_SCHEMA = createSchema({
+  type: FEATURED_PRODUCT_BLOCK_TYPES.shipping,
+  title: "Purchase · Free Shipping",
+  limit: 1,
   settings: [
     {
-      group: "Image",
+      group: "Content",
       inputs: [
-        { type: "image", name: "image", label: "Image" },
-        { type: "text", name: "altText", label: "Alternative text" },
+        {
+          type: "text",
+          name: "content",
+          label: "Free shipping message",
+          defaultValue: DEFAULT_SHIPPING_MESSAGE,
+        },
       ],
     },
   ],
 });
 
+const FEATURED_PRODUCT_HEADING_SCHEMA = createSchema({
+  type: FEATURED_PRODUCT_BLOCK_TYPES.heading,
+  title: "Specifications · Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "content",
+          label: "Heading",
+          defaultValue: SPEC_HEADING,
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
+});
+
+const FEATURED_PRODUCT_DESCRIPTION_SCHEMA = createSchema({
+  type: FEATURED_PRODUCT_BLOCK_TYPES.description,
+  title: "Specifications · Description",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "textarea",
+          name: "content",
+          label: "Description",
+          defaultValue: SPEC_DESCRIPTION,
+        },
+      ],
+    },
+  ],
+});
+
+const FEATURED_PRODUCT_SHOP_NOW_SCHEMA = createSchema({
+  type: FEATURED_PRODUCT_BLOCK_TYPES.shopNow,
+  title: "Specifications · Shop Now",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "label",
+          label: "Label",
+          defaultValue: SHOP_NOW_LABEL,
+        },
+      ],
+    },
+  ],
+});
+
+const FEATURED_PRODUCT_NOTE_SCHEMA = createSchema({
+  type: FEATURED_PRODUCT_BLOCK_TYPES.note,
+  title: "Specifications · Note",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "textarea",
+          name: "content",
+          label: "Note",
+          defaultValue: SPEC_NOTE,
+        },
+      ],
+    },
+  ],
+});
+
+const FEATURED_PRODUCT_IMAGE_SCHEMA = createSchema({
+  type: FEATURED_PRODUCT_BLOCK_TYPES.image,
+  title: "Gallery image",
+  settings: [
+    {
+      group: "Image",
+      inputs: [
+        {
+          type: "image",
+          name: "image",
+          label: "Image",
+          defaultValue: FEATURED_SPECIFICATION_IMAGE,
+        },
+        {
+          type: "text",
+          name: "altText",
+          label: "Alternative text",
+          defaultValue: "",
+        },
+      ],
+    },
+  ],
+});
+
+function withLegacyType(schema: ReturnType<typeof createSchema>) {
+  return [
+    schema,
+    createSchema({
+      ...schema,
+      type: schema.type.replace("--", "-"),
+      enabled: false,
+    }),
+  ] as const;
+}
+
+export const FEATURED_PRODUCT_CHILD_SCHEMAS = {
+  shipping: withLegacyType(FEATURED_PRODUCT_SHIPPING_SCHEMA),
+  heading: withLegacyType(FEATURED_PRODUCT_HEADING_SCHEMA),
+  description: withLegacyType(FEATURED_PRODUCT_DESCRIPTION_SCHEMA),
+  shopNow: withLegacyType(FEATURED_PRODUCT_SHOP_NOW_SCHEMA),
+  note: withLegacyType(FEATURED_PRODUCT_NOTE_SCHEMA),
+  image: withLegacyType(FEATURED_PRODUCT_IMAGE_SCHEMA),
+};
+
+const LEGACY_BLOCK_TYPES = new Map(
+  Object.values(FEATURED_PRODUCT_CHILD_SCHEMAS).map(([canonical, legacy]) => [
+    legacy.type,
+    canonical.type,
+  ]),
+);
+
+export function resolveFeaturedProductBlockType(type: string) {
+  return LEGACY_BLOCK_TYPES.get(type) ?? type;
+}
+
 export const featuredProductSpecGroupSchema = createSchema({
   type: "featured-product-spec-group",
-  title: "Specification group",
+  enabled: false,
+  title: "Specification group (Legacy — not displayed)",
   childTypes: ["featured-product-spec-row"],
   settings: [
     {
@@ -201,7 +390,8 @@ export const featuredProductSpecGroupSchema = createSchema({
 
 export const featuredProductSpecRowSchema = createSchema({
   type: "featured-product-spec-row",
-  title: "Specification row",
+  enabled: false,
+  title: "Specification row (Legacy — not displayed)",
   settings: [
     {
       group: "Content",

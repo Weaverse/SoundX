@@ -1,0 +1,242 @@
+.soundx-scrolling-text {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  font-family: var(--font-heading);
+  font-optical-sizing: none;
+}
+
+.soundx-scrolling-text[data-layout="m1"] {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  color: var(--color-text-inverse);
+  background: var(--color-media-overlay);
+}
+
+.soundx-scrolling-text[data-layout="m2"],
+.soundx-scrolling-text[data-layout="m3"] {
+  padding-block: var(--section-layout-padding, 40px);
+  background: var(--scrolling-background);
+}
+
+.soundx-scrolling-text[data-layout="m2"] {
+  color: var(--color-text-main);
+}
+
+.soundx-scrolling-text[data-layout="m3"] {
+  color: var(--scrolling-text);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.soundx-scrolling-text-background,
+.soundx-scrolling-text-foreground {
+  position: absolute;
+  overflow: hidden;
+}
+
+.soundx-scrolling-text-background {
+  inset: 0;
+}
+
+.soundx-scrolling-text-foreground {
+  top: 50%;
+  left: 50%;
+  width: 60.465%;
+  transform: translate(-50%, -50%);
+  max-width: 75%;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+}
+
+.soundx-scrolling-text-background img,
+.soundx-scrolling-text-foreground img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.soundx-scrolling-text-background::after,
+.soundx-scrolling-text-foreground::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scrolling-overlay);
+  content: "";
+}
+
+.soundx-scrolling-text-background::after {
+  opacity: 0.19;
+}
+
+.soundx-scrolling-text-foreground::after {
+  opacity: 0.2;
+}
+
+.soundx-scrolling-text-foreground[data-design-position] img {
+  top: -4.12%;
+  bottom: auto;
+  height: 133.33%;
+  /* The Figma layer stretches vertically, keeping its fitted width. */
+  object-fit: fill;
+}
+
+.soundx-scrolling-text-track {
+  position: relative;
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.soundx-scrolling-text-track:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.soundx-scrolling-text-belt {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  white-space: nowrap;
+}
+
+.soundx-scrolling-text-row,
+.soundx-scrolling-text-copies {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.soundx-scrolling-text-row {
+  gap: 1.1em;
+}
+
+.soundx-scrolling-text[data-layout="m1"] .soundx-scrolling-text-track {
+  padding-block: 12px;
+  font-size: var(--text-heading-h5);
+  font-weight: var(--text-heading-h5--font-weight);
+  line-height: var(--text-heading-h5--line-height);
+}
+
+.soundx-scrolling-text[data-layout="m1"] .soundx-scrolling-text-row {
+  margin-inline: auto;
+}
+
+.soundx-scrolling-text-track[data-repeating] .soundx-scrolling-text-row {
+  padding-inline-end: 1.1em;
+}
+
+.soundx-scrolling-text[data-layout="m2"] .soundx-scrolling-text-track {
+  font-size: var(--text-heading-h4);
+  font-weight: var(--text-heading-h4--font-weight);
+  line-height: var(--text-heading-h4--line-height);
+}
+
+.soundx-scrolling-text[data-layout="m3"] .soundx-scrolling-text-row {
+  gap: 40px;
+}
+
+.soundx-scrolling-text-phrase,
+.soundx-scrolling-text-item {
+  flex: none;
+}
+
+.soundx-scrolling-text-phrase:empty,
+.soundx-scrolling-text-item:empty {
+  min-width: 1em;
+  min-height: 1lh;
+}
+
+.soundx-scrolling-text-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.soundx-scrolling-text-chip {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  place-items: center;
+}
+
+.soundx-scrolling-text-glyph {
+  width: 32px;
+  height: 32px;
+  background: var(--color-text-inverse);
+  mask: var(--scrolling-glyph) center / contain no-repeat;
+}
+
+.soundx-scrolling-text-control {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 8px;
+  inset-block-end: 6px;
+}
+
+@media (width < 768px) {
+  .soundx-scrolling-text[data-layout="m3"] {
+    padding-block: var(--section-layout-padding, 32px);
+  }
+}
+
+@media (768px <= width < 1024px) {
+  .soundx-scrolling-text-foreground {
+    width: 55.156%;
+  }
+
+  .soundx-scrolling-text[data-layout="m1"] .soundx-scrolling-text-track {
+    font-size: var(--text-heading-h4);
+    font-weight: var(--text-heading-h4--font-weight);
+    line-height: var(--text-heading-h4--line-height);
+  }
+}
+
+@media (width >= 1024px) {
+  .soundx-scrolling-text-foreground {
+    width: 55.729%;
+    border-radius: var(--radius-md);
+  }
+
+  .soundx-scrolling-text-foreground[data-design-position] img {
+    top: 0;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .soundx-scrolling-text-background::after,
+  .soundx-scrolling-text-foreground::after {
+    content: none;
+  }
+
+  .soundx-scrolling-text[data-layout="m1"] .soundx-scrolling-text-track,
+  .soundx-scrolling-text[data-layout="m2"] .soundx-scrolling-text-track {
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .soundx-scrolling-text[data-layout="m1"] .soundx-scrolling-text-track {
+    font-size: 96px;
+  }
+
+  .soundx-scrolling-text[data-layout="m2"] .soundx-scrolling-text-track {
+    font-size: 48px;
+  }
+
+  .soundx-scrolling-text[data-layout="m3"] {
+    font-size: 40px;
+  }
+}
+
+@media (width < 1024px), (prefers-reduced-motion: reduce) {
+  .soundx-scrolling-text-control {
+    display: none;
+  }
+}

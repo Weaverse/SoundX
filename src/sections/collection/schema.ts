@@ -1,4 +1,6 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
+import { SECTION_LAYOUT_INPUTS } from "@/sections/section-layout";
 
 export const COLLECTION_BANNER_IMAGE = {
   url: "/sections/content-grid/promotion.png",
@@ -6,9 +8,12 @@ export const COLLECTION_BANNER_IMAGE = {
   height: 1254,
 };
 
+export type CollectionLayout = "banner-grid" | "tabs" | "split-banner";
+
 type CollectionSettings = {
-  layout?: "banner-grid" | "tabs" | "split-banner";
+  layout?: CollectionLayout;
   showProductBadge?: boolean;
+  useContentBlocks?: boolean;
 };
 
 const DEFAULT_LAYOUT = "banner-grid";
@@ -21,11 +26,73 @@ const DEFAULT_BANNER_HEADING = "Autumn season sale upto 50%";
 const DEFAULT_BANNER_DESCRIPTION = "The latest styles at the best prices.";
 const DEFAULT_BANNER_BUTTON_LABEL = "Shop Collection";
 const DEFAULT_PRODUCT_BADGE_LABEL = "Best Seller";
+const EMPTY_MOBILE_IMAGE = { url: "" };
+const HEADING_PRESET = {
+  content: null,
+  headingLevel: "design-default",
+};
+const VIEW_ALL_PRESET = { label: DEFAULT_VIEW_ALL_LABEL, url: "" };
+const BANNER_PRESET = {
+  image: COLLECTION_BANNER_IMAGE,
+  mobileImage: EMPTY_MOBILE_IMAGE,
+  heading: DEFAULT_BANNER_HEADING,
+  description: DEFAULT_BANNER_DESCRIPTION,
+  buttonLabel: DEFAULT_BANNER_BUTTON_LABEL,
+  buttonUrl: "",
+  headingLevel: "design-default",
+};
+
+function legacyContent(data: CollectionSettings) {
+  return data.useContentBlocks !== true;
+}
+
+function legacyBanner(data: CollectionSettings) {
+  return legacyContent(data) && data.layout !== "tabs";
+}
+
+const BANNER_FIELDS = [
+  {
+    type: "image",
+    name: "image",
+    label: "Desktop image",
+    defaultValue: COLLECTION_BANNER_IMAGE,
+  },
+  {
+    type: "image",
+    name: "mobileImage",
+    label: "Mobile image",
+    defaultValue: EMPTY_MOBILE_IMAGE,
+  },
+  {
+    type: "text",
+    name: "heading",
+    label: "Heading",
+    defaultValue: DEFAULT_BANNER_HEADING,
+  },
+  {
+    type: "textarea",
+    name: "description",
+    label: "Description",
+    defaultValue: DEFAULT_BANNER_DESCRIPTION,
+  },
+  {
+    type: "text",
+    name: "buttonLabel",
+    label: "Button label",
+    defaultValue: DEFAULT_BANNER_BUTTON_LABEL,
+  },
+  { type: "url", name: "buttonUrl", label: "Button URL", defaultValue: "" },
+] as const;
 
 export const schema = createSchema({
   type: "collection",
   title: "Collection",
-  childTypes: ["collection-tab"],
+  childTypes: [
+    "collection-heading",
+    "collection-view-all",
+    "collection-banner",
+    "collection-tab",
+  ],
   settings: [
     {
       group: "Layout",
@@ -44,29 +111,42 @@ export const schema = createSchema({
             ],
           },
         },
+        ...SECTION_LAYOUT_INPUTS,
       ],
     },
     {
       group: "Content",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+          helpText:
+            "Existing sections use the fields below. To switch to blocks, add them and copy your content before turning this on.",
+        },
+        {
           type: "text",
           name: "heading",
           label: "Heading",
           defaultValue: COLLECTION_DEFAULT_HEADINGS.banner,
           helpText: "The preset uses the layout’s heading until you edit it.",
+          condition: legacyContent,
         },
+        { ...headingLevelInput(), condition: legacyContent },
         {
           type: "text",
           name: "viewAllLabel",
           label: "View all link label",
           defaultValue: DEFAULT_VIEW_ALL_LABEL,
+          condition: legacyContent,
         },
         {
           type: "url",
           name: "viewAllUrl",
           label: "View all link URL",
           defaultValue: "",
+          condition: legacyContent,
         },
         {
           type: "collection",
@@ -100,69 +180,89 @@ export const schema = createSchema({
     {
       group: "Banner",
       inputs: [
+        ...BANNER_FIELDS.map((input) => ({
+          ...input,
+          name: `banner${input.name[0].toUpperCase()}${input.name.slice(1)}`,
+          condition: legacyBanner,
+        })),
         {
-          type: "image",
-          name: "bannerImage",
-          label: "Desktop image",
-          defaultValue: COLLECTION_BANNER_IMAGE,
-          condition: (data: CollectionSettings) => data.layout !== "tabs",
-        },
-        {
-          type: "image",
-          name: "bannerMobileImage",
-          label: "Mobile image",
-          defaultValue: { url: "" },
-          condition: (data: CollectionSettings) => data.layout !== "tabs",
-        },
-        {
-          type: "text",
-          name: "bannerHeading",
-          label: "Heading",
-          defaultValue: DEFAULT_BANNER_HEADING,
-          condition: (data: CollectionSettings) => data.layout !== "tabs",
-        },
-        {
-          type: "textarea",
-          name: "bannerDescription",
-          label: "Description",
-          defaultValue: DEFAULT_BANNER_DESCRIPTION,
-          condition: (data: CollectionSettings) => data.layout !== "tabs",
-        },
-        {
-          type: "text",
-          name: "bannerButtonLabel",
-          label: "Button label",
-          defaultValue: DEFAULT_BANNER_BUTTON_LABEL,
-          condition: (data: CollectionSettings) => data.layout !== "tabs",
-        },
-        {
-          type: "url",
-          name: "bannerButtonUrl",
-          label: "Button URL",
-          defaultValue: "",
-          condition: (data: CollectionSettings) => data.layout !== "tabs",
+          ...headingLevelInput("bannerHeadingLevel"),
+          condition: legacyBanner,
         },
       ],
     },
   ],
   presets: {
     layout: DEFAULT_LAYOUT,
-    // Only new instances start with an untouched, layout-specific heading.
-    heading: null,
-    viewAllLabel: DEFAULT_VIEW_ALL_LABEL,
+    useContentBlocks: true,
     showProductBadge: false,
-    bannerImage: COLLECTION_BANNER_IMAGE,
     children: [
+      { type: "collection-heading", ...HEADING_PRESET },
+      { type: "collection-view-all", ...VIEW_ALL_PRESET },
+      { type: "collection-banner", ...BANNER_PRESET },
       { type: "collection-tab", label: "Featured Products", collection: null },
       { type: "collection-tab", label: "Headphones", collection: null },
       { type: "collection-tab", label: "Cell Phones", collection: null },
       { type: "collection-tab", label: "Tablets", collection: null },
     ],
     productBadgeLabel: DEFAULT_PRODUCT_BADGE_LABEL,
-    bannerHeading: DEFAULT_BANNER_HEADING,
-    bannerDescription: DEFAULT_BANNER_DESCRIPTION,
-    bannerButtonLabel: DEFAULT_BANNER_BUTTON_LABEL,
   },
+});
+
+export const collectionHeadingSchema = createSchema({
+  type: "collection-heading",
+  title: "Heading",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "content",
+          label: "Heading",
+          defaultValue: null,
+          helpText: "Uses the layout’s heading until you edit it.",
+        },
+        headingLevelInput(),
+      ],
+    },
+  ],
+  presets: HEADING_PRESET,
+});
+
+export const collectionViewAllSchema = createSchema({
+  type: "collection-view-all",
+  title: "View all link",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "text",
+          name: "label",
+          label: "Label",
+          defaultValue: DEFAULT_VIEW_ALL_LABEL,
+        },
+        { type: "url", name: "url", label: "URL", defaultValue: "" },
+      ],
+    },
+  ],
+  presets: VIEW_ALL_PRESET,
+});
+
+export const collectionBannerSchema = createSchema({
+  type: "collection-banner",
+  title: "Banner",
+  limit: 1,
+  settings: [
+    {
+      group: "Content",
+      inputs: [...BANNER_FIELDS, headingLevelInput()],
+    },
+  ],
+  presets: BANNER_PRESET,
 });
 
 export const collectionTabSchema = createSchema({

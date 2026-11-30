@@ -106,6 +106,25 @@ export async function readHotspotProduct(handle: string) {
   return hasRequiredFieldError ? null : (data?.product ?? null);
 }
 
+const SLIDER_PRODUCT_QUERY = gql(
+  `query ProductSliderProduct($handle: String!) {
+    product(handle: $handle) { ...StorefrontCardProduct tags }
+  }`,
+  [CARD_PRODUCT],
+);
+
+export async function readProductSliderProduct(handle: string) {
+  let { data, errors } = await createShopifyReadClient().graphql(
+    SLIDER_PRODUCT_QUERY,
+    { variables: { handle } },
+  );
+  let hasRequiredFieldError = errors?.some((error) => {
+    let field = error.path?.at(-1);
+    return field !== "quantityAvailable" && field !== "totalInventory";
+  });
+  return hasRequiredFieldError ? null : (data?.product ?? null);
+}
+
 export async function readCollectionListItem(handle: string) {
   let { data, errors } = await createShopifyReadClient().graphql(
     COLLECTION_QUERY,

@@ -185,9 +185,45 @@ export const colorSettings = {
     },
     {
       type: "color",
+      name: "colorInformation",
+      label: "Information",
+      defaultValue: "#1D6AB8",
+    },
+    {
+      type: "color",
+      name: "colorSuccess",
+      label: "Positive status",
+      defaultValue: "#21642A",
+    },
+    {
+      type: "color",
       name: "colorMediaOverlay",
       label: "Media overlay",
       defaultValue: "#000000",
+    },
+    {
+      type: "color",
+      name: "colorPromotionSurface",
+      label: "Promotion background tint",
+      defaultValue: "#D1B7A1",
+    },
+    {
+      type: "color",
+      name: "colorPromotionHeading",
+      label: "Promotion heading",
+      defaultValue: "#86704E",
+    },
+    {
+      type: "color",
+      name: "colorPromotionText",
+      label: "Promotion text",
+      defaultValue: "#735A49",
+    },
+    {
+      type: "color",
+      name: "colorPromotionTimer",
+      label: "Promotion timer background tint",
+      defaultValue: "#7E5335",
     },
     { type: "heading", label: "Shared layout" },
     {

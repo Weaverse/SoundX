@@ -1,7 +1,8 @@
 "use client";
 
+import { useItemInstance } from "@weaverse/hydrogen/next";
 import Link from "next/link";
-import { useContext, useState } from "react";
+import { type Ref, useContext, useState } from "react";
 import { cn } from "@/lib/cn";
 import {
   elementAttributes,
@@ -14,16 +15,34 @@ type ProductData = NonNullable<
   Awaited<ReturnType<typeof loadComparisonProduct>>
 >;
 
+const TABLE_NAMES = ["Arc Buds Pro", "HX-01", "Studio H9"];
+const CARDS_EXAMPLES = [
+  {
+    title: "MW65 (Silver Metal / Brown Leather)",
+    url: "/sections/comparison/mw65.png",
+    price: "$499.00",
+  },
+  {
+    title: "MW50+ (Silver Metal / Black Leather)",
+    url: "/sections/comparison/mw50.png",
+    price: "$299.00",
+  },
+];
+
 export default function ComparisonProduct({
   label,
   loaderData: product,
   className,
+  ref,
   ...rest
 }: WeaverseElementProps & {
   label?: string;
   loaderData?: ProductData | null;
+  ref?: Ref<HTMLDListElement>;
 }) {
   let context = useContext(COMPARISON_CONTEXT);
+  let runtime = useItemInstance()?.weaverse;
+  let studio = runtime?.isDesignMode || runtime?.isPreviewMode;
   let [selection, setSelection] = useState<{
     productId: string;
     label: string;
@@ -35,11 +54,27 @@ export default function ComparisonProduct({
       (color) =>
         selection?.productId === product.id && color.label === selection.label,
     ) ?? product?.colors[0];
-  let image = selectedColor?.variantImage ?? product?.image;
+  let attrs = elementAttributes(rest);
+  let index = context?.productIds.indexOf(attrs["data-wv-id"]) ?? -1;
+  let example =
+    studio && !product && index >= 0
+      ? context?.cards
+        ? CARDS_EXAMPLES[index % CARDS_EXAMPLES.length]
+        : {
+            title: TABLE_NAMES[index % TABLE_NAMES.length],
+            url: "/sections/comparison/headphones.png",
+            price: "",
+          }
+      : undefined;
+  let sampleImage = example
+    ? { url: example.url, altText: example.title }
+    : undefined;
+  let image = selectedColor?.variantImage ?? product?.image ?? sampleImage;
   let images = Array.from(
     new Map(
       [
         product?.image,
+        sampleImage,
         ...(product?.colors.map((color) => color.variantImage) ?? []),
       ]
         .filter((image) => image?.url)
@@ -52,10 +87,8 @@ export default function ComparisonProduct({
       : selection?.productId === product?.id && selection?.previousUrl
         ? selection.previousUrl
         : (product?.image?.url ?? image?.url);
-  let attrs = elementAttributes(rest);
-  let index = context?.productIds.indexOf(attrs["data-wv-id"]) ?? -1;
   if (!context || index < 0) return null;
-  let title = product?.title;
+  let title = product?.title ?? example?.title;
   let href = product?.href;
   let preview = image?.url ? (
     <div className="soundx-comparison-image relative">
@@ -99,6 +132,7 @@ export default function ComparisonProduct({
   return (
     <dl
       {...attrs}
+      ref={ref}
       className={cn("soundx-comparison-product", className)}
       style={{
         gridColumn: index + 1,
@@ -121,13 +155,13 @@ export default function ComparisonProduct({
             <p className="font-sans text-ui-base font-bold">{title}</p>
           ))}
         {label && (
-          <p className="font-sans text-ui-sm font-bold uppercase text-[#4d7c0f]">
+          <p className="font-sans text-ui-sm font-bold uppercase text-success">
             {label}
           </p>
         )}
-        {context.cards && product && (
-          <p className="font-sans text-ui-base text-[#656565]">
-            {product.price}
+        {context.cards && (product || example) && (
+          <p className="soundx-comparison-header-price font-sans text-ui-base">
+            {product?.price ?? example?.price}
           </p>
         )}
       </div>
@@ -144,7 +178,11 @@ export default function ComparisonProduct({
             data-price={row.source === "price" || undefined}
           >
             <dt className="sr-only">{row.label}</dt>
-            <dd>
+            <dd
+              className={
+                row.source === "colors" ? undefined : "soundx-comparison-value"
+              }
+            >
               {row.source === "colors" ? (
                 <ul className="flex flex-wrap items-center gap-2">
                   {product?.colors.map((color) => (
@@ -162,7 +200,7 @@ export default function ComparisonProduct({
                             previousUrl: visibleUrl,
                           })
                         }
-                        className="soundx-comparison-swatch rounded-sm border border-black/10 p-0.5"
+                        className="soundx-comparison-swatch rounded-sm border border-border-subtle p-0.5"
                       >
                         <span
                           className={cn(

@@ -1,4 +1,5 @@
 import { createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
 export const ACCORDION_IMAGE = {
   url: "/sections/accordion/soundbar.png",
@@ -36,6 +37,34 @@ const ACCORDION_ITEMS = [
       "Explore the collection to find the sound and features that fit the way you listen.",
   },
 ];
+
+const CONTENT_MODE = {
+  type: "switch" as const,
+  name: "useContentBlocks",
+  defaultValue: false,
+  condition: () => false,
+};
+
+function legacyContent(data: { useContentBlocks?: boolean }) {
+  return data.useContentBlocks !== true;
+}
+
+function rowPreset(item: typeof ACCORDION_ITEM_DEFAULTS) {
+  let { heading, description, buttonLabel, buttonUrl } = item;
+  return {
+    heading,
+    useContentBlocks: true,
+    children: [
+      { type: "accordion-description", description },
+      { type: "accordion-button", buttonLabel, buttonUrl },
+    ],
+  };
+}
+
+export const ACCORDION_ROW_PRESETS = ACCORDION_ITEMS.map((item) => ({
+  type: "accordion-item",
+  ...rowPreset(item),
+}));
 
 export const schema = createSchema({
   type: "accordion",
@@ -79,6 +108,7 @@ export const schema = createSchema({
     {
       group: "Behavior",
       inputs: [
+        CONTENT_MODE,
         {
           type: "switch",
           name: "openFirst",
@@ -107,20 +137,20 @@ export const schema = createSchema({
   ],
   presets: {
     image: ACCORDION_IMAGE,
-    children: ACCORDION_ITEMS.map((item) => ({
-      type: "accordion-item",
-      ...item,
-    })),
+    useContentBlocks: true,
+    children: ACCORDION_ROW_PRESETS,
   },
 });
 
 export const accordionItemSchema = createSchema({
   type: "accordion-item",
   title: "Accordion row",
+  childTypes: ["accordion-description", "accordion-button"],
   settings: [
     {
       group: "Content",
       inputs: [
+        CONTENT_MODE,
         {
           type: "text",
           name: "heading",
@@ -132,9 +162,57 @@ export const accordionItemSchema = createSchema({
           name: "description",
           label: "Description",
           defaultValue: ACCORDION_ITEM_DEFAULTS.description,
+          condition: legacyContent,
+        },
+        headingLevelInput(),
+      ],
+    },
+    {
+      group: "Button",
+      inputs: [
+        {
+          type: "text",
+          name: "buttonLabel",
+          label: "Button label",
+          defaultValue: ACCORDION_ITEM_DEFAULTS.buttonLabel,
+          condition: legacyContent,
+        },
+        {
+          type: "url",
+          name: "buttonUrl",
+          label: "Button URL",
+          defaultValue: ACCORDION_ITEM_DEFAULTS.buttonUrl,
+          condition: legacyContent,
         },
       ],
     },
+  ],
+  presets: rowPreset(ACCORDION_ITEM_DEFAULTS),
+});
+
+export const accordionDescriptionSchema = createSchema({
+  type: "accordion-description",
+  title: "Description",
+  settings: [
+    {
+      group: "Content",
+      inputs: [
+        {
+          type: "textarea",
+          name: "description",
+          label: "Description",
+          defaultValue: ACCORDION_ITEM_DEFAULTS.description,
+        },
+      ],
+    },
+  ],
+  presets: { description: ACCORDION_ITEM_DEFAULTS.description },
+});
+
+export const accordionButtonSchema = createSchema({
+  type: "accordion-button",
+  title: "Button",
+  settings: [
     {
       group: "Button",
       inputs: [
@@ -153,5 +231,8 @@ export const accordionItemSchema = createSchema({
       ],
     },
   ],
-  presets: ACCORDION_ITEM_DEFAULTS,
+  presets: {
+    buttonLabel: ACCORDION_ITEM_DEFAULTS.buttonLabel,
+    buttonUrl: ACCORDION_ITEM_DEFAULTS.buttonUrl,
+  },
 });

@@ -2,7 +2,9 @@
 
 import { useItemInstance, useStudioSelection } from "@weaverse/hydrogen/next";
 import {
+  Children,
   createContext,
+  isValidElement,
   type KeyboardEvent,
   type ReactNode,
   useContext,
@@ -26,6 +28,17 @@ type CollectionTabProps = WeaverseElementProps & {
 
 type Tab = { id: string; label: string };
 
+export function collectionChildren(
+  section: ReturnType<typeof useItemInstance>,
+  children: ReactNode,
+) {
+  return Children.toArray(children).flatMap((node) => {
+    if (!isValidElement<{ id?: string }>(node) || !node.props.id) return [];
+    let instance = section?.weaverse.itemInstances.get(node.props.id);
+    return instance ? [{ node, instance }] : [];
+  });
+}
+
 const COLLECTION_TABS_CONTEXT = createContext<{
   prefix: string;
   activeId?: string;
@@ -40,17 +53,9 @@ export function CollectionTabs({
   badgeLabel?: string;
 }) {
   let section = useItemInstance();
-  let { children: items, childIds } = (section?.data ?? {}) as {
-    children?: { id: string }[];
-    childIds?: string[];
-  };
-  let ids = items?.length ? items.map(({ id }) => id) : (childIds ?? []);
-  let instances = ids
-    .map(
-      (id): ReturnType<typeof useItemInstance> =>
-        section?.weaverse.itemInstances.get(id) ?? null,
-    )
-    .filter((instance) => instance !== null);
+  let tabChildren = collectionChildren(section, children).filter(
+    ({ instance }) => instance.data.type === "collection-tab",
+  );
   let { selectedItemId } = useStudioSelection();
   let prefix = useId();
   let [selection, setSelection] = useState<{
@@ -61,7 +66,7 @@ export function CollectionTabs({
   // stores so authored labels and loader results also update the tab bar.
   let getSnapshot = () =>
     JSON.stringify(
-      instances.flatMap((instance) => {
+      tabChildren.flatMap(({ instance }) => {
         let data = instance.getSnapShot() as CollectionTabProps & {
           id: string;
           __hidden?: boolean;
@@ -80,7 +85,7 @@ export function CollectionTabs({
     );
   let serializedTabs = useSyncExternalStore(
     (notify) => {
-      let unsubscribers = instances.map((instance) =>
+      let unsubscribers = tabChildren.map(({ instance }) =>
         instance.subscribe(notify),
       );
       return () => {
@@ -156,7 +161,7 @@ export function CollectionTabs({
             </Button>
           ))}
         </div>
-        {children}
+        {tabChildren.map(({ node }) => node)}
       </div>
     </COLLECTION_TABS_CONTEXT.Provider>
   );

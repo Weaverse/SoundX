@@ -16,6 +16,7 @@ for (let scenario of [
   "route-fallback-page",
   "route-unconfigured",
   "route-load-error",
+  "route-image-with-text-preview",
 ]) {
   test(`Server page loader handles ${scenario}`, () => {
     execFileSync(

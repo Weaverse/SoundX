@@ -12,6 +12,18 @@
   display: grid;
 }
 
+.soundx-image-with-text-row:has([data-empty-leaf]) {
+  position: relative;
+}
+
+.soundx-image-with-text-row [data-empty-leaf] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  margin: 0;
+}
+
 .soundx-image-with-text-info {
   display: flex;
   flex-direction: column;
@@ -49,13 +61,17 @@
 }
 
 @media (width < 1024px) {
-  .soundx-image-with-text-story {
+  .soundx-image-with-text-story ~ .soundx-image-with-text-story,
+  .soundx-image-with-text-stories:not([data-story-blocks])
+    > .soundx-image-with-text-story {
     display: none;
   }
 }
 
 @media (width < 768px) {
-  .soundx-image-with-text-row[data-has-image="true"]
+  .soundx-image-with-text-row:has(
+      > .soundx-image-with-text-media-frame:not([data-empty-leaf])
+    )
     .soundx-image-with-text-info {
     border-radius: 0 0 var(--image-with-text-mobile-radius)
       var(--image-with-text-mobile-radius);
@@ -76,7 +92,9 @@
     border-radius: 0;
   }
 
-  .soundx-image-with-text-row[data-has-image="true"] {
+  .soundx-image-with-text-row:has(
+    > .soundx-image-with-text-media-frame:not([data-empty-leaf])
+  ) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -90,7 +108,9 @@
     padding-block: 64px;
   }
 
-  .soundx-image-with-text-row[data-has-image="true"] {
+  .soundx-image-with-text-row:has(
+    > .soundx-image-with-text-media-frame:not([data-empty-leaf])
+  ) {
     align-items: center;
   }
 }
@@ -115,7 +135,9 @@
     padding-inline-end: var(--image-with-text-story-inset, 0px);
   }
 
-  .soundx-image-with-text-row[data-has-image="true"] {
+  .soundx-image-with-text-row:has(
+    > .soundx-image-with-text-media-frame:not([data-empty-leaf])
+  ) {
     grid-template-columns: minmax(0, 699fr) minmax(0, 725fr);
   }
 
@@ -124,7 +146,9 @@
     aspect-ratio: 1;
   }
 
-  .soundx-image-with-text-stories:has(> .soundx-image-with-text-story) {
+  .soundx-image-with-text-stories:has(
+    > .soundx-image-with-text-row ~ .soundx-image-with-text-story
+  ) {
     --story-height: calc(
       (100cqi - var(--image-with-text-story-inset, 0px)) *
       725 / 1424
@@ -136,25 +160,25 @@
   }
 
   .soundx-image-with-text-stories:has(
-    > .soundx-image-with-text-story
+    > .soundx-image-with-text-row ~ .soundx-image-with-text-story
   )::-webkit-scrollbar {
     display: none;
   }
 
-  .soundx-image-with-text-stories:has(> .soundx-image-with-text-story)
-    > .soundx-image-with-text-row:not(:last-child) {
+  .soundx-image-with-text-row:has(~ .soundx-image-with-text-story) {
     margin-block-end: var(--story-gap);
   }
 
-  .soundx-image-with-text-stories:has(> .soundx-image-with-text-story)
-    > .soundx-image-with-text-row:not(:last-child)
-    > .soundx-image-with-text-media-frame {
+  .soundx-image-with-text-row:has(~ .soundx-image-with-text-story)
+    > .soundx-image-with-text-media-frame:not([data-empty-leaf]) {
     /* Extend each image's sticky bounds until the next image reaches the top. */
     min-block-size: calc(2 * var(--story-height) + var(--story-gap));
     margin-block-end: calc(-1 * (var(--story-height) + var(--story-gap)));
   }
 
-  .soundx-image-with-text-stories:has(> .soundx-image-with-text-story)
+  .soundx-image-with-text-stories:has(
+      > .soundx-image-with-text-row ~ .soundx-image-with-text-story
+    )
     .soundx-image-with-text-media {
     position: sticky;
     inset-block-start: 0;

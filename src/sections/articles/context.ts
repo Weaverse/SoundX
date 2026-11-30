@@ -7,5 +7,6 @@ export type ArticlesSettings = {
   showReadingTime?: boolean;
   showExcerpt?: boolean;
   readMoreLabel?: string;
+  articleTitleHeadingLevel?: string;
 };
 export const ARTICLES_CONTEXT = createContext<ArticlesSettings | null>(null);

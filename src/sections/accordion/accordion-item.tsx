@@ -1,46 +1,63 @@
 "use client";
 
-import { type Ref, useContext, useId } from "react";
-import { Button } from "@/components/ui/button";
+import { useItemInstance } from "@weaverse/hydrogen/next";
+import { type ReactNode, type Ref, useContext, useId } from "react";
 import { cn } from "@/lib/cn";
+import { resolveHeading } from "@/sections/heading-level";
 import {
   elementAttributes,
   type WeaverseElementProps,
 } from "@/sections/weaverse-element";
+import { AccordionButton, AccordionDescription } from "./blocks";
 import { ACCORDION_CONTEXT } from "./context";
 import { ACCORDION_ITEM_DEFAULTS } from "./schema";
 
 export default function AccordionItem({
   heading = ACCORDION_ITEM_DEFAULTS.heading,
+  headingLevel,
   description = ACCORDION_ITEM_DEFAULTS.description,
   buttonLabel = ACCORDION_ITEM_DEFAULTS.buttonLabel,
   buttonUrl = ACCORDION_ITEM_DEFAULTS.buttonUrl,
+  useContentBlocks,
+  children,
   className,
   ref,
   ...rest
 }: WeaverseElementProps & {
   heading?: string;
+  headingLevel?: string;
   description?: string;
   buttonLabel?: string;
   buttonUrl?: string;
+  useContentBlocks?: boolean;
+  children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }) {
   let accordion = useContext(ACCORDION_CONTEXT);
+  let savedChildren = useItemInstance()?.data.children;
+  // The SDK falls back to childIds even for an explicit empty list.
+  let blocks =
+    Array.isArray(savedChildren) && savedChildren.length === 0
+      ? null
+      : children;
   let panelId = useId();
   let itemId = rest.id ?? rest["data-wv-id"];
   let expanded = Boolean(itemId && accordion?.activeId === itemId);
-  let label = buttonLabel?.trim();
-  let href = buttonUrl?.trim();
+  let { tag: Heading, typography } = resolveHeading(
+    headingLevel,
+    "h3",
+    "text-heading-h6",
+  );
   return (
     <div
       {...elementAttributes(rest)}
       ref={ref}
       className={cn("soundx-accordion-item", className)}
     >
-      <h3>
+      <Heading>
         <button
           type="button"
-          className="soundx-accordion-trigger font-heading text-heading-h6"
+          className={cn("soundx-accordion-trigger font-heading", typography)}
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={() => itemId && accordion?.toggle(itemId)}
@@ -51,7 +68,7 @@ export default function AccordionItem({
             <span className="soundx-accordion-chevron-copy" />
           </span>
         </button>
-      </h3>
+      </Heading>
       <div
         id={panelId}
         className="soundx-accordion-panel"
@@ -60,17 +77,16 @@ export default function AccordionItem({
       >
         <div className="soundx-accordion-panel-clip">
           <div className="soundx-accordion-content">
-            {description && (
-              <p className="font-body text-base">{description}</p>
-            )}
-            {label && href && (
-              <Button
-                href={href}
-                variant="outlined"
-                className="max-w-full whitespace-normal duration-300 focus-visible:outline-offset-[-4px]"
-              >
-                {label}
-              </Button>
+            {useContentBlocks === true ? (
+              blocks
+            ) : (
+              <>
+                <AccordionDescription description={description} />
+                <AccordionButton
+                  buttonLabel={buttonLabel}
+                  buttonUrl={buttonUrl}
+                />
+              </>
             )}
           </div>
         </div>

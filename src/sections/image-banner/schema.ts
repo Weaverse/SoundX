@@ -1,4 +1,5 @@
-import { createSchema } from "@weaverse/hydrogen/next";
+import { type BasicInput, createSchema } from "@weaverse/hydrogen/next";
+import { headingLevelInput } from "@/sections/heading-level";
 
 const DEFAULT_SCROLLING_TEXT = "SOUND BEYOND SURROUND";
 export const IMAGE_BANNER_DEFAULTS = {
@@ -9,6 +10,69 @@ export const IMAGE_BANNER_DEFAULTS = {
 
 const DEFAULT_DESCRIPTION =
   "The everyday, made epic. New Bose QuietComfort Earbuds offer iconic audio, renowned noise cancellation, and a relentless, long-lasting battery — all in a compact, durable package that’s powerful, not precious.";
+const DEFAULT_EYEBROW = "FEATURED";
+const DEFAULT_HEADING = "New arrivals";
+const DEFAULT_PRIMARY_LABEL = "Shop Now";
+const DEFAULT_SECONDARY_LABEL = "Shop Headphones";
+
+export const IMAGE_BANNER_BLOCK_TYPES = {
+  eyebrow: "image-banner-eyebrow",
+  heading: "image-banner-heading",
+  description: "image-banner-description",
+  primary: "image-banner-primary-cta",
+  secondary: "image-banner-secondary-cta",
+} as const;
+
+function blockSchema(type: string, title: string, inputs: BasicInput[]) {
+  return createSchema({
+    type,
+    title,
+    limit: 1,
+    settings: [{ group: "Content", inputs }],
+  });
+}
+
+function textInput(
+  label: string,
+  defaultValue: string,
+  type: "text" | "textarea" = "text",
+): BasicInput {
+  return { type, name: "content", label, defaultValue };
+}
+
+function actionInputs(defaultValue: string): BasicInput[] {
+  return [
+    { type: "text", name: "label", label: "Label", defaultValue },
+    { type: "url", name: "url", label: "URL", defaultValue: "" },
+  ];
+}
+
+export const imageBannerEyebrowSchema = blockSchema(
+  IMAGE_BANNER_BLOCK_TYPES.eyebrow,
+  "Eyebrow",
+  [textInput("Eyebrow", DEFAULT_EYEBROW)],
+);
+export const imageBannerHeadingSchema = blockSchema(
+  IMAGE_BANNER_BLOCK_TYPES.heading,
+  "Heading",
+  [textInput("Heading", DEFAULT_HEADING), headingLevelInput()],
+);
+export const imageBannerDescriptionSchema = blockSchema(
+  IMAGE_BANNER_BLOCK_TYPES.description,
+  "Description",
+  [textInput("Description", DEFAULT_DESCRIPTION, "textarea")],
+);
+export const imageBannerPrimarySchema = blockSchema(
+  IMAGE_BANNER_BLOCK_TYPES.primary,
+  "Primary CTA",
+  actionInputs(DEFAULT_PRIMARY_LABEL),
+);
+export const imageBannerSecondarySchema = blockSchema(
+  IMAGE_BANNER_BLOCK_TYPES.secondary,
+  "Secondary CTA",
+  actionInputs(DEFAULT_SECONDARY_LABEL),
+);
+
 export const IMAGE_BANNER_MEDIA = {
   "bottom-split": {
     desktop: {
@@ -34,6 +98,7 @@ export const IMAGE_BANNER_MEDIA = {
 
 type LayoutSettings = {
   layout?: "bottom-split" | "centered";
+  useContentBlocks?: boolean;
 };
 
 type OverlaySettings = {
@@ -43,6 +108,7 @@ type OverlaySettings = {
 export const schema = createSchema({
   type: "image-banner",
   title: "Image banner",
+  childTypes: Object.values(IMAGE_BANNER_BLOCK_TYPES),
   settings: [
     {
       group: "Layout",
@@ -137,24 +203,35 @@ export const schema = createSchema({
       group: "Content",
       inputs: [
         {
+          type: "switch",
+          name: "useContentBlocks",
+          label: "Use content blocks",
+          defaultValue: false,
+          helpText:
+            "Existing sections use the fields below. To switch to blocks, add them under Image banner and copy your content before turning this on.",
+        },
+        {
           type: "text",
           name: "eyebrow",
           label: "Label above heading",
-          defaultValue: "FEATURED",
-          condition: (data: LayoutSettings) => data.layout === "centered",
+          defaultValue: DEFAULT_EYEBROW,
+          condition: (data: LayoutSettings) =>
+            data.useContentBlocks !== true && data.layout === "centered",
         },
         {
           type: "text",
           name: "heading",
           label: "Heading",
-          defaultValue: "New arrivals",
+          defaultValue: DEFAULT_HEADING,
+          condition: (data: LayoutSettings) => data.useContentBlocks !== true,
         },
         {
           type: "textarea",
           name: "description",
           label: "Description",
           defaultValue: DEFAULT_DESCRIPTION,
-          condition: (data: LayoutSettings) => data.layout !== "centered",
+          condition: (data: LayoutSettings) =>
+            data.useContentBlocks !== true && data.layout !== "centered",
         },
         {
           type: "text",
@@ -162,6 +239,10 @@ export const schema = createSchema({
           label: "Scrolling text",
           defaultValue: DEFAULT_SCROLLING_TEXT,
           condition: (data: LayoutSettings) => data.layout === "centered",
+        },
+        {
+          ...headingLevelInput(),
+          condition: (data: LayoutSettings) => data.useContentBlocks !== true,
         },
       ],
     },
@@ -172,38 +253,56 @@ export const schema = createSchema({
           type: "text",
           name: "buttonLabel",
           label: "First button label",
-          defaultValue: "Shop Now",
+          defaultValue: DEFAULT_PRIMARY_LABEL,
+          condition: (data: LayoutSettings) => data.useContentBlocks !== true,
         },
         {
           type: "url",
           name: "buttonLink",
           label: "First button link",
           defaultValue: "",
+          condition: (data: LayoutSettings) => data.useContentBlocks !== true,
         },
         {
           type: "text",
           name: "secondaryButtonLabel",
           label: "Second button label",
-          defaultValue: "Shop Headphones",
-          condition: (data: LayoutSettings) => data.layout === "centered",
+          defaultValue: DEFAULT_SECONDARY_LABEL,
+          condition: (data: LayoutSettings) =>
+            data.useContentBlocks !== true && data.layout === "centered",
         },
         {
           type: "url",
           name: "secondaryButtonLink",
           label: "Second button link",
           defaultValue: "",
-          condition: (data: LayoutSettings) => data.layout === "centered",
+          condition: (data: LayoutSettings) =>
+            data.useContentBlocks !== true && data.layout === "centered",
         },
       ],
     },
   ],
   presets: {
     layout: "bottom-split",
-    heading: "New arrivals",
-    description: DEFAULT_DESCRIPTION,
-    eyebrow: "FEATURED",
-    secondaryButtonLabel: "Shop Headphones",
-    buttonLabel: "Shop Now",
+    useContentBlocks: true,
     scrollingText: DEFAULT_SCROLLING_TEXT,
+    children: [
+      { type: IMAGE_BANNER_BLOCK_TYPES.eyebrow, content: DEFAULT_EYEBROW },
+      { type: IMAGE_BANNER_BLOCK_TYPES.heading, content: DEFAULT_HEADING },
+      {
+        type: IMAGE_BANNER_BLOCK_TYPES.description,
+        content: DEFAULT_DESCRIPTION,
+      },
+      {
+        type: IMAGE_BANNER_BLOCK_TYPES.primary,
+        label: DEFAULT_PRIMARY_LABEL,
+        url: "",
+      },
+      {
+        type: IMAGE_BANNER_BLOCK_TYPES.secondary,
+        label: DEFAULT_SECONDARY_LABEL,
+        url: "",
+      },
+    ],
   },
 });

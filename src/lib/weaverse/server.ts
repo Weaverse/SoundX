@@ -2,7 +2,9 @@ import "server-only";
 
 import { createWeaverseNextServerClient } from "@weaverse/hydrogen/next/server";
 import { headers } from "next/headers";
+import { applyImageWithTextPreviewPreset } from "@/sections/image-with-text/preview";
 
+import { applyContentBlockPreviewPreset } from "./content-block-preview";
 import { buildSdkEnv } from "./env";
 import { buildRequestContext, type RequestContextInput } from "./request-info";
 import { WEAVERSE_SERVER_COMPONENTS } from "./server-components";
@@ -61,7 +63,9 @@ export async function loadWeaversePage({
     if (typeof pageId === "string" && pageId.startsWith("fallback_page_")) {
       return null;
     }
-    return data ?? null;
+    return data
+      ? applyContentBlockPreviewPreset(applyImageWithTextPreviewPreset(data))
+      : null;
   } catch {
     return null;
   }

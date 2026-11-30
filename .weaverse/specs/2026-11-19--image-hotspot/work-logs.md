@@ -39,3 +39,15 @@ Increased circle expansion and shadow transitions to 450ms and added a soft whit
 ## 2026-11-19 — Final pre-commit verification
 
 The user reported the section satisfactory and authorized a scoped commit. Format check, lint, typecheck/GraphQL validation, all 61 tests and production build passed; git diff --check passed. Reviewed section/data/registry diffs. Staging excludes unrelated Main/Discover Brands registry entries, preview, dependency, Text Block and Content Grid edits. Browser visual verification was performed by the user; no independent browser verification is claimed. Read-only checks of all 32 live product review badges returned zero reviews; no review data was created or modified. Quick-add/popover behavior remains deferred pending designer confirmation.
+
+## 2026-11-27 — Responsive layouts and editable Heading
+
+Compared the extracted photo fills from Figma frames `1154:12011`, `1569:16342`, `1582:17281`, `1650:17383`, `1664:20905`, and `1671:20632`. All six raw PNGs are byte-identical to `/sections/image-with-text/speaker.png` (`f0d56e45f15c87c6c13ad1bc22659f362169f5bee8bee48ad85d26b7ee67fa44`). The frames differ in crop and pin placement, not the source asset. The Image only frame exports include clipping, so the section reuses the original pin-free photo and controls cropping and corners in CSS.
+
+The shared preset creates a Heading and two hotspot items. The preset pin roles survive reordering and supply layout- and viewport-specific coordinates only where a merchant has not set an override. Legacy flat headings and authored media remain supported. The product panel changes are scoped to this section.
+
+The SDK Section Preview was verified with the registered schemas. Local browsers covered both layouts at 1728, 834, and 430 px, and the SDK fixture covered heading edits and deletion across reload, layout changes, pin order and selection, mouse, keyboard, touch swipe, and reduced motion. The live Studio inspector, drag-and-drop, product picker and save/reopen were not exercised.
+
+## 2026-11-28 — Content width and Vertical padding
+
+Added both controls to Layout for Image only and Image with product slider. Kept the legacy geometry, including the slider's asymmetric mobile padding. Verified source crop, scene ratios, pin placement after width changes, pin/dot/swipe interaction, and persistence in Studio. See the [layout verification log](../2026-11-28--four-section-layout-controls/work-logs.md).

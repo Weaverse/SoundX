@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 281" preserveAspectRatio="none">
+  <g transform="matrix(-110.61 41.658 -256.18 -12.92 864 140.5)">
+    <!-- Slight overlap keeps adjacent quadrants from leaving antialiased seams. -->
+    <rect id="quad" x="-0.05" y="-0.05" width="57.486" height="80.965" fill="url(#grad)"/>
+    <use href="#quad" transform="scale(1 -1)"/>
+    <use href="#quad" transform="scale(-1 1)"/>
+    <use href="#quad" transform="scale(-1 -1)"/>
+  </g>
+  <defs>
+    <linearGradient id="grad" gradientUnits="userSpaceOnUse" x2="5" y2="5">
+      <!-- Figma stops (#3F5875 at 50%, #668DA3 at 75%, #8DC1D2 at 100%)
+           composited over white, with intermediate samples preserving the blend. -->
+      <stop stop-color="#9fabba" offset="0"/>
+      <stop stop-color="#98a8b8" offset="0.125"/>
+      <stop stop-color="#93a7b7" offset="0.25"/>
+      <stop stop-color="#8fa7b8" offset="0.375"/>
+      <stop stop-color="#8ca9ba" offset="0.5"/>
+      <stop stop-color="#8badbe" offset="0.625"/>
+      <stop stop-color="#8ab2c3" offset="0.75"/>
+      <stop stop-color="#8bb9ca" offset="0.875"/>
+      <stop stop-color="#8dc1d2" offset="1"/>
+    </linearGradient>
+  </defs>
+</svg>
