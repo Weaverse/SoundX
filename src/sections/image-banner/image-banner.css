@@ -1,0 +1,30 @@
+/* Preserve the centered position, but let the hero grow before copy reaches the marquee. */
+.soundx-image-banner-content-with-marquee {
+  padding-block: calc(19px + 24px + 72px * 1.1 + 16px);
+}
+
+@media (width >= 768px) {
+  .soundx-image-banner-content-with-marquee {
+    padding-block: calc(60px + 24px + 96px * 1.1 + 16px);
+  }
+}
+
+.soundx-image-banner-track[data-playing] {
+  animation: soundx-image-banner-scroll 10s linear infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soundx-image-banner-track {
+    animation: soundx-image-banner-scroll 10s linear infinite;
+  }
+}
+
+.soundx-image-banner-track[data-playing="false"] {
+  animation-play-state: paused;
+}
+
+@keyframes soundx-image-banner-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -23,8 +23,8 @@
 
   /* Radius */
   --radius-xs: 0.25rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
+  --radius-sm: var(--soundx-compact-radius, 0.5rem);
+  --radius-md: var(--soundx-card-radius, 1rem);
   --radius-button: var(--soundx-button-radius, 1rem);
 
   /* Text and surfaces */
@@ -32,9 +32,22 @@
   --color-foreground: var(--color-text-main);
   --color-text-main: var(--soundx-text-main, #424242);
   --color-text-subtle: var(--soundx-text-subtle, #a5a2a7);
+  --color-text-muted: color-mix(
+    in srgb,
+    var(--color-text-main) 65%,
+    var(--color-text-subtle)
+  );
   --color-text-inverse: var(--soundx-text-inverse, #fafafa);
   --color-surface-light: var(--soundx-surface-light, #f3f1f3);
   --color-surface-subtle: var(--soundx-surface-subtle, #f4f4f6);
+  --color-interaction-accent: var(--soundx-interaction-accent, #8051cb);
+  --color-information: var(--soundx-information, #1d6ab8);
+  --color-success: var(--soundx-success, #21642a);
+  --color-media-overlay: var(--soundx-media-overlay, #000);
+  --color-promotion-surface: var(--soundx-promotion-surface, #d1b7a1);
+  --color-promotion-heading: var(--soundx-promotion-heading, #86704e);
+  --color-promotion-text: var(--soundx-promotion-text, #735a49);
+  --color-promotion-timer: var(--soundx-promotion-timer, #7e5335);
 
   /* Primary actions */
   --color-primary-background: var(--soundx-primary-background, #262627);

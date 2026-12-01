@@ -1,0 +1,24 @@
+import "server-only";
+import type { WeaverseNextComponentLoaderArgs } from "@weaverse/hydrogen/next/server";
+import { readJudgeMeRating } from "@/lib/storefront/reviews/judge-me";
+import { readHotspotProduct } from "@/lib/storefront/shopify/collections";
+import { formatProductCard } from "@/lib/storefront/shopify/product-card";
+
+export async function loadImageHotspotItem({
+  data,
+  context,
+}: WeaverseNextComponentLoaderArgs) {
+  let handle = (data as { product?: { handle?: unknown } } | undefined)?.product
+    ?.handle;
+  if (typeof handle !== "string" || !handle.trim()) return null;
+  let product = await readHotspotProduct(handle.trim());
+  if (!product) return null;
+  let card = formatProductCard(product, context?.i18n?.locale);
+  return {
+    ...card,
+    onlineStoreUrl:
+      product.onlineStoreUrl ||
+      `/products/${encodeURIComponent(product.handle)}`,
+    rating: card.rating ?? (await readJudgeMeRating(product.id)),
+  };
+}

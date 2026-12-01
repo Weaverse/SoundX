@@ -1,7 +1,292 @@
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
 
+import {
+  accordionButtonSchema,
+  accordionDescriptionSchema,
+  accordionItemSchema,
+  schema as accordionSchema,
+} from "@/sections/accordion/schema";
+import {
+  articleItemSchema,
+  articlesHeadingSchema,
+  articlesItemSchema,
+  articlesViewAllSchema,
+  schema as articlesSchema,
+} from "@/sections/articles/schema";
+
+import {
+  collectionBannerSchema,
+  collectionHeadingSchema,
+  schema as collectionSchema,
+  collectionTabSchema,
+  collectionViewAllSchema,
+} from "@/sections/collection/schema";
+import {
+  collectionItemSchema,
+  collectionListEyebrowSchema,
+  collectionListHeadingSchema,
+  collectionListLinkSchema,
+  schema as collectionListSchema,
+} from "@/sections/collection-list/schema";
+import {
+  comparisonHeadingSchema,
+  comparisonIntroSchema,
+  comparisonProductSchema,
+  comparisonRowSchema,
+  schema as comparisonSchema,
+  legacyComparisonProductSchema,
+  legacyComparisonRowSchema,
+} from "@/sections/comparison/schema";
+import {
+  contactFormHeadingSchema,
+  contactFormParagraphSchema,
+  schema as contactFormSchema,
+  contactFormSubmitSchema,
+  formFieldSchema,
+} from "@/sections/contact-form/schema";
+import {
+  contentGridHeadingSchema,
+  contentGridItemSchema,
+  contentGridLinkSchema,
+  schema as contentGridSchema,
+} from "@/sections/content-grid/schema";
+import {
+  countdownButtonSchema,
+  countdownHeadingSchema,
+  countdownParagraphSchema,
+  schema as countdownSchema,
+  countdownTimerSchema,
+} from "@/sections/countdown/schema";
+import {
+  brandLogoSchema,
+  discoverBrandsHeadingSchema,
+  schema as discoverBrandsSchema,
+} from "@/sections/discover-brands/schema";
+import {
+  faqDescriptionSchema,
+  faqHeadingSchema,
+  faqItemSchema,
+  schema as faqSchema,
+  faqSupportSchema,
+} from "@/sections/faq/schema";
+import {
+  FEATURED_PRODUCT_CHILD_SCHEMAS,
+  schema as featuredProductSchema,
+  featuredProductSpecGroupSchema,
+  featuredProductSpecRowSchema,
+} from "@/sections/featured-product/schema";
+import {
+  highlightBenefitSchema,
+  highlightHeadingSchema,
+  highlightLabelSchema,
+  schema as highlightSchema,
+  highlightTechnologySchema,
+} from "@/sections/highlight/schema";
+import {
+  imageBannerDescriptionSchema,
+  imageBannerEyebrowSchema,
+  imageBannerHeadingSchema,
+  imageBannerPrimarySchema,
+  schema as imageBannerSchema,
+  imageBannerSecondarySchema,
+} from "@/sections/image-banner/schema";
+import {
+  imageHotspotHeadingSchema,
+  imageHotspotItemSchema,
+  schema as imageHotspotSchema,
+} from "@/sections/image-hotspot/schema";
+import {
+  imageWithTextButtonSchema,
+  imageWithTextHeadingSchema,
+  imageWithTextImageSchema,
+  imageWithTextParagraphSchema,
+  schema as imageWithTextSchema,
+  imageWithTextStorySchema,
+  imageWithTextSubheadingSchema,
+} from "@/sections/image-with-text/schema";
+import {
+  schema as imageWithTextSplitSchema,
+  splitButtonSchema,
+  splitHeadingSchema,
+  splitImageSchema,
+  splitParagraphSchema,
+  splitSubheadingSchema,
+} from "@/sections/image-with-text-split/schema";
+import {
+  instaFollowSchema,
+  instaHeadingSchema,
+  instaItemSchema,
+  schema as instaSchema,
+} from "@/sections/insta/schema";
+import {
+  mapAddressSchema,
+  mapDirectionsSchema,
+  mapHeadingSchema,
+  mapOpeningHoursSchema,
+  schema as mapSchema,
+} from "@/sections/map/schema";
+import {
+  productSliderBannerSchema,
+  productSliderEyebrowSchema,
+  productSliderHeadingSchema,
+  productSliderProductSchema,
+  schema as productSliderSchema,
+} from "@/sections/product-slider/schema";
+import {
+  promotionsTileSchema,
+  schema as promotionsTilesSchema,
+} from "@/sections/promotions-tiles/schema";
+import {
+  richTextHeadingSchema,
+  richTextParagraphSchema,
+  schema as richTextSchema,
+} from "@/sections/rich-text/schema";
+import {
+  scrollingTextIconItemSchema,
+  scrollingTextPhraseSchema,
+  schema as scrollingTextSchema,
+} from "@/sections/scrolling-text/schema";
+import {
+  slideshowButtonSchema,
+  slideshowDescriptionSchema,
+  slideshowEyebrowSchema,
+  slideshowHeadingSchema,
+  schema as slideshowSchema,
+  slideshowSlideSchema,
+} from "@/sections/slideshow/schema";
+import {
+  testimonialsHeadingSchema,
+  testimonialsItemSchema,
+  schema as testimonialsSchema,
+} from "@/sections/testimonials/schema";
 import { schema as textBlockSchema } from "@/sections/text-block/schema";
+import {
+  videoButtonSchema,
+  videoContentSchema,
+  videoHeadingSchema,
+  videoParagraphSchema,
+  videoSubheadingSchema,
+} from "@/sections/video/block-schemas";
+import { schema as videoSchema } from "@/sections/video/schema";
+import { schema as mainSchema } from "./main-schema";
 
 export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
+  mainSchema,
   textBlockSchema,
+  testimonialsSchema,
+  testimonialsHeadingSchema,
+  testimonialsItemSchema,
+  richTextSchema,
+  richTextHeadingSchema,
+  richTextParagraphSchema,
+  imageBannerSchema,
+  imageBannerEyebrowSchema,
+  imageBannerHeadingSchema,
+  imageBannerDescriptionSchema,
+  imageBannerPrimarySchema,
+  imageBannerSecondarySchema,
+  discoverBrandsSchema,
+  discoverBrandsHeadingSchema,
+  brandLogoSchema,
+  collectionListSchema,
+  collectionListHeadingSchema,
+  collectionListLinkSchema,
+  collectionListEyebrowSchema,
+  collectionItemSchema,
+  collectionSchema,
+  collectionHeadingSchema,
+  collectionViewAllSchema,
+  collectionBannerSchema,
+  collectionTabSchema,
+  videoSchema,
+  videoContentSchema,
+  videoSubheadingSchema,
+  videoHeadingSchema,
+  videoParagraphSchema,
+  videoButtonSchema,
+  comparisonSchema,
+  comparisonHeadingSchema,
+  comparisonIntroSchema,
+  comparisonProductSchema,
+  comparisonRowSchema,
+  legacyComparisonProductSchema,
+  legacyComparisonRowSchema,
+  contactFormSchema,
+  contactFormHeadingSchema,
+  contactFormParagraphSchema,
+  formFieldSchema,
+  contactFormSubmitSchema,
+  contentGridSchema,
+  contentGridHeadingSchema,
+  contentGridLinkSchema,
+  contentGridItemSchema,
+  imageHotspotSchema,
+  imageHotspotHeadingSchema,
+  imageHotspotItemSchema,
+  imageWithTextSchema,
+  imageWithTextStorySchema,
+  imageWithTextImageSchema,
+  imageWithTextSubheadingSchema,
+  imageWithTextHeadingSchema,
+  imageWithTextParagraphSchema,
+  imageWithTextButtonSchema,
+  imageWithTextSplitSchema,
+  splitSubheadingSchema,
+  splitHeadingSchema,
+  splitParagraphSchema,
+  splitButtonSchema,
+  splitImageSchema,
+  accordionSchema,
+  accordionItemSchema,
+  accordionDescriptionSchema,
+  accordionButtonSchema,
+  countdownSchema,
+  countdownHeadingSchema,
+  countdownTimerSchema,
+  countdownParagraphSchema,
+  countdownButtonSchema,
+  articlesSchema,
+  articleItemSchema,
+  articlesHeadingSchema,
+  articlesViewAllSchema,
+  articlesItemSchema,
+  highlightSchema,
+  highlightHeadingSchema,
+  highlightLabelSchema,
+  highlightTechnologySchema,
+  highlightBenefitSchema,
+  slideshowSchema,
+  slideshowSlideSchema,
+  slideshowEyebrowSchema,
+  slideshowHeadingSchema,
+  slideshowDescriptionSchema,
+  slideshowButtonSchema,
+  featuredProductSchema,
+  ...Object.values(FEATURED_PRODUCT_CHILD_SCHEMAS).flat(),
+  featuredProductSpecGroupSchema,
+  featuredProductSpecRowSchema,
+  productSliderSchema,
+  productSliderBannerSchema,
+  productSliderEyebrowSchema,
+  productSliderHeadingSchema,
+  productSliderProductSchema,
+  promotionsTilesSchema,
+  promotionsTileSchema,
+  instaSchema,
+  instaHeadingSchema,
+  instaFollowSchema,
+  instaItemSchema,
+  mapSchema,
+  mapHeadingSchema,
+  mapAddressSchema,
+  mapOpeningHoursSchema,
+  mapDirectionsSchema,
+  scrollingTextSchema,
+  scrollingTextPhraseSchema,
+  scrollingTextIconItemSchema,
+  faqSchema,
+  faqHeadingSchema,
+  faqDescriptionSchema,
+  faqSupportSchema,
+  faqItemSchema,
 ];

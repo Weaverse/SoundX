@@ -37,13 +37,20 @@ if (scenario === "defaults") {
   let html = render();
   assert.match(html, /--soundx-page-width: 1400px/);
   assert.match(html, /--soundx-button-radius: 16px/);
+  assert.match(html, /--soundx-card-radius: 16px/);
+  assert.match(html, /--soundx-compact-radius: 8px/);
+  assert.match(html, /--soundx-interaction-accent: #8051CB/);
+  assert.match(html, /--soundx-promotion-surface: #D1B7A1/);
   assert.match(html, /--soundx-font-heading: var\(--font-inter\)/);
   assert.match(html, /--soundx-font-body: var\(--font-open-sans\)/);
   assert.match(html, /--soundx-font-ui: var\(--font-inter\)/);
   assert.equal(
-    (html.match(/--soundx-(?!font-|page-width|button-radius)[a-z-]+:/g) ?? [])
-      .length,
-    32,
+    (
+      html.match(
+        /--soundx-(?!font-|page-width|button-radius|card-radius|compact-radius)[a-z-]+:/g,
+      ) ?? []
+    ).length,
+    colorSettings.inputs.filter((input) => input.type === "color").length,
   );
 } else if (scenario === "empty") {
   assert.equal(render(), "");
@@ -60,12 +67,20 @@ if (scenario === "defaults") {
     pageWidth: NaN,
     colorTextMain: "#123456",
     buttonRadius: 0,
+    cardRadius: 24,
+    compactRadius: 4,
+    colorMediaOverlay: "#181818",
+    colorPromotionHeading: "#9A5B48",
     headingFont: "open-sans",
   };
   let html = render();
   assert.doesNotMatch(html, /--soundx-page-width/);
   assert.match(html, /--soundx-text-main: #123456/);
   assert.match(html, /--soundx-button-radius: 0px/);
+  assert.match(html, /--soundx-card-radius: 24px/);
+  assert.match(html, /--soundx-compact-radius: 4px/);
+  assert.match(html, /--soundx-media-overlay: #181818/);
+  assert.match(html, /--soundx-promotion-heading: #9A5B48/);
   assert.match(html, /--soundx-font-heading: var\(--font-open-sans\)/);
 } else if (scenario === "bounds") {
   settings = { pageWidth: 5000, buttonRadius: -5 };

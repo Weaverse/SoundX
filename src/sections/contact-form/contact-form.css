@@ -1,0 +1,19 @@
+/* Match the original spacing within each pair of short fields. */
+.contact-form-fields > :nth-child(odd):has(input):has(+ * input) {
+  margin-bottom: -3px;
+}
+
+@media (width >= 48rem) {
+  .contact-form-fields--form-only > :nth-child(odd):has(input):has(+ * input) {
+    margin-bottom: 0;
+  }
+
+  .contact-form-fields--form-only > [data-field-type="textarea"],
+  .contact-form-fields--form-only > button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+
+  .contact-form-fields--form-only > button[type="submit"] {
+    justify-self: center;
+  }
+}

@@ -1,0 +1,118 @@
+.soundx-insta {
+  --insta-inset: 20px;
+  --insta-spacing: 64px;
+  --insta-padding: 48px;
+  padding-block: var(--section-layout-padding, var(--insta-padding));
+}
+
+.soundx-insta-content {
+  display: grid;
+  gap: var(--insta-spacing);
+  min-width: 0;
+}
+
+.soundx-insta-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: var(--insta-inset);
+}
+
+.soundx-insta-header:not(:has(h1, h2, h3, h4, h5, h6, a, span, button)),
+.soundx-insta-viewport:not(:has(.soundx-insta-tile)) {
+  display: none;
+}
+
+.soundx-insta-viewport {
+  margin-inline-start: var(--insta-inset);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-inline: contain;
+}
+
+.soundx-insta-viewport[data-looping="true"] {
+  scroll-snap-type: none;
+}
+
+.soundx-insta-track,
+.soundx-insta-row {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+}
+
+.soundx-insta-row[hidden] {
+  display: none;
+}
+
+.soundx-insta-tile {
+  flex: none;
+  width: min(338px, calc(100vw - var(--insta-inset)));
+  aspect-ratio: 1;
+  scroll-snap-align: start;
+}
+
+.soundx-insta-viewport:focus-visible,
+.soundx-insta-tile:focus-visible {
+  outline: 2px solid var(--color-text-main);
+  outline-offset: -3px;
+}
+
+.soundx-insta-credit {
+  position: absolute;
+  left: 16px;
+  bottom: -43px;
+  max-width: calc(100% - 32px);
+  transition: bottom 300ms ease-out;
+}
+
+.soundx-insta-icon {
+  color: var(--insta-icon-color);
+}
+
+a.soundx-insta-tile:focus-visible .soundx-insta-credit,
+.soundx-insta-viewport[data-insta-hover]
+  .soundx-insta-tile:hover
+  .soundx-insta-credit {
+  bottom: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundx-insta-credit {
+    transition: none;
+  }
+}
+
+@media (width < 768px) {
+  .soundx-insta-heading {
+    max-inline-size: min(100%, 338px);
+  }
+}
+
+@media (min-width: 768px) {
+  .soundx-insta {
+    --insta-inset: 24px;
+    --insta-spacing: 48px;
+    --insta-padding: 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .soundx-insta {
+    --insta-inset: 32px;
+    --insta-spacing: 64px;
+    --insta-padding: 80px;
+  }
+
+  .soundx-insta-content {
+    width: min(100%, var(--soundx-page-width, 1400px), 1480px);
+    margin-inline: auto;
+  }
+
+  .soundx-insta-viewport {
+    margin-inline: var(--insta-inset);
+    border-radius: var(--radius-md);
+  }
+}
