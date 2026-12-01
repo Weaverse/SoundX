@@ -5,6 +5,9 @@ import { createShopifyReadClient } from "./client";
 
 const ARTICLE_QUERY = gql(`
   query SelectedArticle($blogHandle: String!, $articleHandle: String!) {
+    shop {
+      primaryDomain { url }
+    }
     blog(handle: $blogHandle) {
       handle
       title
@@ -15,6 +18,7 @@ const ARTICLE_QUERY = gql(`
         excerpt
         content
         publishedAt
+        onlineStoreUrl
         image { url altText width height }
       }
     }
@@ -38,6 +42,6 @@ export async function readArticleItem(
   return {
     ...article,
     blog: { handle: blog.handle, title: blog.title },
-    href: `/blogs/${encodeURIComponent(blog.handle)}/${encodeURIComponent(article.handle)}`,
+    primaryDomainUrl: data?.shop?.primaryDomain?.url,
   };
 }

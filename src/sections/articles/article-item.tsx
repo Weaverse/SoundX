@@ -78,7 +78,7 @@ export default function ArticleItem({
         )}
         {grid && (
           <div className="soundx-article-overlay" aria-hidden="true">
-            {settings?.readMoreLabel && (
+            {href && settings?.readMoreLabel && (
               <span className="soundx-article-overlay-label">
                 {settings.readMoreLabel} <span>→</span>
               </span>
@@ -120,7 +120,7 @@ export default function ArticleItem({
             {settings?.showExcerpt && excerpt && (
               <p className="soundx-article-excerpt">{excerpt}</p>
             )}
-            {settings?.readMoreLabel && (
+            {href && settings?.readMoreLabel && (
               <span className="soundx-article-more">
                 {settings.readMoreLabel} <span aria-hidden="true">→</span>
               </span>

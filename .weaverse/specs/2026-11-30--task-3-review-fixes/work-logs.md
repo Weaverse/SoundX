@@ -23,3 +23,9 @@
 - Removed the sample swatch fallback from Collection's Shopify-backed cards. The Studio-only missing-data cards are unchanged and no shared ProductCard code changed.
 - The real SDK renderer reproduced four failures for empty or absent colors in storefront and design mode; all seven focused regressions passed after the fix. Chromium confirmed zero swatch groups on both products without colors and no missing-data placeholder on the storefront. Selecting the fixture's Onyx variant still changed the selected swatch, image, price, and stock status.
 - Format, lint, TypeScript/GraphQL, all 209 tests, and the production build passed. Browser coverage used fixture data and Studio design mode, not a live Studio draft.
+
+### PR #29 — Article Card destinations
+
+- Article cards now use Shopify's absolute `onlineStoreUrl`. A saved absolute URL is used only when it matches the resolved handles and the configured store or Shopify primary domain. Without an eligible destination, Grid and Featured keep the card content but show neither a link nor Read More. View all and routes are unchanged.
+- The loader-to-HTML regression covers Shopify canonicals, relative saved paths, both trusted fallback hosts, and rejected or absent destinations. Chromium confirmed a saved relative path for Room Acoustics 101 now renders Shopify's absolute URL in both layouts. Clicking reached Shopify, which redirected with HTTP 302 to its password gate (HTTP 200); the article body was not publicly accessible.
+- Format, lint, TypeScript/GraphQL, all 210 tests, and the production build passed. No live Studio data was changed.

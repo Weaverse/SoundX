@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import type { WeaverseNextLoaderData } from "@weaverse/hydrogen/next";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { createElement } from "react";
@@ -22,7 +24,7 @@ const ARTICLE: ArticleData = {
   title: "A guide to sound",
   excerpt: "Listen more closely.",
   publishedAt: "2026-11-19T08:00:00Z",
-  href: "/blogs/news/sound",
+  href: "https://soundx.example/blogs/news/sound",
   image: {
     url: "https://cdn.shopify.com/article.png",
     altText: "Speaker",
@@ -32,6 +34,14 @@ const ARTICLE: ArticleData = {
   blog: { handle: "news", title: "News" },
   readingMinutes: 3,
 };
+
+test("Shopify article destinations render safely in Grid and Featured", () => {
+  execFileSync(process.execPath, [
+    fileURLToPath(
+      new URL("./fixtures/article-destinations.mjs", import.meta.url),
+    ),
+  ]);
+});
 
 test("Article card preserves Studio identity and shows real publication/reading metadata", () => {
   let html = renderToStaticMarkup(
@@ -46,7 +56,7 @@ test("Article card preserves Studio identity and shows real publication/reading 
     ),
   );
   assert.match(html, /data-wv-id="post"/);
-  assert.match(html, /href="\/blogs\/news\/sound"/);
+  assert.match(html, /href="https:\/\/soundx\.example\/blogs\/news\/sound"/);
   assert.match(html, /Nov 19, 2026/);
   assert.match(html, /3 min read/);
   assert.doesNotMatch(html, /loaderData=|articleUrl=|Read More/);
