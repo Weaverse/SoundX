@@ -19,8 +19,8 @@ test("Registries contain no duplicate component types", () => {
   assert.equal(new Set(schemaTypes).size, schemaTypes.length);
 });
 
-test("Retired sections and their blocks are absent from the registries", () => {
-  let retiredTypes = /^(newsletter|promotion-grid)(--|$)/;
+test("Promotion Grid and its blocks are absent from the registries", () => {
+  let retiredTypes = /^promotion-grid(--|$)/;
   let schemas = [
     ...SECTION_SCHEMAS,
     ...WEAVERSE_COMPONENTS.map(({ schema }) => schema),

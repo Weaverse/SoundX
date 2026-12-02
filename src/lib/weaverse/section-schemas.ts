@@ -126,6 +126,12 @@ import {
   schema as mapSchema,
 } from "@/sections/map/schema";
 import {
+  newsletterFormSchema,
+  newsletterHeadingSchema,
+  newsletterIntroLabelSchema,
+  schema as newsletterSchema,
+} from "@/sections/newsletter/schema";
+import {
   productSliderBannerSchema,
   productSliderEyebrowSchema,
   productSliderHeadingSchema,
@@ -177,6 +183,10 @@ export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   testimonialsHeadingSchema,
   testimonialsItemSchema,
   richTextSchema,
+  newsletterSchema,
+  newsletterIntroLabelSchema,
+  newsletterHeadingSchema,
+  newsletterFormSchema,
   richTextHeadingSchema,
   richTextParagraphSchema,
   imageBannerSchema,
