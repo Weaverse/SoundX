@@ -36,7 +36,6 @@ test("Video preserves Studio identity and renders the selected layout and media"
   assert.match(fullWidth, />New in</);
   assert.match(fullWidth, /<video[^>]*background\.mp4/);
   assert.match(fullWidth, /<video[^>]*muted=""[^>]*loop=""/);
-  assert.doesNotMatch(fullWidth, /<button\b|\s(?:autoplay|controls)="/i);
   assert.match(fullWidth, /href="\/collections\/new-arrivals"/);
   assert.doesNotMatch(fullWidth, /dataContext/);
 
@@ -49,10 +48,19 @@ test("Video preserves Studio identity and renders the selected layout and media"
   );
   assert.match(contained, /data-video-layout="contained"/);
   assert.doesNotMatch(contained, />New in</);
-  assert.doesNotMatch(contained, /<button\b/);
+  for (let markup of [contained, fullWidth]) {
+    assert.match(
+      markup,
+      /<button[^>]*soundx-video-action max-w-full wrap-anywhere absolute bottom-1 end-4 z-10[^>]*>Play video<\/button>/,
+    );
+    assert.doesNotMatch(
+      markup,
+      /<video[^>]*\s(?:autoplay|controls)(?:[\s=>])/i,
+    );
+  }
 });
 
-test("Manual Video renders a localized, empty hit region separate from the CTA in both layouts", () => {
+test("Manual Video renders a visible localized button below the separate CTA in both layouts", () => {
   for (let layout of ["contained", "full-width"] as const) {
     let providerProps = {
       staticContent: { video: { play: "Lire la vidéo" } },
@@ -97,10 +105,10 @@ test("Manual Video renders a localized, empty hit region separate from the CTA i
     assert.equal(buttons?.length, 1);
     assert.match(
       markup,
-      /<button type="button"[^>]*aria-label="Lire la vidéo"[^>]*class="soundx-video-playback"><\/button>/,
+      /<button[^>]*type="button"[^>]*soundx-video-action max-w-full wrap-anywhere"[^>]*>Lire la vidéo<\/button>/,
     );
     assert.ok(buttons?.[0].includes(`aria-controls="${mediaId}"`));
-    assert.match(markup, /href="\/collections\/all">Shop now<\/a>/);
+    assert.match(markup, /href="\/collections\/all">Shop now<\/a><button/);
     assert.match(
       markup,
       /<video[^>]*src="https:\/\/example\.com\/background\.mp4"/,
@@ -131,7 +139,7 @@ test("Video falls back to Play video and omits the control for a blank source", 
     createElement(Video, { autoplay: false, video: { url: " " } }),
   );
 
-  assert.match(manual, /<button[^>]*aria-label="Play video"[^>]*><\/button>/);
+  assert.match(manual, /<button[^>]*>Play video<\/button>/);
   assert.doesNotMatch(posterOnly, /<(?:video|button)\b/);
   assert.match(posterOnly, /<img[^>]*\/sections\/video\/contained\.png/);
 });
@@ -483,9 +491,12 @@ test("Saved Video actions render a shopper link and keep a no-URL button only in
   assert.match(fullWidth, /href="\/collections\/all"[^>]*>Watch<\/a>/);
   assert.doesNotMatch(fullWidth, /padding-inline/);
   assert.match(fullWidth, /<video[^>]*src="\/saved-video.mp4"/);
-  assert.match(fullWidth, /class="soundx-video-playback"><\/button>/);
+  assert.match(
+    fullWidth,
+    /<button[^>]*aria-controls="[^"]+"[^>]*>Play video<\/button>/,
+  );
   let studio = renderSavedVideo(data, true);
-  assert.doesNotMatch(studio, /soundx-video-playback/);
+  assert.doesNotMatch(studio, /aria-controls=|>Play video</);
   assert.ok(renderedVideoBlocks(studio).includes(button.id));
 
   button.data.url = " ";

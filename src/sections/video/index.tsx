@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import { resolveHeading } from "@/sections/heading-level";
@@ -94,12 +95,14 @@ type VideoProps = WeaverseElementProps & {
   buttonUrl?: string;
 };
 
-function PlaybackArea({
+function PlaybackButton({
   playing,
+  autoplay,
   videoId,
   onClick,
 }: {
   playing: boolean;
+  autoplay: boolean;
   videoId: string;
   onClick: () => void;
 }) {
@@ -107,19 +110,22 @@ function PlaybackArea({
   let key = playing ? "video.pause" : "video.play";
   let label = t(key);
   return (
-    <button
-      type="button"
+    <Button
+      variant="secondary"
+      size="sm"
       aria-controls={videoId}
-      aria-label={
-        label.trim() && label !== key
-          ? label
-          : playing
-            ? STATIC_CONTENT.video.pause
-            : STATIC_CONTENT.video.play
-      }
-      className="soundx-video-playback"
+      className={cn(
+        "soundx-video-action max-w-full wrap-anywhere",
+        autoplay && "absolute bottom-1 end-4 z-10",
+      )}
       onClick={onClick}
-    />
+    >
+      {label.trim() && label !== key
+        ? label
+        : playing
+          ? STATIC_CONTENT.video.pause
+          : STATIC_CONTENT.video.play}
+    </Button>
   );
 }
 
@@ -148,7 +154,7 @@ function VideoFrame({
 }: VideoProps & { videoUrl?: string; studio?: boolean }) {
   let videoRef = useRef<HTMLVideoElement>(null);
   let videoId = useId();
-  let [reducedMotion, setReducedMotion] = useState(false);
+  let manuallyControlled = useRef(false);
   let [playing, setPlaying] = useState(false);
   let [hasFrame, setHasFrame] = useState(false);
 
@@ -164,8 +170,7 @@ function VideoFrame({
 
     let preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     function syncPlayback() {
-      if (!video) return;
-      setReducedMotion(preference.matches);
+      if (!video || manuallyControlled.current) return;
       if (preference.matches) {
         video.pause();
       } else {
@@ -289,25 +294,9 @@ function VideoFrame({
           />
         )}
       </div>
-      {videoUrl && !studio && (!autoplay || reducedMotion) && (
-        <PlaybackArea
-          playing={playing}
-          videoId={videoId}
-          onClick={() => {
-            let video = videoRef.current;
-            if (!video) return;
-            if (video.paused || video.ended) {
-              if (video.error) video.load();
-              play(video);
-            } else {
-              video.pause();
-            }
-          }}
-        />
-      )}
       <div
         className={cn(
-          "soundx-video-foreground box-border flex w-full min-w-0 flex-col",
+          "box-border flex w-full min-w-0 flex-col",
           alignment.items,
           alignment.text,
           fullWidth ? "gap-10" : "gap-6",
@@ -374,6 +363,24 @@ function VideoFrame({
               </SectionAction>
             )}
           </>
+        )}
+        {videoUrl && !studio && (
+          <PlaybackButton
+            autoplay={autoplay}
+            playing={playing}
+            videoId={videoId}
+            onClick={() => {
+              let video = videoRef.current;
+              if (!video) return;
+              manuallyControlled.current = true;
+              if (video.paused || video.ended) {
+                if (video.error) video.load();
+                play(video);
+              } else {
+                video.pause();
+              }
+            }}
+          />
         )}
       </div>
     </div>
