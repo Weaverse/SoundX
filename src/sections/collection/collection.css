@@ -102,6 +102,18 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .soundx-collection-products[data-fade-in] {
+    transition: opacity 200ms ease-out;
+  }
+
+  @starting-style {
+    .soundx-collection-products[data-fade-in] {
+      opacity: 0;
+    }
+  }
+}
+
 @keyframes soundx-variant-image-in {
   from {
     opacity: 0.4;
