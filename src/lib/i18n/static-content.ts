@@ -1,4 +1,7 @@
 export const STATIC_CONTENT = {
+  newsletter: {
+    unavailable: "Newsletter signups are currently unavailable.",
+  },
   insta: {
     openPost: "Open Instagram post",
     gallery: "Customer photos",

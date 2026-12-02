@@ -42,6 +42,7 @@ export function collectionChildren(
 const COLLECTION_TABS_CONTEXT = createContext<{
   prefix: string;
   activeId?: string;
+  fadeInId?: string;
   badgeLabel?: string;
 } | null>(null);
 
@@ -61,6 +62,7 @@ export function CollectionTabs({
   let [selection, setSelection] = useState<{
     id: string;
     studioId: string | null;
+    fadeIn: boolean;
   }>();
   // The renderer supplies SDK item wrappers as children. Subscribe to their
   // stores so authored labels and loader results also update the tab bar.
@@ -99,9 +101,22 @@ export function CollectionTabs({
   let preferredId =
     selection?.studioId === selectedItemId ? selection.id : selectedItemId;
   let activeId = tabs.find(({ id }) => id === preferredId)?.id ?? tabs[0]?.id;
+  let isDesignMode = section?.weaverse.isDesignMode;
+  let fadeInId =
+    !isDesignMode &&
+    selection?.fadeIn &&
+    selection.studioId === selectedItemId &&
+    selection.id === activeId
+      ? activeId
+      : undefined;
 
   function select(id: string) {
-    setSelection({ id, studioId: selectedItemId });
+    if (selection?.id === id && selection.studioId === selectedItemId) return;
+    setSelection({
+      id,
+      studioId: selectedItemId,
+      fadeIn: !isDesignMode && id !== activeId,
+    });
   }
 
   function handleTabKey(
@@ -137,7 +152,9 @@ export function CollectionTabs({
   if (!tabs.length) return null;
 
   return (
-    <COLLECTION_TABS_CONTEXT.Provider value={{ prefix, activeId, badgeLabel }}>
+    <COLLECTION_TABS_CONTEXT.Provider
+      value={{ prefix, activeId, fadeInId, badgeLabel }}
+    >
       <div className="flex flex-col gap-10 md:gap-16">
         <div
           role="tablist"
@@ -186,6 +203,7 @@ export default function CollectionTab({
         id={`${context.prefix}-panel-${id}`}
         role="tabpanel"
         aria-labelledby={`${context.prefix}-tab-${id}`}
+        data-fade-in={id === context.fadeInId ? "" : undefined}
       >
         <CollectionProducts data={loaderData} badgeLabel={context.badgeLabel} />
       </div>

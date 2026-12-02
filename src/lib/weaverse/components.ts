@@ -176,6 +176,17 @@ import {
   mapHeadingSchema,
   mapOpeningHoursSchema,
 } from "@/sections/map/schema";
+import * as Newsletter from "@/sections/newsletter";
+import {
+  NewsletterForm,
+  NewsletterHeading,
+  NewsletterIntroLabel,
+} from "@/sections/newsletter/blocks";
+import {
+  newsletterFormSchema,
+  newsletterHeadingSchema,
+  newsletterIntroLabelSchema,
+} from "@/sections/newsletter/schema";
 import * as ProductSlider from "@/sections/product-slider";
 import {
   ProductSliderBanner,
@@ -267,6 +278,10 @@ export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry({ default: TestimonialsHeading, schema: testimonialsHeadingSchema }),
   entry({ default: TestimonialsItem, schema: testimonialsItemSchema }),
   entry(RichText),
+  entry(Newsletter),
+  entry({ default: NewsletterIntroLabel, schema: newsletterIntroLabelSchema }),
+  entry({ default: NewsletterHeading, schema: newsletterHeadingSchema }),
+  entry({ default: NewsletterForm, schema: newsletterFormSchema }),
   entry({ default: RichTextHeading, schema: richTextHeadingSchema }),
   entry({ default: RichTextParagraph, schema: richTextParagraphSchema }),
   entry(ImageBanner),

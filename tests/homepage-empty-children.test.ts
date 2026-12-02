@@ -36,6 +36,7 @@ for (let type of [
   "content-grid",
   "image-with-text-split",
   "rich-text",
+  "newsletter",
 ]) {
   test(`${type} honors empty child links and renders legacy ID-only links`, async () => {
     let data = await createWeaverseNextServerClient({
@@ -72,6 +73,86 @@ for (let type of [
         .filter((id) => childIds.includes(id));
     let preset = rendered(render(data));
     assert.ok(preset.length);
+    if (type === "newsletter") {
+      let schema = SECTION_SCHEMAS.find((entry) => entry.type === type);
+      assert.ok(typeof schema?.enabled === "function");
+      let page = {
+        id: data.page.id,
+        type: "INDEX" as const,
+        handle: "",
+        locale: "en-US",
+      };
+      assert.equal(schema.enabled({ page, group: "body" }), true);
+      assert.equal(schema.enabled({ page, group: "header" }), false);
+      assert.equal(
+        schema.enabled({ page: { ...page, type: "PRODUCT" }, group: "body" }),
+        false,
+      );
+      assert.deepEqual(schema.childTypes, [
+        "newsletter--intro-label",
+        "newsletter--heading",
+        "newsletter--form",
+      ]);
+      assert.deepEqual(
+        SECTION_SCHEMAS.filter(({ type }) => type.startsWith("newsletter--"))
+          .map(({ type }) => type)
+          .sort(),
+        [...schema.childTypes].sort(),
+      );
+      let blocks = data.page.items.filter(({ id }) => childIds.includes(id));
+      assert.deepEqual(
+        blocks.map(({ type }) => type),
+        schema.childTypes,
+      );
+      assert.deepEqual([...preset].sort(), [...childIds].sort());
+
+      let html = render(data);
+      assert.match(html, /<section[^>]*data-wv-type="newsletter"/);
+      assert.match(html, /<p[^>]*data-wv-type="newsletter--intro-label"/);
+      assert.match(
+        html,
+        /<h2[^>]*data-wv-type="newsletter--heading"[^>]*min-\[1024px\]:text-heading-h4/,
+      );
+      assert.match(
+        html,
+        /<form[^>]*data-wv-type="newsletter--form"[^>]*aria-labelledby="([^"]+)"/,
+      );
+      assert.match(html, /<h3[^>]*text-heading-h5/);
+      let input = html.match(/<input[^>]*type="email"[^>]*>/)?.[0];
+      assert.ok(input);
+      assert.match(input, /\brequired=""/);
+      assert.match(input, /\bdisabled=""/);
+      assert.doesNotMatch(input, /\bname=/);
+      assert.match(html, /<button[^>]*disabled=""[^>]*type="submit"/);
+
+      for (let level of ["h1", "h2", "h3", "h4", "h5", "h6"]) {
+        let overrides = {
+          ...data,
+          page: {
+            ...data.page,
+            items: data.page.items.map((item) =>
+              item.type === "newsletter--heading" ||
+              item.type === "newsletter--form"
+                ? { ...item, data: { ...item.data, headingLevel: level } }
+                : item,
+            ),
+          },
+        };
+        let authored = render(overrides);
+        assert.match(
+          authored,
+          new RegExp(
+            `<${level}[^>]*data-wv-type="newsletter--heading"[^>]*class="font-heading text-heading-${level}"`,
+          ),
+        );
+        assert.match(
+          authored,
+          new RegExp(
+            `<${level}[^>]*class="font-heading text-heading-${level}"[^>]*>Be first in line for the next release\\.`,
+          ),
+        );
+      }
+    }
     if (type === "image-with-text-split" || type === "rich-text") {
       assert.equal(childIds.length, type === "image-with-text-split" ? 5 : 2);
       assert.deepEqual([...preset].sort(), [...childIds].sort());

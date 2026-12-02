@@ -23,3 +23,21 @@
 - The Chrome fixture verified left, center, and right alignment for both layouts at 1728, 834, and 430 px. All nine Video tests, targeted Biome checks, typecheck with GraphQL validation, and the diff check passed. Editing the heading in live Studio remains unverified.
 - Follow-up: explicit heading levels now set both the HTML tag and the matching SoundX font size, line height, and font weight via the existing typography utilities. Design default retains the preset's responsive typography. The Video tests cover explicit H1 and H4 selections and the Full width default.
 - Moved Subheading, Heading, Paragraph, and Button to the Video preset root. An internal layout wrapper preserves spacing and alignment. The previous Content block remains registered for compatibility with saved nested items. The SDK preset test verifies the direct children and their order. Format, lint, typecheck with GraphQL validation, all 104 tests, and the diff check passed. The live Studio tree remains pending verification.
+
+## 2026-12-02
+
+- Implemented the approved playback interaction in both layouts. Muted, looping autoplay checks reduced motion before requesting playback and responds to changes. Manual playback uses a transparent native button with localized action labels and a visible keyboard focus outline. The poster remains until playback presents a frame and returns on media error. Pause and resume use the media element's current position.
+- Kept the CTA separately interactive above the playback area and omitted that area in Studio design mode so authored blocks remain selectable.
+- All nine targeted Video tests passed, along with scoped Biome formatting and the diff check. The tests cover initial rendered markup, responsive posters, the localized manual area, separate CTAs, and saved Studio blocks. Real-browser playback, keyboard and touch input, CTA navigation, reduced-motion changes, and Studio selection remain pending for OMP.
+- Chromium verified actual muted autoplay and a native loop in both layouts
+  using the SDK preset and a local playable asset. Turning on reduced motion
+  paused autoplay; reloading in that mode kept the poster at time zero and
+  allowed manual playback. A failed source restored the poster.
+- Verified mouse activation in Contained at 1728 px and touch in Full width
+  at 430 px, including resume past the paused position. Enter and Space updated
+  the action label, keyboard focus remained visible, and the Shop Now link
+  navigated separately in both layouts. The authored Contained homepage video
+  also autoplayed muted from the Shopify CDN. The open Studio canvas did not
+  contain an authored Video Heading to select.
+- Repository format, lint, TypeScript/GraphQL, all nine Video tests, and the
+  whitespace check passed. Removed the temporary fixture and sample asset.
