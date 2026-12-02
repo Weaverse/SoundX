@@ -14,7 +14,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import { resolveHeading } from "@/sections/heading-level";
@@ -95,14 +94,12 @@ type VideoProps = WeaverseElementProps & {
   buttonUrl?: string;
 };
 
-function PlaybackButton({
+function PlaybackArea({
   playing,
-  autoplay,
   videoId,
   onClick,
 }: {
   playing: boolean;
-  autoplay: boolean;
   videoId: string;
   onClick: () => void;
 }) {
@@ -110,22 +107,19 @@ function PlaybackButton({
   let key = playing ? "video.pause" : "video.play";
   let label = t(key);
   return (
-    <Button
-      variant="secondary"
-      size="sm"
+    <button
+      type="button"
       aria-controls={videoId}
-      className={cn(
-        "soundx-video-action max-w-full wrap-anywhere",
-        autoplay && "absolute bottom-1 end-4 z-10",
-      )}
+      aria-label={
+        label.trim() && label !== key
+          ? label
+          : playing
+            ? STATIC_CONTENT.video.pause
+            : STATIC_CONTENT.video.play
+      }
+      className="soundx-video-playback"
       onClick={onClick}
-    >
-      {label.trim() && label !== key
-        ? label
-        : playing
-          ? STATIC_CONTENT.video.pause
-          : STATIC_CONTENT.video.play}
-    </Button>
+    />
   );
 }
 
@@ -150,15 +144,15 @@ function VideoFrame({
   description,
   buttonLabel,
   buttonUrl,
-}: VideoProps & { videoUrl?: string }) {
+  studio,
+}: VideoProps & { videoUrl?: string; studio?: boolean }) {
   let videoRef = useRef<HTMLVideoElement>(null);
   let videoId = useId();
-  let manualPlayback = useRef<boolean | null>(null);
+  let [reducedMotion, setReducedMotion] = useState(false);
   let [playing, setPlaying] = useState(false);
   let [hasFrame, setHasFrame] = useState(false);
 
   let play = useCallback((video: HTMLVideoElement) => {
-    if (video.error) video.load();
     void video.play().catch(() => {
       if (video.paused || video.error) setPlaying(false);
     });
@@ -166,16 +160,16 @@ function VideoFrame({
 
   useEffect(() => {
     let video = videoRef.current;
-    if (!video) return;
+    if (!video || !autoplay) return;
 
     let preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     function syncPlayback() {
       if (!video) return;
-      if (manualPlayback.current ?? (autoplay && !preference.matches)) {
-        play(video);
-      } else {
+      setReducedMotion(preference.matches);
+      if (preference.matches) {
         video.pause();
-        setPlaying(false);
+      } else {
+        play(video);
       }
     }
 
@@ -259,6 +253,10 @@ function VideoFrame({
             loop
             playsInline
             preload="none"
+            onPlay={(event) => {
+              let video = event.currentTarget;
+              setPlaying(!video.paused && !video.ended);
+            }}
             onPlaying={(event) => {
               let video = event.currentTarget;
               setPlaying(!video.paused && !video.error);
@@ -270,6 +268,10 @@ function VideoFrame({
               setHasFrame(false);
             }}
             onEnded={() => setPlaying(false)}
+            onEmptied={() => {
+              setPlaying(false);
+              setHasFrame(false);
+            }}
             className={cn(
               "absolute inset-0 size-full object-cover",
               !hasFrame && "invisible",
@@ -287,9 +289,25 @@ function VideoFrame({
           />
         )}
       </div>
+      {videoUrl && !studio && (!autoplay || reducedMotion) && (
+        <PlaybackArea
+          playing={playing}
+          videoId={videoId}
+          onClick={() => {
+            let video = videoRef.current;
+            if (!video) return;
+            if (video.paused || video.ended) {
+              if (video.error) video.load();
+              play(video);
+            } else {
+              video.pause();
+            }
+          }}
+        />
+      )}
       <div
         className={cn(
-          "box-border flex w-full min-w-0 flex-col",
+          "soundx-video-foreground box-border flex w-full min-w-0 flex-col",
           alignment.items,
           alignment.text,
           fullWidth ? "gap-10" : "gap-6",
@@ -357,20 +375,6 @@ function VideoFrame({
             )}
           </>
         )}
-        {videoUrl && (
-          <PlaybackButton
-            autoplay={autoplay}
-            playing={playing}
-            videoId={videoId}
-            onClick={() => {
-              let video = videoRef.current;
-              if (!video) return;
-              manualPlayback.current = !playing;
-              if (playing) video.pause();
-              else play(video);
-            }}
-          />
-        )}
       </div>
     </div>
   );
@@ -387,13 +391,15 @@ export default function Video({
 }: VideoProps) {
   let fullWidth = layout === "full-width";
   let videoUrl = video?.url?.trim();
-  let savedChildren = useItemInstance()?.getSnapShot().children;
+  let instance = useItemInstance();
+  let savedChildren = instance?.getSnapShot().children;
   let frame = (
     <VideoFrame
       key={videoUrl}
       {...rest}
       headingLevel={headingLevel}
       layout={layout}
+      studio={instance?.weaverse.isDesignMode}
       videoUrl={videoUrl}
     >
       {Array.isArray(savedChildren) && !savedChildren.length ? null : children}
