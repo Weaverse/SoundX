@@ -66,6 +66,18 @@ mock.module("../../src/lib/storefront/shopify/client.ts", () => ({
         });
         return { data: { collection } };
       }
+      if (query.includes("query CollectionCountPage")) {
+        return {
+          data: {
+            collection: {
+              products: {
+                nodes: [{ id: "speaker" }],
+                pageInfo: { hasNextPage: false, endCursor: null },
+              },
+            },
+          },
+        };
+      }
 
       assert.match(query, /query CollectionDirectory/);
       assert.deepEqual(variables, { first: 250 });
@@ -123,6 +135,12 @@ let section = {
   data: { contentWidth: "full-width", verticalPadding: "large" },
 };
 let hero = { id: "hero", type: "collection-hero", data: {} };
+let grid = { id: "grid", type: "main-collection--product-grid" };
+let mainCollection = {
+  id: "main-collection",
+  type: "main-collection",
+  children: [{ id: grid.id }],
+};
 
 function compose(items, children = items) {
   page = {
@@ -132,15 +150,21 @@ function compose(items, children = items) {
       {
         id: "root",
         type: "main",
-        children: children.map(({ id }) => ({ id })),
+        children: [...children, mainCollection].map(({ id }) => ({ id })),
       },
       ...items,
+      mainCollection,
+      grid,
     ],
   };
 }
 
 function assertCollectionContent(html) {
   assert.match(html, /data-collection-hero-title=""/);
+  assert.match(
+    html,
+    /data-wv-id="grid" data-wv-type="main-collection--product-grid"/,
+  );
   assert.match(html, />Test speaker</);
 }
 
@@ -201,7 +225,7 @@ assert.equal(directoryCalls, 0);
 assert.doesNotMatch(html, /data-wv-type="collection-navigation"/);
 let design = await route({ isDesignMode: "true" });
 assert.equal(directoryCalls, 1);
-assert.deepEqual(design.props.children[0].props.directory.tiles, nodes);
+assert.deepEqual(design.props.children.props.directory.tiles, nodes);
 assert.doesNotMatch(render(design), /data-wv-type="collection-navigation"/);
 
 compose([section, hero]);

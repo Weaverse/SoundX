@@ -296,8 +296,7 @@ async function resolveRoute(
   let element = await child.type(child.props);
   let listing =
     element.props.mainCollection ??
-    element.props.children?.find?.((child) => child?.props?.mainCollection)
-      ?.props.mainCollection;
+    element.props.children?.props.mainCollection;
   if (listing?.totalCount) listing.totalCount = await listing.totalCount;
   assert.deepEqual(
     calls,
@@ -366,6 +365,11 @@ let root = {
   id: "root",
   type: "main",
   children: [{ id: section.id }],
+};
+let shared = {
+  id: "shared",
+  type: "text-block",
+  data: { heading: "Find your setup" },
 };
 function compose(main = section, products = grid, body = root) {
   page = {
@@ -844,16 +848,48 @@ html = await route();
 assert.match(html, />First speaker</);
 assert.doesNotMatch(html, /data-wv-id="toolbar"|data-main-collection-fallback/);
 
+countCalls.length = 0;
 for (let [main, body] of [
   [{ ...section, __hidden: true }, root],
   [section, { ...root, children: [], childIds: [section.id] }],
 ]) {
   compose(main, grid, body);
   html = await route();
-  assert.match(html, /data-main-collection-fallback/);
-  assert.doesNotMatch(html, /data-wv-id="catalog"/);
-  assert.equal([...html.matchAll(/>First speaker</g)].length, 1);
+  assert.match(html, /data-wv-id="root" data-wv-type="main"/);
+  assert.doesNotMatch(
+    html,
+    /data-main-collection-fallback|data-collection-fallback-heading|data-wv-id="catalog"|<article\b/,
+  );
 }
+
+compose(section, grid, { ...root, children: [{ id: shared.id }] });
+page.items.push(shared);
+html = await route();
+assert.match(html, /data-wv-id="shared" data-wv-type="text-block"/);
+assert.match(html, /Find your setup/);
+assert.doesNotMatch(
+  html,
+  /data-main-collection-fallback|data-wv-id="catalog"|<article\b/,
+);
+assert.deepEqual(countCalls, []);
+
+page = undefined;
+await assert.rejects(route(), /TEST_NOT_FOUND/);
+assert.equal(pageRequests.length, 1);
+let emptyDesign = await resolveRoute(
+  CollectionPage,
+  { isDesignMode: "true" },
+  {
+    handle: "speakers",
+    first: 16,
+    includePriceBounds: false,
+    includeFilterKeys: true,
+  },
+);
+assert.match(emptyDesign.props.children.props.data.page.id, /^fallback_page_/);
+html = render(emptyDesign);
+assert.match(html, /data-collection-design="".*data-wv-type="main"/);
+assert.doesNotMatch(html, /data-main-collection-fallback|<article\b/);
 
 compose();
 productPage.nodes = [];
@@ -1419,11 +1455,6 @@ let hero = {
   },
 };
 let nav = { id: "nav", type: "collection-navigation" };
-let shared = {
-  id: "shared",
-  type: "text-block",
-  data: { heading: "Find your setup" },
-};
 let getSchema = (type) =>
   WEAVERSE_COMPONENTS.find(({ schema }) => schema.type === type).schema;
 let isEnabled = ({ enabled }, type, group = "body") =>
@@ -1891,7 +1922,7 @@ assert.equal(next.status, 200);
 let appended = await next.json();
 assert.equal(appended.totalCount, undefined);
 assert.equal(countCalls.length, 2);
-let listing = sortedElement.props.children[0].props.mainCollection;
+let listing = sortedElement.props.children.props.mainCollection;
 listing.products = [...listing.products, ...appended.products];
 assert.match(
   render(sortedElement),

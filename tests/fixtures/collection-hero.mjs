@@ -149,16 +149,13 @@ assert.deepEqual(requests.at(-1).params, {
   handle: "speakers",
 });
 assert.match(requests.at(-1).url, /\/collections\/speakers/);
-let firstData = first.props.children[0].props.data;
+let firstData = first.props.children.props.data;
 assert.equal(firstData.configs.requestInfo.pathname, "/collections/speakers");
 assert.equal(firstData.configs.requestInfo.search, "?filter=one&filter=two");
 assert.match(html, /data-wv-id="hero" data-wv-type="collection-hero"/);
 assert.match(html, /data-wv-id="other"/);
 assert.match(html, /text-heading-h4 min-\[1024px\]:text-heading-h3/);
-assert.match(
-  html,
-  />Audio<.*>Speakers<.*>For rooms large and small\.<.*>Test speaker</,
-);
+assert.match(html, />Audio<.*>Speakers<.*>For rooms large and small\.</);
 assert.match(html, /speakers\.jpg\?v=1&amp;width=1480/);
 assert.match(html, /alt="A speaker on a shelf"/);
 assert.match(
@@ -167,7 +164,7 @@ assert.match(
 );
 assert.match(html, /<section[^>]*data-content-width="design-default"/);
 assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
-assert.doesNotMatch(html, /data-collection-fallback-heading/);
+assert.doesNotMatch(html, /data-collection-fallback-heading|>Test speaker</);
 
 let override = {
   url: "https://cdn.shopify.com/override.jpg",
@@ -213,7 +210,6 @@ assert.match(
   html,
   /<h6 class="font-heading text-heading-h6"[^>]*>Headphones<\/h6>/,
 );
-assert.match(html, /No products in this collection/);
 assert.doesNotMatch(
   html,
   /text-heading-title|text-ui-base-medium|data-collection-fallback-heading|<h1\b/,
@@ -260,9 +256,10 @@ for (let [hero, main] of [
 ]) {
   compose(hero, main);
   html = render(await route("speakers"));
-  assert.match(html, /data-collection-fallback-heading="">Speakers/);
-  assert.match(html, />Test speaker</);
-  assert.doesNotMatch(html, /data-wv-type="collection-hero"/);
+  assert.doesNotMatch(
+    html,
+    /data-wv-type="collection-hero"|data-collection-fallback-heading|>Test speaker</,
+  );
 }
 
 compose(item, { id: root.id, type: "main", childIds: [item.id] });
@@ -274,24 +271,12 @@ compose();
 html = render(await route("speakers", { isDesignMode: "true" }));
 assert.match(html, /data-collection-design=""/);
 assert.match(html, /data-collection-hero-title=""/);
-assert.match(html, /data-collection-fallback-heading=""/);
-
-page = undefined;
-html = render(await route("speakers"));
-assert.doesNotMatch(html, /weaverse-content-root|collection-hero/);
-assert.match(html, /data-collection-fallback-heading="">Speakers/);
-assert.match(html, />Test speaker</);
-html = render(await route("speakers", { isDesignMode: "true" }));
-assert.match(html, /weaverse-content-root/);
-assert.match(html, /data-wv-type="main"/);
-assert.doesNotMatch(html, /data-wv-type="collection-hero"/);
+assert.doesNotMatch(html, /data-collection-fallback-heading/);
 
 delete process.env.WEAVERSE_PROJECT_ID;
 let requestCount = requests.length;
-html = render(await route("speakers"));
+await assert.rejects(route("speakers"), /TEST_NOT_FOUND/);
 assert.equal(requests.length, requestCount);
-assert.match(html, /data-collection-fallback-heading="">Speakers/);
-await assert.rejects(route("missing"), /TEST_NOT_FOUND/);
 
 let settings = schema.settings.flatMap(({ inputs }) => inputs);
 assert.deepEqual(

@@ -2,8 +2,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { CatalogGrid } from "@/components/catalog-grid";
-import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import { prepareCollectionFilters } from "@/lib/storefront/collection-filters";
 import { readListingCount } from "@/lib/storefront/shopify/listing-count";
 import {
@@ -21,7 +19,6 @@ import {
   weaverseProjectId,
 } from "@/lib/weaverse/server";
 import type { CollectionHeroData } from "@/sections/collection-hero/data-context";
-import { COLLECTION_HERO_TYPE } from "@/sections/collection-hero/schema";
 import type { MainCollectionData } from "@/sections/main-collection/data-context";
 import {
   MAIN_COLLECTION_TYPE,
@@ -62,17 +59,15 @@ async function CollectionContent({
       }),
     ]);
 
-  let composition = projectId && data?.page ? { data, projectId } : null;
-  let configs = composition?.data.configs;
+  if (!projectId || !data?.page) {
+    notFound();
+  }
+
+  let configs = data.configs;
   let isMainCollectionPreview =
     configs?.isPreviewMode === true &&
     typeof configs.sectionType === "string" &&
     MAIN_COLLECTION_PREVIEW_TYPES.has(configs.sectionType);
-  let hasMainCollection =
-    composition &&
-    hasVisibleSection(composition.data.page, MAIN_COLLECTION_TYPE, {
-      respectEmptyChildren: true,
-    });
   if (collection === null && !isMainCollectionPreview) {
     notFound();
   }
@@ -91,6 +86,9 @@ async function CollectionContent({
       ...hero
     } = collection;
     heroData = hero;
+    let hasMainCollection = hasVisibleSection(data.page, MAIN_COLLECTION_TYPE, {
+      respectEmptyChildren: true,
+    });
     mainCollection = {
       status: "ready",
       ...listingSlice(pathname, urlParams, products, {
@@ -119,56 +117,18 @@ async function CollectionContent({
     };
   }
 
-  let isDesignMode = composition?.data.configs?.isDesignMode === true;
-  let directory = composition
-    ? await loadNavigationDirectory(composition.data)
-    : undefined;
-  let showFallbackHeading =
-    isDesignMode ||
-    !composition ||
-    !hasVisibleSection(composition.data.page, COLLECTION_HERO_TYPE);
+  let isDesignMode = configs?.isDesignMode === true;
+  let directory = await loadNavigationDirectory(data);
 
   return (
     <div data-collection-design={isDesignMode ? "" : undefined}>
-      {composition && (
-        <WeaversePage
-          {...composition}
-          collection={heroData}
-          directory={directory}
-          mainCollection={mainCollection}
-        />
-      )}
-      {!hasMainCollection && !isMainCollectionPreview && (
-        <section
-          className="mx-auto max-w-page px-6 py-12"
-          data-main-collection-fallback=""
-        >
-          {showFallbackHeading && heroData && (
-            <h1
-              className="font-heading text-heading-h2"
-              data-collection-fallback-heading=""
-            >
-              {heroData.title}
-            </h1>
-          )}
-          <div className="mt-6">
-            {mainCollection?.status === "ready" ? (
-              <CatalogGrid
-                products={mainCollection.products}
-                empty={
-                  <p>
-                    {mainCollection.filters?.chips.length
-                      ? STATIC_CONTENT.mainCollection.filteredEmpty
-                      : STATIC_CONTENT.mainCollection.empty}
-                  </p>
-                }
-              />
-            ) : (
-              <p>{STATIC_CONTENT.mainCollection.error}</p>
-            )}
-          </div>
-        </section>
-      )}
+      <WeaversePage
+        data={data}
+        projectId={projectId}
+        collection={heroData}
+        directory={directory}
+        mainCollection={mainCollection}
+      />
     </div>
   );
 }
