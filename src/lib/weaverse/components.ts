@@ -12,6 +12,8 @@ import {
   accordionButtonSchema,
   accordionDescriptionSchema,
 } from "@/sections/accordion/schema";
+import * as Ads from "@/sections/ads";
+import * as AdsBanner from "@/sections/ads/banner";
 import * as Articles from "@/sections/articles";
 import * as ArticleItem from "@/sections/articles/article-item";
 import { ArticlesHeading, ArticlesViewAll } from "@/sections/articles/blocks";
@@ -32,6 +34,12 @@ import {
   collectionHeadingSchema,
   collectionViewAllSchema,
 } from "@/sections/collection/schema";
+import * as CollectionDirectory from "@/sections/collection-directory";
+import * as CollectionHero from "@/sections/collection-hero";
+import * as CollectionNavigation from "@/sections/collection-navigation";
+import * as MainCollection from "@/sections/main-collection";
+import * as MainCollectionProductGrid from "@/sections/main-collection/product-grid";
+import * as MainCollectionToolbar from "@/sections/main-collection/toolbar";
 import * as CollectionList from "@/sections/collection-list";
 import {
   CollectionListEyebrow,
@@ -274,6 +282,14 @@ function entry(module: {
 export const WEAVERSE_COMPONENTS: WeaverseNextComponent[] = [
   entry(Main),
   entry(TextBlock),
+  entry(CollectionDirectory),
+  entry(CollectionHero),
+  entry(CollectionNavigation),
+  entry(MainCollection),
+  entry(MainCollectionToolbar),
+  entry(MainCollectionProductGrid),
+  entry(Ads),
+  entry(AdsBanner),
   entry(Testimonials),
   entry({ default: TestimonialsHeading, schema: testimonialsHeadingSchema }),
   entry({ default: TestimonialsItem, schema: testimonialsItemSchema }),

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import {
   elementAttributes,
   type WeaverseElementProps,
@@ -6,11 +6,12 @@ import {
 
 type MainProps = WeaverseElementProps & {
   children?: ReactNode;
+  ref?: Ref<HTMLDivElement>;
 };
 
-export default function Main({ children, className, ...rest }: MainProps) {
+export default function Main({ children, className, ref, ...rest }: MainProps) {
   return (
-    <div {...elementAttributes(rest)} className={className}>
+    <div {...elementAttributes(rest)} className={className} ref={ref}>
       {children}
     </div>
   );

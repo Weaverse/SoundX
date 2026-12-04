@@ -7,13 +7,16 @@ import {
   schema as accordionSchema,
 } from "@/sections/accordion/schema";
 import {
+  bannerSchema as adsBannerSchema,
+  schema as adsSchema,
+} from "@/sections/ads/schema";
+import {
   articleItemSchema,
   articlesHeadingSchema,
   articlesItemSchema,
-  articlesViewAllSchema,
   schema as articlesSchema,
+  articlesViewAllSchema,
 } from "@/sections/articles/schema";
-
 import {
   collectionBannerSchema,
   collectionHeadingSchema,
@@ -21,6 +24,14 @@ import {
   collectionTabSchema,
   collectionViewAllSchema,
 } from "@/sections/collection/schema";
+import { schema as collectionDirectorySchema } from "@/sections/collection-directory/schema";
+import { schema as collectionHeroSchema } from "@/sections/collection-hero/schema";
+import { schema as collectionNavigationSchema } from "@/sections/collection-navigation/schema";
+import {
+  schema as mainCollectionSchema,
+  productGridSchema as mainCollectionProductGridSchema,
+  toolbarSchema as mainCollectionToolbarSchema,
+} from "@/sections/main-collection/schema";
 import {
   collectionItemSchema,
   collectionListEyebrowSchema,
@@ -179,6 +190,14 @@ import { schema as mainSchema } from "./main-schema";
 export const SECTION_SCHEMAS: WeaverseNextComponent["schema"][] = [
   mainSchema,
   textBlockSchema,
+  collectionDirectorySchema,
+  collectionHeroSchema,
+  collectionNavigationSchema,
+  mainCollectionSchema,
+  mainCollectionToolbarSchema,
+  mainCollectionProductGridSchema,
+  adsSchema,
+  adsBannerSchema,
   testimonialsSchema,
   testimonialsHeadingSchema,
   testimonialsItemSchema,

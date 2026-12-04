@@ -1,0 +1,72 @@
+.soundx-collection-hero {
+  --hero-gutter: 20px;
+  margin-inline: auto;
+  max-width: min(
+    calc(var(--soundx-page-width, 1400px) + 2 * var(--hero-gutter)),
+    1480px
+  );
+  padding: 24px var(--hero-gutter) 0;
+}
+
+.soundx-collection-hero[data-content-width="fixed"] {
+  max-width: var(--soundx-page-width, 1400px);
+}
+
+.soundx-collection-hero[data-content-width="full-width"] {
+  --hero-gutter: 24px;
+  width: 100%;
+  max-width: none;
+}
+
+.soundx-collection-hero__card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  min-height: 240px;
+  overflow: hidden;
+  padding: 40px 24px;
+}
+
+.soundx-collection-hero__card[data-content-position="center"] {
+  justify-content: center;
+  text-align: center;
+}
+
+.soundx-collection-hero__card[data-content-position="right"] {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.soundx-collection-hero__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-collection-design]:has([data-collection-hero-title])
+  [data-collection-fallback-heading] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .soundx-collection-hero {
+    --hero-gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .soundx-collection-hero {
+    --hero-gutter: 40px;
+  }
+
+  .soundx-collection-hero[data-content-width="full-width"] {
+    --hero-gutter: 32px;
+  }
+
+  .soundx-collection-hero__card {
+    padding-inline: 40px;
+  }
+}

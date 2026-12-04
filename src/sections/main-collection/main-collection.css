@@ -1,0 +1,367 @@
+.soundx-main-collection {
+  --collection-inset: 20px;
+  padding-block: 40px 48px;
+}
+
+.soundx-main-collection__frame {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: min(var(--soundx-page-width, 1400px), 1480px);
+  margin-inline: auto;
+  padding-inline: var(--collection-inset);
+}
+
+.soundx-main-collection[data-content-width="full-width"]
+  .soundx-main-collection__frame {
+  max-width: none;
+}
+
+.soundx-main-collection[data-vertical-padding="small"] {
+  padding-block: 32px;
+}
+
+.soundx-main-collection[data-vertical-padding="large"] {
+  padding-block: 64px;
+}
+
+.soundx-main-collection__toolbar {
+  --sort-width: min(180px, calc(100% - 80px));
+  --toolbar-gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sort-width);
+  align-items: start;
+  gap: var(--toolbar-gap);
+}
+
+.soundx-main-collection__sort {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.soundx-main-collection__sort-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 16px;
+}
+
+.soundx-main-collection__sort-menu {
+  position: fixed;
+  inset: auto;
+  top: calc(anchor(bottom) + 8px);
+  left: clamp(8px, calc(anchor(right) - 191px), max(8px, calc(100% - 199px)));
+  position-try-fallbacks: flip-block;
+  box-sizing: border-box;
+  width: min(191px, calc(100% - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  padding: 16px 20px;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  box-shadow: 0 4px 2px rgb(0 0 0 / 4%);
+  color: var(--color-text-main);
+  font: 400 14px / 21px var(--font-sans);
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 100ms ease-in,
+    display 100ms allow-discrete,
+    overlay 100ms allow-discrete;
+}
+
+.soundx-main-collection__sort-menu:popover-open {
+  display: grid;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 150ms ease-out,
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+  animation: soundx-collection-sort-enter 150ms ease-out;
+}
+
+@starting-style {
+  .soundx-main-collection__sort-menu:popover-open {
+    opacity: 0;
+  }
+}
+
+@keyframes soundx-collection-sort-enter {
+  from {
+    translate: 0 var(--sort-enter-offset, -4px);
+  }
+  to {
+    translate: none;
+  }
+}
+
+.soundx-main-collection__filter-disclosure {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.soundx-main-collection__filter-disclosure > summary {
+  width: calc(100% - var(--sort-width) - var(--toolbar-gap));
+}
+
+.soundx-main-collection__filter-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(380px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--color-background);
+  color: var(--color-text-main);
+  translate: 100% 0;
+  pointer-events: none;
+  transition:
+    translate 200ms ease-in,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.soundx-main-collection__filter-drawer::backdrop {
+  background: rgb(0 0 0 / 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease-in,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.soundx-main-collection__filter-drawer[open] {
+  translate: none;
+  pointer-events: auto;
+  transition:
+    translate 300ms ease-out,
+    display 300ms allow-discrete,
+    overlay 300ms allow-discrete;
+}
+
+.soundx-main-collection__filter-drawer[open]::backdrop {
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 300ms ease-out,
+    display 300ms allow-discrete,
+    overlay 300ms allow-discrete;
+}
+
+@starting-style {
+  .soundx-main-collection__filter-drawer[open] {
+    translate: 100% 0;
+  }
+
+  .soundx-main-collection__filter-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+body:has(.soundx-main-collection__filter-drawer[open]) {
+  overflow: hidden;
+}
+
+.soundx-main-collection__filter-form {
+  display: grid;
+  gap: 16px;
+  margin-block-start: 16px;
+}
+
+.soundx-main-collection__filter-card {
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) and
+    (interpolate-size: allow-keywords) and
+    (
+      /* biome-ignore lint/correctness/noUnknownProperty: Keep closing content out of the focus order. */
+      interactivity: inert
+    ) {
+    .soundx-main-collection__facet-chevron {
+      transition: rotate 180ms ease-out;
+    }
+
+    .soundx-main-collection__filter-card::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      transition:
+        block-size 180ms ease-out,
+        content-visibility 180ms ease-out allow-discrete;
+    }
+
+    .soundx-main-collection__filter-card[open]::details-content {
+      block-size: auto;
+    }
+
+    .soundx-main-collection__filter-card:not([open]) > div {
+      /* biome-ignore lint/correctness/noUnknownProperty: CSS inert is feature-detected above. */
+      interactivity: inert;
+    }
+  }
+}
+
+/* Keep checked draft values in Shopify order when extra choices collapse. */
+@supports selector(:has(input:checked)) {
+  .soundx-main-collection__filter-choices:not(:has(> details[open]))
+    .soundx-main-collection__extra-choice:not(:has(input:checked)) {
+    display: none;
+  }
+}
+
+@supports not selector(:has(input:checked)) {
+  .soundx-main-collection__more-choices {
+    display: none;
+  }
+}
+
+.soundx-main-collection__cards {
+  display: grid;
+  grid-template-columns: repeat(var(--mobile-columns), minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.soundx-main-collection__card-slot {
+  display: flex;
+  min-width: 0;
+}
+
+.soundx-main-collection__product-grid [data-load-more] {
+  transition: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .soundx-main-collection__product-grid [data-load-more] {
+    transition:
+      background-color 400ms ease-out,
+      color 400ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soundx-main-collection__card-slot[data-appended] {
+    animation: soundx-collection-card-enter 300ms ease-out
+      var(--collection-card-delay) backwards;
+  }
+}
+
+@keyframes soundx-collection-card-enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundx-main-collection__filter-drawer,
+  .soundx-main-collection__filter-drawer[open] {
+    translate: none;
+    opacity: 0;
+    transition:
+      opacity 100ms,
+      display 100ms allow-discrete,
+      overlay 100ms allow-discrete;
+  }
+
+  .soundx-main-collection__filter-drawer[open] {
+    opacity: 1;
+  }
+
+  .soundx-main-collection__filter-drawer::backdrop,
+  .soundx-main-collection__filter-drawer[open]::backdrop,
+  .soundx-main-collection__sort-menu,
+  .soundx-main-collection__sort-menu:popover-open {
+    animation: none;
+    transition:
+      opacity 100ms,
+      display 100ms allow-discrete,
+      overlay 100ms allow-discrete;
+  }
+
+  @starting-style {
+    .soundx-main-collection__filter-drawer[open] {
+      translate: none;
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .soundx-main-collection {
+    --collection-inset: 24px;
+  }
+
+  .soundx-main-collection__toolbar {
+    --sort-width: 180px;
+    grid-template-columns: 160px minmax(0, 1fr) var(--sort-width);
+  }
+
+  .soundx-main-collection__toolbar > [data-product-count] {
+    grid-area: 1 / 2;
+    justify-self: end;
+    margin-top: 14px;
+    text-align: end;
+  }
+
+  .soundx-main-collection__filter-disclosure > summary {
+    width: 160px;
+  }
+
+  .soundx-main-collection__sort {
+    grid-column: 3;
+  }
+
+  .soundx-main-collection__cards {
+    grid-template-columns: repeat(var(--tablet-columns), minmax(0, 1fr));
+    column-gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .soundx-main-collection {
+    --collection-inset: 40px;
+    padding-block: 40px 80px;
+  }
+
+  .soundx-main-collection[data-vertical-padding="small"] {
+    padding-block: 32px 64px;
+  }
+
+  .soundx-main-collection[data-vertical-padding="large"] {
+    padding-block: 64px 96px;
+  }
+
+  .soundx-main-collection__toolbar {
+    padding-block: 8px;
+  }
+
+  .soundx-main-collection__cards {
+    grid-template-columns: repeat(var(--desktop-columns), minmax(0, 1fr));
+  }
+}
+
+[data-collection-design]:has([data-main-collection])
+  > [data-main-collection-fallback] {
+  display: none;
+}

@@ -1,0 +1,67 @@
+.soundx-collection-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 100%;
+  max-width: 160px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  text-align: center;
+}
+
+.soundx-collection-tile:focus-visible {
+  outline: 2px solid var(--color-primary-background);
+  outline-offset: 4px;
+}
+
+.soundx-collection-tile__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.soundx-collection-tile__image-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: transform 500ms ease-out;
+}
+
+.soundx-collection-tile__image-layer::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(198 215 231 / 20%);
+  content: "";
+  pointer-events: none;
+}
+
+.soundx-collection-tile__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.soundx-collection-tile__title {
+  overflow-wrap: anywhere;
+  transition: color 500ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .soundx-collection-tile:hover .soundx-collection-tile__image-layer {
+    transform: scale(0.7724);
+  }
+
+  .soundx-collection-tile:hover .soundx-collection-tile__title {
+    color: var(--color-primary-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundx-collection-tile__image-layer,
+  .soundx-collection-tile__title {
+    transition: none;
+  }
+}

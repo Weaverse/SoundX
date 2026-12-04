@@ -1,0 +1,223 @@
+.search-drawer {
+  position: fixed;
+  inset: 0 0 auto auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: min(100%, 380px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 4px var(--radius-md) var(--radius-md) 4px;
+  background: var(--color-background);
+  color: var(--color-text-main);
+  box-shadow: 0 0 8px rgb(0 0 0 / 15%);
+}
+
+@media (min-width: 48rem) {
+  .search-drawer {
+    width: min(100%, 460px);
+  }
+}
+
+body:has(.search-drawer:modal) {
+  overflow: hidden;
+}
+
+.search-drawer::backdrop {
+  background: rgb(0 0 0 / 25%);
+}
+
+.search-drawer[open],
+.search-drawer[open]::backdrop {
+  animation: soundx-search-open 400ms ease-out both;
+}
+
+.search-drawer[data-closing],
+.search-drawer[data-closing]::backdrop {
+  animation: soundx-search-close 150ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes soundx-search-open {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes soundx-search-close {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.search-drawer-form {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.search-drawer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 65px;
+  padding-inline: 24px;
+  background: var(--color-surface-subtle);
+}
+
+.search-drawer .search-drawer-close {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.search-drawer-field {
+  margin: 23px 24px;
+}
+
+.search-drawer .search-drawer-input {
+  align-items: center;
+  min-height: 53px;
+  padding-block: 0;
+  transition-duration: 400ms;
+}
+
+.search-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 24px;
+}
+
+.search-group h3 {
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-main);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+  padding: 10px 16px;
+  text-transform: uppercase;
+}
+
+.search-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-text-result {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 6px 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search-drawer a.search-text-result {
+  transition: color 300ms ease-out;
+}
+
+.search-drawer a.search-text-result:focus-visible {
+  color: var(--color-interaction-accent);
+}
+
+button.search-text-result {
+  cursor: pointer;
+}
+
+.search-product {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.search-product-image {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: #efeded;
+}
+
+.search-product-copy {
+  grid-column: 2;
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .search-drawer a.search-text-result:hover {
+    color: var(--color-interaction-accent);
+  }
+
+  .search-product {
+    transition: background-color 300ms ease-out;
+  }
+
+  .search-product:hover {
+    background: var(--color-surface-subtle);
+  }
+}
+
+.search-drawer :is(a, button).search-text-result:focus-visible,
+.search-drawer a.search-product:focus-visible {
+  outline: 2px solid var(--color-border-primary);
+  outline-offset: -2px;
+}
+
+.search-drawer-footer {
+  padding: 16px 15px max(24px, env(safe-area-inset-bottom));
+  background: var(--color-background);
+  box-shadow: 0 -1px 4px rgb(0 0 0 / 10%);
+}
+
+.search-drawer-footer[data-blank] {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.search-drawer .search-drawer-submit {
+  min-height: 49px;
+  padding-block: 0;
+  transition-duration: 400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-drawer[open],
+  .search-drawer[open]::backdrop {
+    animation-duration: 0s;
+  }
+
+  .search-drawer
+    :is(
+      .search-drawer-input,
+      .search-drawer-submit,
+      .search-product,
+      a.search-text-result
+    ) {
+    transition: none;
+  }
+}

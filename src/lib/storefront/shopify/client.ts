@@ -5,14 +5,14 @@ import {
   createStorefrontClient,
 } from "@shopify/hydrogen";
 
-import { readShopifyEnv } from "./env";
+import { readShopifyEnv, SHOPIFY_READ_LOCALE } from "./env";
 
 export function createShopifyReadClient(request?: Request) {
   let config = readShopifyEnv();
 
   let requestContext = createShopifyRequestContext({
     request: request ?? { headers: new Headers() },
-    i18n: { country: "US", language: "EN" },
+    i18n: SHOPIFY_READ_LOCALE,
   });
 
   return createStorefrontClient({

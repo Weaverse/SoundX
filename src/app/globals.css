@@ -190,6 +190,25 @@
   --text-heading-title--font-weight: 600;
 }
 
+@utility collection-loading {
+  padding: 3rem 1.25rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-main);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui-base-medium);
+  font-weight: var(--text-ui-base-medium--font-weight);
+  line-height: var(--text-ui-base--line-height);
+  text-align: center;
+
+  @media (width >= 768px) {
+    padding: var(--spacing-section-wide) 1.5rem;
+  }
+
+  @media (width >= 1024px) {
+    padding-inline: 2.5rem;
+  }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-text-main);

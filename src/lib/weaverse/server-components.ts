@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { WeaverseNextComponent } from "@weaverse/hydrogen/next";
+import { loadAdsBanner } from "@/sections/ads/loader";
+import { bannerSchema } from "@/sections/ads/schema";
 import { loadArticleItem } from "@/sections/articles/loader";
 import {
   articleItemSchema,
@@ -22,8 +24,8 @@ import {
 } from "@/sections/comparison/loader";
 import {
   comparisonProductSchema,
-  legacyComparisonProductSchema,
   schema as comparisonSchema,
+  legacyComparisonProductSchema,
 } from "@/sections/comparison/schema";
 
 import { loadFeaturedProduct } from "@/sections/featured-product/loader";
@@ -42,6 +44,7 @@ const SECTION_LOADERS = new Map<
   WeaverseNextComponent["schema"],
   NonNullable<WeaverseNextComponent["loader"]>
 >([
+  [bannerSchema, loadAdsBanner],
   [collectionItemSchema, loadCollectionListItem],
   [collectionSchema, loadCollection],
   [collectionTabSchema, loadCollectionTab],

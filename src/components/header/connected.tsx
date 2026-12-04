@@ -1,8 +1,9 @@
 "use client";
 
-import { useThemeSettings } from "@weaverse/hydrogen/next";
+import { useThemeSettings, useTranslation } from "@weaverse/hydrogen/next";
 import type { ComponentProps } from "react";
 
+import { parsePopularKeywords } from "@/lib/storefront/search";
 import { useNavigation } from "@/lib/storefront/use-navigation";
 
 import type { BrandMenuItem } from "./brand-menu";
@@ -23,6 +24,7 @@ type BrandImageSettings = Partial<
 
 type HeaderSettings = BrandImageSettings & {
   headerMenuHandle?: string;
+  searchPopularKeywords?: string;
   headerCategoryMenuItem?: string;
   headerCategoryBannerImage?: {
     url: string;
@@ -59,12 +61,15 @@ type ConnectedHeaderProps = Omit<
   | "brandMenuItemId"
   | "helpMenuItemId"
   | "brands"
+  | "searchKeywords"
+  | "searchLabel"
 > & { menuHandle: string };
 
 export default function ConnectedHeader({
   menuHandle,
   ...props
 }: ConnectedHeaderProps) {
+  let { t } = useTranslation();
   let settings = useThemeSettings<HeaderSettings>();
   let handle = settings.headerMenuHandle?.trim() || "main-menu";
   let menu = useNavigation(handle, menuHandle, props.menu);
@@ -134,6 +139,8 @@ export default function ConnectedHeader({
     <Header
       {...props}
       menu={menu}
+      searchLabel={t("search.title")}
+      searchKeywords={parsePopularKeywords(settings.searchPopularKeywords)}
       categoryMenuItemId={categoryMenuItem?.id}
       categoryBanner={categoryBanner}
       brandMenuItemId={brandMenuItem?.id}

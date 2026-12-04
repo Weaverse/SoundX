@@ -1,0 +1,26 @@
+.soundx-home-progress {
+  opacity: 0;
+  animation: soundx-home-progress-reveal 1ms step-end 100ms forwards;
+}
+
+@keyframes soundx-home-progress-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soundx-home-progress__fill {
+    animation: soundx-home-progress-fill 1200ms ease-out both;
+  }
+}
+
+@keyframes soundx-home-progress-fill {
+  from {
+    transform: scaleX(0.08);
+  }
+
+  to {
+    transform: scaleX(0.85);
+  }
+}

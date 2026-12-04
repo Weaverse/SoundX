@@ -47,14 +47,12 @@ mock.module("next/headers", () => ({
 
 if (scenario === "route-image-with-text-preview") {
   let { default: HomePage } = await import("../../src/app/page.tsx");
-  let element = HomePage({
+  let result = await HomePage({
     searchParams: Promise.resolve({
       isPreviewMode: "true",
       sectionType: "image-with-text",
     }),
   });
-  let child = element.props.children;
-  let result = await child.type(child.props);
   let data = result.props.data;
   assert.equal(data.page.id, "weaverse-preview-page");
   assert.equal(data.configs.requestInfo.pathname, "/");
@@ -116,6 +114,14 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
       [
         "main",
         "text-block",
+        "collection-directory",
+        "collection-hero",
+        "collection-navigation",
+        "main-collection",
+        "main-collection--toolbar",
+        "main-collection--product-grid",
+        "ads",
+        "ads--banner",
         "testimonials",
         "testimonials--heading",
         "testimonials--item",
@@ -278,6 +284,10 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
       ["newsletter--intro-label", undefined],
       ["newsletter--heading", undefined],
       ["newsletter--form", undefined],
+      ["collection-directory", undefined],
+      ["collection-navigation", undefined],
+      ["ads", undefined],
+      ["ads--banner", loadAdsBanner],
       ["collection", loadCollection],
       ["collection-tab", loadCollectionTab],
       ["comparison", loadComparison],
@@ -324,6 +334,7 @@ mock.module("@weaverse/hydrogen/next/server", () => ({
   },
 }));
 
+let { loadAdsBanner } = await import("../../src/sections/ads/loader.ts");
 let { loadCollection, loadCollectionTab } = await import(
   "../../src/sections/collection/loader.ts"
 );
@@ -344,18 +355,15 @@ let { loadWeaversePage } = await import("../../src/lib/weaverse/server.ts");
 if (routeCase) {
   let { default: HomePage } = await import("../../src/app/page.tsx");
   let { WeaversePage } = await import("../../src/lib/weaverse/page.tsx");
-  let element = HomePage({
-    searchParams: Promise.resolve({ color: ["black", "white"] }),
-  });
-  let child = element.props.children;
+  let props = { searchParams: Promise.resolve({ color: ["black", "white"] }) };
   if (mode === "success") {
-    let result = await child.type(child.props);
+    let result = await HomePage(props);
     assert.equal(result.type, WeaversePage);
     assert.equal(result.props.data, payload);
     assert.equal(result.props.projectId, "test-project");
     assert.equal(loadCalls, 1);
   } else {
-    await assert.rejects(() => child.type(child.props), /TEST_NOT_FOUND/);
+    await assert.rejects(() => HomePage(props), /TEST_NOT_FOUND/);
     assert.equal(loadCalls, mode === "unconfigured" ? 0 : 1);
   }
   process.exit(0);
