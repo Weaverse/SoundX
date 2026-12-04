@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 
+import { HomeLink } from "@/components/home-link";
 import { cn } from "@/lib/cn";
 
 import type { FooterProps } from "./types";
@@ -19,7 +19,7 @@ export default function FooterLogo({
   let hasStyledWordmark = brandName === "SOUNDX";
 
   return (
-    <Link
+    <HomeLink
       href={homeHref}
       aria-label={logo?.altText || brandName}
       className={cn(
@@ -52,6 +52,6 @@ export default function FooterLogo({
           )}
         </span>
       )}
-    </Link>
+    </HomeLink>
   );
 }

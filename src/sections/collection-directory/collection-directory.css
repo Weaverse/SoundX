@@ -1,0 +1,98 @@
+.soundx-collection-directory {
+  width: min(100%, var(--width-page, var(--soundx-page-width, 1400px)), 1480px);
+  margin-inline: auto;
+  padding-block: var(--directory-padding, 48px);
+  padding-inline: var(--directory-inset);
+  text-align: center;
+  --directory-inset: 20px;
+}
+
+.soundx-collection-directory--small {
+  --directory-padding: 32px;
+}
+
+.soundx-collection-directory--large {
+  --directory-padding: var(--spacing-section-mobile, 64px);
+}
+
+.soundx-collection-directory__grid {
+  --columns: 2;
+  --column-gap: 40px;
+  --grid-max-width: calc(
+    var(--columns) *
+    160px +
+    (var(--columns) - 1) *
+    var(--column-gap)
+  );
+  width: min(var(--grid-max-width), 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 48px var(--column-gap);
+}
+
+.soundx-collection-directory__item {
+  flex: 0 0
+    min(
+      160px,
+      calc((100% - (var(--columns) - 1) * var(--column-gap)) / var(--columns))
+    );
+  min-width: 0;
+}
+
+.soundx-collection-directory[data-content-width="full-width"] {
+  width: 100%;
+}
+
+.soundx-collection-directory[data-content-width="full-width"]
+  > .soundx-collection-directory__grid {
+  width: 100%;
+}
+
+.soundx-collection-directory[data-content-width="full-width"]
+  > .soundx-collection-directory__grid
+  > .soundx-collection-directory__item {
+  flex-basis: calc(
+    (100% - (var(--columns) - 1) * var(--column-gap)) /
+    var(--columns)
+  );
+}
+
+.soundx-collection-directory[data-content-width="full-width"]
+  > .soundx-collection-directory__grid
+  > .soundx-collection-directory__item
+  > .soundx-collection-tile {
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .soundx-collection-directory {
+    padding-block: var(--directory-padding, var(--spacing-section-wide, 80px));
+    --directory-inset: 24px;
+  }
+
+  .soundx-collection-directory--small {
+    --directory-padding: var(--spacing-section-mobile, 64px);
+  }
+
+  .soundx-collection-directory--large {
+    --directory-padding: 96px;
+  }
+
+  .soundx-collection-directory__grid {
+    --columns: 4;
+    --column-gap: 47px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .soundx-collection-directory {
+    --directory-inset: 40px;
+  }
+
+  .soundx-collection-directory__grid {
+    --columns: 6;
+    --column-gap: 64px;
+  }
+}

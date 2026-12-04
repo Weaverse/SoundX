@@ -2,22 +2,26 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   type ComponentProps,
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { searchStudioParams } from "@/lib/storefront/search-browse-url";
 
 import type { BrandMenuItem } from "./brand-menu";
 import type { CategoryMenuBanner } from "./category-menu";
 import DesktopNav from "./desktop-nav";
 import Logo from "./logo";
 import MobileMenu from "./mobile-menu";
+import { SearchDrawer, type SearchDrawerHandle } from "./search-drawer";
 import type { HeaderProps } from "./types";
 
 type HeaderViewProps = HeaderProps & {
@@ -31,6 +35,7 @@ type HeaderViewProps = HeaderProps & {
   navigationLabel: string;
   menuLabel: string;
   searchLabel: string;
+  searchKeywords: string[];
   accountLabel: string;
   cartLabel: string;
   localeControl?: ReactNode;
@@ -64,6 +69,7 @@ export default function Header({
   navigationLabel,
   menuLabel,
   searchLabel,
+  searchKeywords,
   accountLabel,
   cartLabel,
   localeControl,
@@ -73,7 +79,29 @@ export default function Header({
 }: HeaderViewProps) {
   let [menuOpen, setMenuOpen] = useState(false);
   let mobileMenuId = useId();
+  let searchDrawerId = useId();
+  let searchDrawer = useRef<SearchDrawerHandle>(null);
+
+  function openSearch(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+    if (searchDrawer.current?.open(event.currentTarget)) event.preventDefault();
+  }
   let pathname = usePathname();
+  let searchParams = useSearchParams();
+  let studioParams = searchStudioParams(
+    new URLSearchParams(searchParams?.toString()),
+  );
+  let searchUrl = studioParams.length
+    ? `${searchHref}?${new URLSearchParams(studioParams)}`
+    : searchHref;
 
   useEffect(() => {
     let desktop = window.matchMedia("(min-width: 90rem)");
@@ -99,6 +127,7 @@ export default function Header({
 
   return (
     <header
+      data-soundx-theme-header=""
       className={cn(
         "relative z-40 bg-header-background py-2 text-header-text lg:py-3",
         className,
@@ -131,13 +160,16 @@ export default function Header({
               <HeaderIcon name="menu" />
             </Button>
 
-            <Link
-              href={searchHref}
+            <a
+              href={searchUrl}
               aria-label={searchLabel}
+              aria-haspopup="dialog"
+              aria-controls={searchDrawerId}
+              onClick={openSearch}
               className={cn(iconLinkClass, "inline-flex")}
             >
               <HeaderIcon name="search" />
-            </Link>
+            </a>
           </div>
         </div>
 
@@ -170,13 +202,16 @@ export default function Header({
           ) : null}
 
           <div className="flex items-center gap-1 min-[390px]:gap-2 lg:gap-1">
-            <Link
-              href={searchHref}
+            <a
+              href={searchUrl}
               aria-label={searchLabel}
+              aria-haspopup="dialog"
+              aria-controls={searchDrawerId}
+              onClick={openSearch}
               className={cn(iconLinkClass, "hidden lg:inline-flex")}
             >
               <HeaderIcon name="search" />
-            </Link>
+            </a>
 
             <Link
               href={accountHref}
@@ -211,6 +246,12 @@ export default function Header({
           </div>
         </div>
       </div>
+      <SearchDrawer
+        id={searchDrawerId}
+        ref={searchDrawer}
+        keywords={searchKeywords}
+        studioParams={studioParams}
+      />
       <MobileMenu
         id={mobileMenuId}
         menu={menu}

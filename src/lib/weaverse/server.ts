@@ -1,12 +1,17 @@
 import "server-only";
 
+import type { WeaverseNextLoaderData } from "@weaverse/hydrogen/next";
 import { createWeaverseNextServerClient } from "@weaverse/hydrogen/next/server";
 import { headers } from "next/headers";
+import type { CollectionDirectoryData } from "@/lib/storefront/collection-directory";
+import { readCollectionDirectory } from "@/lib/storefront/shopify/collections";
+import { COLLECTION_NAVIGATION_TYPE } from "@/sections/collection-navigation/schema";
 import { applyImageWithTextPreviewPreset } from "@/sections/image-with-text/preview";
 
 import { applyContentBlockPreviewPreset } from "./content-block-preview";
 import { buildSdkEnv } from "./env";
 import { buildRequestContext, type RequestContextInput } from "./request-info";
+import { hasVisibleSection } from "./section-visibility";
 import { WEAVERSE_SERVER_COMPONENTS } from "./server-components";
 import { themeSchema } from "./theme-schema";
 
@@ -16,6 +21,28 @@ export function weaverseProjectId(): string | null {
 }
 
 export type LoadWeaversePageOptions = Omit<RequestContextInput, "headers">;
+
+export async function loadNavigationDirectory({
+  configs,
+  page,
+}: WeaverseNextLoaderData): Promise<CollectionDirectoryData | undefined> {
+  let isNavigationPreview =
+    configs?.isPreviewMode === true &&
+    configs.sectionType === COLLECTION_NAVIGATION_TYPE;
+  if (
+    configs?.isDesignMode !== true &&
+    !isNavigationPreview &&
+    !hasVisibleSection(page, COLLECTION_NAVIGATION_TYPE)
+  ) {
+    return undefined;
+  }
+
+  try {
+    return { status: "ready", tiles: await readCollectionDirectory() };
+  } catch {
+    return { status: "error" };
+  }
+}
 
 export async function loadWeaversePage({
   type,
@@ -59,13 +86,54 @@ export async function loadWeaversePage({
       },
     });
     let pageId = data?.page?.id;
+    let isSearch = type === "CUSTOM" && pathname === "/search";
+    // The Next SDK synthesizes an ID for a missing page. Search also accepts
+    // the Builder's explicit fallback flag when present in the payload.
+    let isFallback =
+      (typeof pageId === "string" && pageId.startsWith("fallback_page_")) ||
+      (isSearch && data?.page?.isFallback === true);
 
-    if (typeof pageId === "string" && pageId.startsWith("fallback_page_")) {
+    if (
+      isFallback &&
+      !(
+        (type === "COLLECTION" || type === "ALL_PRODUCTS" || isSearch) &&
+        data?.configs?.isDesignMode === true
+      )
+    ) {
       return null;
     }
-    return data
-      ? applyContentBlockPreviewPreset(applyImageWithTextPreviewPreset(data))
-      : null;
+    if (!data) return null;
+    if (isSearch && data.page) {
+      let [root] = data.page.items;
+      if (
+        isFallback &&
+        pageId?.startsWith("fallback_page_") &&
+        data.page.items.length === 1 &&
+        root?.type === "main" &&
+        root.id === data.page.rootId
+      ) {
+        // The SDK gives each missing-page response a random root and page ID.
+        // Keep this empty Design Mode canvas mounted during search navigation.
+        let resolvedProjectId =
+          typeof data.configs?.projectId === "string"
+            ? data.configs.projectId
+            : projectId;
+        let rootId = `soundx-search-main-${resolvedProjectId}`;
+        data.page.id = `fallback_page_${rootId}`;
+        data.page.rootId = rootId;
+        data.page.items = [{ ...root, id: rootId }];
+      }
+      // The Next renderer honors __hidden but does not test deletion markers.
+      data.page.items = data.page.items.map((item) => {
+        let { deletedAt, deleted } = { ...item.data, ...item };
+        return deletedAt || deleted === true
+          ? { ...item, __hidden: true }
+          : item;
+      });
+    }
+    return applyContentBlockPreviewPreset(
+      applyImageWithTextPreviewPreset(data),
+    );
   } catch {
     return null;
   }

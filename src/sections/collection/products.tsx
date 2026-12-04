@@ -2,13 +2,14 @@
 
 import { useItemInstance } from "@weaverse/hydrogen/next";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ui/product-card";
 import { STATIC_CONTENT } from "@/lib/i18n/static-content";
 import { storefrontImageUrl } from "@/lib/storefront/image";
 import type { loadCollection } from "./loader";
+import { useCollectionCard } from "./use-collection-card";
 
 export type CollectionData = NonNullable<
   Awaited<ReturnType<typeof loadCollection>>
@@ -33,50 +34,8 @@ function CollectionProductCard({
   product: CollectionProduct;
   badgeLabel?: string;
 }) {
-  let [color, setColor] = useState<string>();
   let dialog = useRef<HTMLDialogElement>(null);
-  let selectedColor =
-    product.colors?.find(({ label }) => label === color) ?? product.colors?.[0];
-  let variant = selectedColor?.variant;
-  let gallery = [
-    ...new Map(
-      [
-        variant?.image,
-        ...(variant?.gallery === undefined
-          ? [product.featuredImage, ...(product.images ?? [])]
-          : variant.gallery),
-      ].flatMap((image) => (image ? [[image.url, image] as const] : [])),
-    ).values(),
-  ].slice(0, 3);
-  let [mainImage, hoverImage] = gallery.map(({ url, altText }) => ({
-    src: storefrontImageUrl(url, 720),
-    alt: altText || product.title,
-    unoptimized: true,
-  }));
-  let price = variant?.price ?? product.formattedPrice;
-  let quantity = variant
-    ? variant.quantityAvailable
-    : product.quantityAvailable;
-  let available = variant?.availableForSale ?? product.availableForSale;
-  let availabilityLabel: string = STATIC_CONTENT.collection.unavailable;
-  if (available) {
-    availabilityLabel =
-      quantity != null && quantity > 0
-        ? STATIC_CONTENT.collection.availableQuantity(quantity)
-        : STATIC_CONTENT.collection.available;
-  }
-  let swatches = product.colors?.map(
-    ({ label, color, swatchImage, variant }) => {
-      let sampleImage =
-        swatchImage ?? (!color ? variant.image?.url : undefined);
-      return {
-        label,
-        color,
-        image: sampleImage ? storefrontImageUrl(sampleImage, 80) : undefined,
-        selected: label === selectedColor?.label,
-      };
-    },
-  );
+  let { card, variant, gallery } = useCollectionCard(product);
 
   return (
     <div className="min-w-0">
@@ -97,16 +56,8 @@ function CollectionProductCard({
               ]
             : undefined
         }
-        image={mainImage ?? null}
-        hoverImage={hoverImage}
-        imageTransitionKey={color === undefined ? undefined : variant?.id}
-        zoomOnHover={Boolean(variant && !hoverImage)}
-        price={price}
-        compareAtPrice={variant?.compareAtPrice}
+        {...card}
         rating={product.rating}
-        swatches={swatches?.length ? swatches : undefined}
-        onSwatchSelect={swatches?.length ? setColor : undefined}
-        availabilityLabel={availabilityLabel}
         actions={ACTIONS.map(({ icon, label }) => (
           <Button
             key={icon}
@@ -143,7 +94,7 @@ function CollectionProductCard({
             </form>
           </div>
           <p>
-            {price} · {availabilityLabel}
+            {card.price} · {card.availabilityLabel}
           </p>
           {variant?.selectedOptions.map(({ name, value }) => (
             <p key={name}>

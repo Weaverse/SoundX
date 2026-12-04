@@ -1,7 +1,18 @@
 import "server-only";
 
 import { gql } from "@shopify/hydrogen";
+import type {
+  ProductCollectionSortKeys,
+  ProductFilter,
+} from "@shopify/hydrogen/storefront-api-types";
+import type { CollectionDirectoryTile } from "@/lib/storefront/collection-directory";
+import { readTechnicalFilterKeys } from "@/lib/storefront/collection-filters";
 import { createShopifyReadClient } from "./client";
+import {
+  COLLECTION_FILTER_KEYS_QUERY,
+  COLLECTION_PRODUCTS_QUERY,
+} from "./collection-query";
+import { CARD_PRODUCT } from "./queries";
 
 const COLLECTION_QUERY = gql(`
   query CollectionListItem($handle: String!) {
@@ -16,76 +27,6 @@ const COLLECTION_QUERY = gql(`
     }
   }
 `);
-
-const CARD_VARIANT = gql(`
-  fragment CollectionCardVariant on ProductVariant {
-    id
-    availableForSale
-    quantityAvailable
-    selectedOptions { name value }
-    image { url altText }
-    price { amount currencyCode }
-    compareAtPrice { amount currencyCode }
-  }
-`);
-
-const CARD_PRODUCT = gql(
-  `fragment StorefrontCardProduct on Product {
-          id
-          handle
-          title
-          vendor
-          onlineStoreUrl
-          availableForSale
-          totalInventory
-          featuredImage {
-            url
-            altText
-          }
-          images(first: 48) {
-            nodes { url altText }
-          }
-          options {
-            name
-            optionValues {
-              name
-              swatch {
-                color
-                image { __typename ... on MediaImage { image { url } } }
-              }
-              firstSelectableVariant { ...CollectionCardVariant }
-            }
-          }
-          variants(first: 30) {
-            nodes { ...CollectionCardVariant }
-          }
-          rating: metafield(namespace: "reviews", key: "rating") { value }
-          ratingCount: metafield(namespace: "reviews", key: "rating_count") { value }
-          priceRange {
-            minVariantPrice {
-              amount
-              currencyCode
-            }
-          }
-  }`,
-  [CARD_VARIANT],
-);
-
-const COLLECTION_PRODUCTS_QUERY = gql(
-  `
-  query CollectionProducts($handle: String!, $first: Int!) {
-    collection(handle: $handle) {
-      title
-      products(first: $first) {
-        nodes {
-          ...StorefrontCardProduct
-        }
-      }
-    }
-  }
-`,
-  [CARD_PRODUCT],
-);
 
 const HOTSPOT_PRODUCT_QUERY = gql(
   `query ImageHotspotProduct($handle: String!) {
@@ -144,21 +85,272 @@ export async function readCollectionListItem(handle: string) {
   };
 }
 
-export async function readCollectionProducts(handle: string, first: number) {
-  let { data, errors } = await createShopifyReadClient().graphql(
-    COLLECTION_PRODUCTS_QUERY,
-    { variables: { handle, first } },
+export async function readCollectionTechnicalFilterKeys(
+  handle: string,
+  request?: Request,
+) {
+  try {
+    let { data, errors } = await createShopifyReadClient(request).graphql(
+      COLLECTION_FILTER_KEYS_QUERY,
+      { variables: { handle } },
+    );
+    return errors?.length
+      ? []
+      : readTechnicalFilterKeys(data?.collection?.filterKeys);
+  } catch {
+    return [];
+  }
+}
+
+export async function readCollectionProducts(
+  handle: string,
+  first: number,
+  {
+    throwOnLoadFailure = false,
+    includeFilterKeys = false,
+    filters,
+    after,
+    sort,
+    request,
+  }: {
+    throwOnLoadFailure?: boolean;
+    includeFilterKeys?: boolean;
+    filters?: ProductFilter[];
+    after?: string;
+    sort?: { sortKey: ProductCollectionSortKeys; reverse: boolean };
+    request?: Request;
+  } = {},
+) {
+  let client = createShopifyReadClient(request);
+  let outOfStock =
+    filters?.some(({ available }) => available === false) ?? false;
+  let page = await readCollectionProductsPage(client, {
+    handle,
+    first,
+    filters,
+    throwOnLoadFailure,
+    includeFilterKeys,
+    includeProductCursors: outOfStock,
+    includePriceBounds: filters?.some(({ price }) => price != null) === true,
+    after,
+    sort,
+  });
+  if (!page) return null;
+
+  let { productCursors, ...collection } = page;
+  if (!outOfStock) return collection;
+
+  // Shopify may match an unavailable variant on a product still for sale.
+  let products = page.products.filter(
+    ({ availableForSale }) => !availableForSale,
   );
+  let cursors = new Map(productCursors);
+  let seenCursors = new Set(after ? [after] : []);
+  let { endCursor, hasNextPage } = page;
+  function invalidCursor() {
+    if (throwOnLoadFailure) {
+      throw new Error("Invalid Shopify collection products cursor.");
+    }
+    return null;
+  }
+
+  while (hasNextPage && products.length <= first) {
+    if (!endCursor?.trim() || seenCursors.has(endCursor))
+      return invalidCursor();
+    seenCursors.add(endCursor);
+    let next = await readCollectionProductsPage(client, {
+      handle,
+      first,
+      filters,
+      throwOnLoadFailure,
+      includeFilterKeys: false,
+      includeProductCursors: true,
+      includePriceBounds: false,
+      after: endCursor,
+      sort,
+    });
+    if (!next) {
+      if (throwOnLoadFailure)
+        throw new Error("Could not read the next Shopify collection slice.");
+      return null;
+    }
+
+    products.push(
+      ...next.products.filter(({ availableForSale }) => !availableForSale),
+    );
+    for (let [id, cursor] of next.productCursors) cursors.set(id, cursor);
+    ({ endCursor, hasNextPage } = next);
+  }
+
+  let last = products[first - 1];
+  let hasMoreMatches = products.length > first;
+  let matchCursor = hasMoreMatches && last ? cursors.get(last.id) : undefined;
+  if (hasMoreMatches && (!matchCursor?.trim() || matchCursor === after)) {
+    return invalidCursor();
+  }
+
+  return {
+    ...collection,
+    products: products.slice(0, first),
+    hasNextPage: hasMoreMatches,
+    endCursor: matchCursor,
+  };
+}
+
+async function readCollectionProductsPage(
+  client: ReturnType<typeof createShopifyReadClient>,
+  {
+    handle,
+    first,
+    filters,
+    throwOnLoadFailure,
+    includeFilterKeys,
+    includeProductCursors,
+    includePriceBounds,
+    after,
+    sort,
+  }: {
+    handle: string;
+    first: number;
+    filters?: ProductFilter[];
+    throwOnLoadFailure: boolean;
+    includeFilterKeys: boolean;
+    includeProductCursors: boolean;
+    includePriceBounds: boolean;
+    after?: string;
+    sort?: { sortKey: ProductCollectionSortKeys; reverse: boolean };
+  },
+) {
+  let { data, errors } = await client.graphql(COLLECTION_PRODUCTS_QUERY, {
+    variables: {
+      handle,
+      first,
+      includePriceBounds,
+      ...(includePriceBounds
+        ? { priceFacetFilters: filters?.filter(({ price }) => price == null) }
+        : {}),
+      ...(filters === undefined ? {} : { filters }),
+      includeFilterKeys,
+      includeProductCursors,
+      ...(after === undefined ? {} : { after }),
+      ...sort,
+    },
+  });
   let collection = data?.collection;
 
-  let hasRequiredFieldError = errors?.some((error) => {
+  // The separate root alias isolates failures in the optional price connection.
+  let hasPriceBoundsError = errors?.some(
+    ({ path }) => path?.[0] === "priceBounds",
+  );
+  let hasFilterKeysError = errors?.some(
+    ({ path }) => path?.[0] === "collection" && path[1] === "filterKeys",
+  );
+  let collectionErrors = errors?.filter(
+    ({ path }) =>
+      path?.[0] !== "priceBounds" &&
+      !(path?.[0] === "collection" && path[1] === "filterKeys"),
+  );
+  let hasRequiredFieldError = collectionErrors?.some((error) => {
     let field = error.path?.at(-1);
     return field !== "quantityAvailable" && field !== "totalInventory";
   });
-  if (hasRequiredFieldError || !collection) return null;
+  if (
+    hasRequiredFieldError ||
+    !data ||
+    collection === undefined ||
+    (!collection && collectionErrors?.length)
+  ) {
+    if (throwOnLoadFailure) {
+      throw new Error("Could not read the Shopify collection.");
+    }
+    return null;
+  }
+  if (!collection) return null;
 
   return {
+    handle: collection.handle,
     title: collection.title,
+    description: collection.description,
+    image: collection.image,
     products: collection.products.nodes,
+    productCursors: (collection.products.edges ?? []).map(
+      ({ cursor, node }) => [node.id, cursor] as const,
+    ),
+    filters: collection.products.filters ?? [],
+    technicalKeys: hasFilterKeysError
+      ? []
+      : readTechnicalFilterKeys(collection.filterKeys),
+    priceFacets: includePriceBounds
+      ? hasPriceBoundsError
+        ? []
+        : (data.priceBounds?.products.filters ?? [])
+      : (collection.products.filters ?? []),
+    currencyCode: data.localization?.country.currency.isoCode,
+    hasNextPage: collection.products.pageInfo?.hasNextPage === true,
+    endCursor: collection.products.pageInfo?.endCursor,
   };
+}
+
+const COLLECTION_DIRECTORY_QUERY = gql(`
+  query CollectionDirectory($first: Int!, $after: String) {
+    collections(first: $first, after: $after) {
+      nodes {
+        id
+        handle
+        title
+        image {
+          url
+          altText
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+`);
+
+export async function readCollectionDirectory(): Promise<
+  CollectionDirectoryTile[]
+> {
+  let client = createShopifyReadClient();
+  let tiles = new Map<string, CollectionDirectoryTile>();
+  let seenCursors = new Set<string>();
+  let after: string | undefined;
+
+  while (true) {
+    let { data, errors } = await client.graphql(COLLECTION_DIRECTORY_QUERY, {
+      variables: { first: 250, ...(after === undefined ? {} : { after }) },
+    });
+
+    if (errors?.length || !data) {
+      throw new Error("Could not read the Shopify collections.");
+    }
+
+    let { nodes, pageInfo } = data.collections;
+    for (let { id, handle, title, image } of nodes) {
+      if (!tiles.has(id)) {
+        tiles.set(id, {
+          id,
+          handle,
+          title,
+          image: image?.url
+            ? { url: image.url, altText: image.altText?.trim() || null }
+            : null,
+        });
+      }
+    }
+
+    if (!pageInfo.hasNextPage) {
+      return [...tiles.values()];
+    }
+
+    let { endCursor } = pageInfo;
+    if (!endCursor?.trim() || seenCursors.has(endCursor)) {
+      throw new Error("Invalid Shopify collections cursor.");
+    }
+    seenCursors.add(endCursor);
+    after = endCursor;
+  }
 }

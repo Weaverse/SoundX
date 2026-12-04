@@ -8,6 +8,16 @@ type CollectionProduct = NonNullable<
   Awaited<ReturnType<typeof readCollectionProducts>>
 >["products"][number];
 
+export function formatListingProductCard(product: CollectionProduct) {
+  let card = formatProductCard(product);
+  let url = tryParseUrl(card.onlineStoreUrl ?? "");
+  card.onlineStoreUrl =
+    url && (url.protocol === "https:" || url.protocol === "http:")
+      ? url.href
+      : null;
+  return card;
+}
+
 function imageFinishKey(value: string) {
   return value
     .normalize("NFKD")
@@ -66,6 +76,19 @@ export function formatProductCard(product: CollectionProduct, locale?: string) {
     ) ??
     product.options.find(({ name }) => name.trim().toLowerCase() === "finish");
   let variants = product.variants.nodes;
+  let minPrice = product.priceRange.minVariantPrice;
+  let minPriceVariant = variants.find(
+    ({ price }) =>
+      Number(price.amount) === Number(minPrice.amount) &&
+      price.currencyCode === minPrice.currencyCode,
+  );
+  let salePrice = minPriceVariant?.compareAtPrice;
+  let compareAtPrice =
+    salePrice &&
+    salePrice.currencyCode === minPrice.currencyCode &&
+    Number(salePrice.amount) > Number(minPrice.amount)
+      ? formatPrice(salePrice)
+      : undefined;
   let images = product.images.nodes;
   let finishImagesByLabel = new Map<string, typeof images>();
   let genericImages = images;
@@ -87,7 +110,8 @@ export function formatProductCard(product: CollectionProduct, locale?: string) {
     quantityAvailable: product.totalInventory,
     featuredImage: product.featuredImage,
     images: product.images.nodes.slice(0, 3),
-    formattedPrice: formatPrice(product.priceRange.minVariantPrice),
+    formattedPrice: formatPrice(minPrice),
+    ...(compareAtPrice === undefined ? {} : { compareAtPrice }),
     rating: readProductRating(product),
     sizes: product.options
       .find(({ name }) => /^(size|kích cỡ|kích thước)$/iu.test(name.trim()))

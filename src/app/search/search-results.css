@@ -1,0 +1,132 @@
+.soundx-search-header,
+.soundx-search-listing.soundx-main-collection {
+  --search-inset: 20px;
+}
+
+.soundx-search-listing.soundx-main-collection {
+  background: var(--color-surface-subtle);
+}
+
+.soundx-search-header {
+  padding-block: 40px;
+}
+
+.soundx-search-header__content,
+.soundx-search-listing .soundx-main-collection__frame {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: var(--search-inset);
+}
+
+.soundx-search-header__content {
+  display: grid;
+  gap: 24px;
+}
+
+.soundx-search-heading {
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 48px;
+}
+
+.soundx-search-header:not([data-state="listing"]) .soundx-search-heading {
+  text-align: center;
+}
+
+.soundx-search-header__hint {
+  margin: 24px auto 0;
+  max-width: 1480px;
+  padding-inline: var(--search-inset);
+  text-align: center;
+}
+
+.soundx-search-heading[data-alignment="left"] {
+  text-align: left;
+}
+
+.soundx-search-heading[data-alignment="center"] {
+  text-align: center;
+}
+
+.soundx-search-heading[data-alignment="right"] {
+  text-align: right;
+}
+
+.soundx-search-listing .soundx-main-collection__frame {
+  gap: 0;
+}
+
+.soundx-search-listing [data-load-more] {
+  min-width: 123px;
+  min-height: 49px;
+}
+
+.soundx-search-composition .soundx-highlight[data-highlight-layout="benefits"] {
+  padding-block: 80px;
+}
+
+.soundx-search-composition
+  [data-highlight-layout="benefits"]
+  .soundx-highlight-container {
+  padding-inline: 16px;
+}
+
+@media (width < 768px) {
+  .soundx-search-listing .soundx-main-collection__toolbar {
+    --toolbar-gap: 24px;
+    --sort-width: min(180px, 50%);
+  }
+}
+
+@media (width >= 768px) {
+  .soundx-search-header,
+  .soundx-search-listing.soundx-main-collection {
+    --search-inset: 24px;
+  }
+
+  .soundx-search-composition
+    [data-highlight-layout="benefits"]
+    .soundx-highlight-container {
+    padding-inline: 24px;
+  }
+}
+
+@media (width >= 1024px) {
+  .soundx-search-header,
+  .soundx-search-listing.soundx-main-collection {
+    --search-inset: 32px;
+  }
+
+  .soundx-search-header {
+    padding-block: 24px;
+  }
+
+  .soundx-search-header__content {
+    padding: 40px calc(var(--search-inset) + 40px);
+  }
+
+  .soundx-search-header__hint {
+    margin-top: 0;
+  }
+
+  .soundx-search-heading {
+    text-align: center;
+    line-height: 55px;
+  }
+
+  .soundx-search-header[data-state="listing"] .soundx-search-heading {
+    grid-row: 2;
+  }
+
+  .soundx-search-composition
+    .soundx-highlight[data-highlight-layout="benefits"] {
+    background: var(--color-surface-light);
+  }
+
+  .soundx-search-composition
+    [data-highlight-layout="benefits"]
+    .soundx-highlight-container {
+    max-width: 1400px;
+    padding-inline: 40px;
+  }
+}

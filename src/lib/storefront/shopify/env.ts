@@ -1,5 +1,7 @@
 import "server-only";
 
+export const SHOPIFY_READ_LOCALE = { country: "US", language: "EN" } as const;
+
 export function readShopifyEnv(source: NodeJS.ProcessEnv = process.env) {
   let storeDomain = source.PUBLIC_STORE_DOMAIN?.trim().toLowerCase();
   let privateStorefrontToken = source.PRIVATE_STOREFRONT_API_TOKEN?.trim();

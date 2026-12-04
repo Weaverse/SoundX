@@ -20,6 +20,7 @@ mock.module("@weaverse/hydrogen/next", () => ({
   WeaverseNextStudioConnect: StubComponent,
 }));
 mock.module("../../src/lib/weaverse/server.ts", () => ({
+  weaverseProjectId: () => null,
   loadWeaverseThemeSettings: async () => {
     assert.equal(
       dynamic,

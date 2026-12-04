@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 
+import { HomeLink } from "@/components/home-link";
 import { cn } from "@/lib/cn";
 
 import type { HeaderLogo } from "./types";
@@ -13,7 +13,7 @@ type LogoProps = {
 
 export default function Logo({ logo, homeHref, className }: LogoProps) {
   return (
-    <Link
+    <HomeLink
       href={homeHref}
       className={cn(
         "inline-flex shrink-0 items-center gap-1",
@@ -48,6 +48,6 @@ export default function Logo({ logo, homeHref, className }: LogoProps) {
           </span>
         </>
       )}
-    </Link>
+    </HomeLink>
   );
 }

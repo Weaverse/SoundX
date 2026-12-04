@@ -13,6 +13,7 @@ import {
 
 import "./mobile-menu.css";
 
+import { HomeLink } from "@/components/home-link";
 import { Icon } from "@/components/icon";
 import { cn } from "@/lib/cn";
 
@@ -368,13 +369,13 @@ export default function MobileMenu({
             ) : (
               <ul className="m-0 list-none border-b border-border-subtle p-0 font-body text-[16px] leading-[24px] font-semibold">
                 <li className="border-t border-border-subtle">
-                  <Link
+                  <HomeLink
                     href={homeHref}
                     onClick={onClose}
                     className="block py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                   >
                     {labels.home}
-                  </Link>
+                  </HomeLink>
                 </li>
                 {menu.map((item) => (
                   <li key={item.id} className="border-t border-border-subtle">

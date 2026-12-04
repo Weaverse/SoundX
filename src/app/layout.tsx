@@ -2,6 +2,7 @@ import { WeaverseNextStudioConnect } from "@weaverse/hydrogen/next";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import localFont from "next/font/local";
+import { headers } from "next/headers";
 import Image from "next/image";
 
 import { cn } from "@/lib/cn";
@@ -11,9 +12,13 @@ import { Suspense } from "react";
 import ConnectedAnnouncementBar from "@/components/announcement-bar/connected";
 import ConnectedFooter from "@/components/footer/connected";
 import ConnectedHeader from "@/components/header/connected";
+import { SEARCH_STUDIO_HEADER } from "@/lib/storefront/search-browse-url";
 import { readShopifyNavigationOrEmpty } from "@/lib/storefront/shopify/navigation";
 import { WeaverseRoot } from "@/lib/weaverse/root";
-import { loadWeaverseThemeSettings } from "@/lib/weaverse/server";
+import {
+  loadWeaverseThemeSettings,
+  weaverseProjectId,
+} from "@/lib/weaverse/server";
 
 const INTER_FONT = localFont({
   src: "./fonts/inter-variable.ttf",
@@ -39,10 +44,26 @@ async function ThemeLayout({ children }: { children: React.ReactNode }) {
   // CI may have no theme env, so its loader can return before headers().
   // Explicitly defer time-dependent layout output beyond the static shell.
   await io();
-  let themeData = await loadWeaverseThemeSettings({
-    type: "INDEX",
-    pathname: "/",
-  });
+  // The search proxy supplies Studio options for the initial theme read.
+  // The mounted SDK root keeps its store across search query navigation.
+  let searchStudio = weaverseProjectId()
+    ? (await headers()).get(SEARCH_STUDIO_HEADER)
+    : null;
+  let studioQuery = new URLSearchParams(searchStudio ?? "");
+  let themeData = await loadWeaverseThemeSettings(
+    searchStudio
+      ? {
+          type: "CUSTOM",
+          pathname: "/search",
+          searchParams: Object.fromEntries(
+            [...new Set(studioQuery.keys())].map((name) => [
+              name,
+              studioQuery.getAll(name),
+            ]),
+          ),
+        }
+      : { type: "INDEX", pathname: "/" },
+  );
 
   let configuredHandle = themeData?.theme?.headerMenuHandle;
 
@@ -85,7 +106,6 @@ async function ThemeLayout({ children }: { children: React.ReactNode }) {
         cartQuantity={0}
         navigationLabel="Main navigation"
         menuLabel="Open menu"
-        searchLabel="Search"
         accountLabel="Account"
         cartLabel="Cart"
       />
@@ -131,6 +151,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="min-h-dvh flex flex-col">
+        <noscript>
+          <style>{`
+            /* Reveal the server-rendered theme shell when the stream cannot run its insertion script. */
+            @layer base {
+              body > div[hidden]:has(> header[data-soundx-theme-header]) {
+                display: contents !important;
+              }
+            }
+          `}</style>
+        </noscript>
         <WeaverseNextStudioConnect />
         <Suspense fallback={null}>
           <ThemeLayout>{children}</ThemeLayout>
